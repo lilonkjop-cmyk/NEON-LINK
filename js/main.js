@@ -12,5 +12,5 @@ function update(now){if(state.phase==='win'&&now-state.phaseAt>=NL_CONFIG.WIN_TR
 function frame(now){if(document.hidden){raf=0;return;}last=now;update(now);NL_RENDER.render(state,now);raf=requestAnimationFrame(frame);}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;}else if(!raf){last=performance.now();raf=requestAnimationFrame(frame);}});
 NL_RENDER.init(canvas);NL_INPUT.bind(canvas,()=>state,{restart,sound,rotate});
-loadLevel(Math.min(saved.level,7));NL_AUDIO.setMuted(!state.sound);last=performance.now();raf=requestAnimationFrame(frame);
+const requestedLevel=Number(new URLSearchParams(location.search).get('level'));const startLevel=Number.isInteger(requestedLevel)&&requestedLevel>=1&&requestedLevel<=7?requestedLevel:Math.min(saved.level,7);loadLevel(startLevel);NL_AUDIO.setMuted(!state.sound);last=performance.now();raf=requestAnimationFrame(frame);
 })();
