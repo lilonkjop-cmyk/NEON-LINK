@@ -14,7 +14,7 @@ function makeLevel(id,cols,rows,path,wrongCount){
   let sol=0;
   for(let r=0;r<4;r++){const test=base.map(d=>(d+r)%4).sort().join(',');if(test===[incoming,outgoing].sort().join(',')){sol=r;break;}}
   let start=sol;
-  if(i>path.length-1-wrongCount)start=(sol+1)%4;
+  if(i>=path.length-1-wrongCount)start=(sol+1)%4;
   else if(id===1)start=(sol+1)%4;
   put(p[0],p[1],{t:type,rot:start,sol});
  }
