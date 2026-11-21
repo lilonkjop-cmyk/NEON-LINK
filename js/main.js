@@ -4,7 +4,7 @@ const canvas=document.getElementById('screen'),saved=NL_STORAGE.load();
 const state={level:null,sim:null,phase:'play',phaseAt:0,sound:saved.sound,won:false};
 let last=0,raf=0;
 function loadLevel(id){state.level=NL_LEVELS.get(id);state.phase='play';state.phaseAt=performance.now();state.won=false;refresh();}
-function refresh(){state.sim=NL_SIM.simulate(state.level);if(state.sim.won&&state.phase==='play'){state.won=true;state.phase='win';state.phaseAt=performance.now();}}
+function refresh(){state.sim=NL_SIM.simulate(state.level);state.simAt=performance.now();if(state.sim.won&&state.phase==='play'){state.won=true;state.phase='win';state.phaseAt=performance.now();}}
 function rotate(t){t.rot=(t.rot+1)%4;NL_FX.ring((NL_RENDER.layout()?.x||0)+(t.x+.5)*(NL_RENDER.layout()?.tile||50),(NL_RENDER.layout()?.y||0)+(t.y+.5)*(NL_RENDER.layout()?.tile||50),performance.now());refresh();}
 function restart(){loadLevel(state.level.id);}
 function sound(){state.sound=!state.sound;NL_AUDIO.setMuted(!state.sound);NL_STORAGE.save({level:state.level.id,sound:state.sound});}
