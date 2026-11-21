@@ -1,0 +1,1 @@
+(() => {'use strict';window.gameplayStart=function(){};window.gameplayStop=function(){};window.showAdBreak=function(){};})();

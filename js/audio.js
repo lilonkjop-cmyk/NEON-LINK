@@ -1,0 +1,1 @@
+(() => {'use strict';let muted=true;window.NL_AUDIO={play(){},setMuted(v){muted=!!v;},isMuted(){return muted;}};})();
