@@ -14,7 +14,7 @@ function drawWire(t,l,active){
  ctx.save();ctx.translate(c.x,c.y);ctx.strokeStyle=active?C.active:C.wire;ctx.lineCap='round';ctx.lineJoin='round';
  const width=Math.max(3,l.tile*.055);ctx.lineWidth=width+5;ctx.globalAlpha=.17;wirePath(t,ops,s);ctx.stroke();
  ctx.globalAlpha=1;ctx.lineWidth=width;wirePath(t,ops,s);ctx.stroke();
- if(t.t==='tee'||t.t==='stub'){const d=t.t==='stub'?ops[0]:-1;ctx.fillStyle=active?C.active:C.wire;ctx.beginPath();ctx.arc(d<0?0:NLX(d,s),d<0?0:NLY(d,s),Math.max(2,l.tile*(t.t==='stub'?.065:.045)),0,Math.PI*2);ctx.fill();}
+ if(t.t==='tee'||t.t==='stub'||t.t==='cross'){const d=t.t==='stub'?ops[0]:-1;ctx.fillStyle=active?C.active:C.wire;ctx.beginPath();ctx.arc(d<0?0:NLX(d,s),d<0?0:NLY(d,s),Math.max(2,l.tile*(t.t==='stub'?.065:.045)),0,Math.PI*2);ctx.fill();}
  ctx.restore();
 }
 function wirePath(t,ops,s){
@@ -40,7 +40,7 @@ function render(state,now){if(!canvas)return;const level=state.level,l=ensureLay
  for(const t of level.tiles){const x=l.x+t.x*l.tile,y=l.y+t.y*l.tile;if(t.t==='empty')continue;
   if(t.t==='source'||t.t==='target'){drawEndpointIcon(t,x,y,l.tile,t.t==='target'&&targetActivated(state,t,now));continue;}
   ctx.fillStyle='rgba(5,19,35,.78)';ctx.strokeStyle=C.border;ctx.lineWidth=1.4;roundRect(x+2,y+2,l.tile-4,l.tile-4,8);ctx.fill();ctx.stroke();
-  if(t.t==='straight'||t.t==='corner'||t.t==='tee'||t.t==='stub')drawWire(t,l,!!(state.sim&&state.sim.visited&&Array.from(state.sim.visited).some(v=>v.startsWith(t.x+','+t.y+','))));
+  if(t.t==='straight'||t.t==='corner'||t.t==='tee'||t.t==='cross'||t.t==='stub')drawWire(t,l,!!(state.sim&&state.sim.visited&&Array.from(state.sim.visited).some(v=>v.startsWith(t.x+','+t.y+','))));
   if(state.debug&&(t.t==='straight'||t.t==='corner'||t.t==='tee'||t.t==='stub'))drawDebugSol(t,l);
  }
  if(state.phase==='win')drawWinWave(state,l,now);else drawPulses(state,l,now);
