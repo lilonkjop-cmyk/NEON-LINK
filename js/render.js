@@ -24,6 +24,21 @@ function wirePath(t,ops,s){
  else{for(const d of ops){ctx.moveTo(0,0);ctx.lineTo(NLX(d,s),NLY(d,s));}}
 }
 function NLX(d,s){return d===1?s:d===3?-s:0;}function NLY(d,s){return d===2?s:d===0?-s:0;}
+function drawOverlay(t,l){
+ const c=center(t,l),r=l.tile*.22;
+ ctx.save();
+ if(t.over==='key'){
+  ctx.fillStyle='#2a210b';ctx.strokeStyle='#ffd45a';ctx.lineWidth=Math.max(1.8,l.tile*.035);
+  ctx.beginPath();ctx.arc(c.x-r*.42,c.y-r*.18,r*.43,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(c.x-r*.05,c.y+r*.12);ctx.lineTo(c.x+r*.82,c.y+r*.12);ctx.lineTo(c.x+r*.82,c.y+r*.48);ctx.moveTo(c.x+r*.48,c.y+r*.12);ctx.lineTo(c.x+r*.48,c.y+r*.38);ctx.stroke();
+ }else{
+  ctx.fillStyle='#35101c';ctx.strokeStyle='#ff536f';ctx.lineWidth=Math.max(1.8,l.tile*.035);
+  ctx.beginPath();ctx.arc(c.x,c.y,r,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#ff7187';ctx.beginPath();ctx.arc(c.x-r*.34,c.y-r*.12,Math.max(1.2,r*.12),0,Math.PI*2);ctx.arc(c.x+r*.34,c.y-r*.12,Math.max(1.2,r*.12),0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#ff7187';ctx.lineWidth=Math.max(1.4,l.tile*.025);ctx.beginPath();ctx.moveTo(c.x-r*.34,c.y+r*.38);ctx.lineTo(c.x+r*.34,c.y+r*.38);ctx.stroke();
+ }
+ ctx.restore();
+}
 function drawEndpointIcon(t,x,y,size,won){
  if(iconSheet.complete&&iconSheet.naturalWidth){
   const sx=t.t==='source'?80:(won?240:400),sy=t.t==='source'?60:(won?372:60);
@@ -41,6 +56,7 @@ function render(state,now){if(!canvas)return;const level=state.level,l=ensureLay
   if(t.t==='source'||t.t==='target'){drawEndpointIcon(t,x,y,l.tile,t.t==='target'&&targetActivated(state,t,now));continue;}
   ctx.fillStyle='rgba(5,19,35,.78)';ctx.strokeStyle=C.border;ctx.lineWidth=1.4;roundRect(x+2,y+2,l.tile-4,l.tile-4,8);ctx.fill();ctx.stroke();
   if(t.t==='straight'||t.t==='corner'||t.t==='tee'||t.t==='cross'||t.t==='stub')drawWire(t,l,!!(state.sim&&state.sim.visited&&Array.from(state.sim.visited).some(v=>v.startsWith(t.x+','+t.y+','))));
+  if(t.over==='key'||t.over==='hacker')drawOverlay(t,l);
   if(state.debug&&(t.t==='straight'||t.t==='corner'||t.t==='tee'||t.t==='stub'))drawDebugSol(t,l);
  }
  if(state.phase==='win')drawWinWave(state,l,now);else drawPulses(state,l,now);
