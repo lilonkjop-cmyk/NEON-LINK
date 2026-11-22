@@ -26,9 +26,9 @@ function makeTeeLevel8(){
  function put(x,y,tile){const i=tiles.findIndex(t=>t.x===x&&t.y===y);tiles[i]=Object.assign({x,y},tile);}
  put(0,1,{t:'source'});
  put(4,1,{t:'target'});
- put(1,1,{t:'straight',rot:1,sol:0});
+ put(1,1,{t:'straight',rot:0,sol:0});
  put(2,1,{t:'tee',rot:0,sol:0});
- put(3,1,{t:'straight',rot:1,sol:0});
+ put(3,1,{t:'straight',rot:0,sol:0});
  return {id:8,cols,rows,world:0,tiles};
 }
 function direction(a,b){const dx=b[0]-a[0],dy=b[1]-a[1];if(dx===1)return 1;if(dx===-1)return 3;if(dy===1)return 2;return 0;}
