@@ -91,6 +91,7 @@ function validate(level){
  const hackerMainOk=requiredHackers===0||(hackerTiles.length>=requiredHackers&&hackerTiles.every(t=>mainCells.has(t.x+','+t.y)));
  const mechanicOk=hackers>=requiredHackers&&keys>=requiredKeys&&keyBranchOk&&hackerMainOk&&
   (requiredKeys===0?solvedSim.passedHackers.length===0:(!noKeyWon&&solvedSim.passedHackers.length>=requiredHackers));
+ const protectedCells=new Set(design.path.map(([x,y])=>x+','+y));
  for(const branch of design.teeBranches||[])for(const [x,y] of branch.path)protectedCells.add(x+','+y);
  for(const side of design.sideTiles||[])protectedCells.add(side.x+','+side.y);
  const obstacleCollisions=(design.obstacles||[]).filter(([x,y])=>protectedCells.has(x+','+y)).length;
