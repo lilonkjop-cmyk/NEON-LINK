@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEON LINK validation</title>
 <style>body{margin:0;padding:24px;background:#06101d;color:#d6ecff;font:14px/1.5 Arial,sans-serif}h1{font-size:22px}button{padding:10px 16px;border:1px solid #35c9ff;border-radius:8px;background:#0b2940;color:#fff;font-weight:bold;cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#071a2b;border:1px solid #28628d;border-radius:8px;padding:16px}.ok{color:#2dff9a}.bad{color:#ff6a80}</style></head>
-<body><h1>NEON LINK — level validation</h1><p>Checks manual levels 1–10 and generated levels 11–15, including solution, start state, obstacles, real tee branches and neighboring-level variety.</p>
+<body><h1>NEON LINK — level validation</h1><p>Checks manual levels 1–10 and generated levels 11–15, plus cross routing: straight-through only, independent axes, and no branch mixing.</p>
 <button id="run">Run validation</button><pre id="out">Ready.</pre>
 <script src="../js/config.js"></script><script src="../js/rng.js"></script><script src="../js/sim.js"></script><script src="../js/levels_manual.js"></script><script src="../js/generator.js"></script>
 <script>
@@ -21,11 +21,31 @@
     const v=NL_GENERATOR.validate(level),d=level.design;
     rows.push({level:level.id,source:'generated',seed:level.seed,field:level.cols+'x'+level.rows,sourceSide:d.sourceSide,targetSide:d.targetSide,shape:d.routeShape,turns:d.turns,branchCount:d.branchCount,obstacles:v.obstacles,tees:v.tees,scrambled:v.scrambled,occupied:v.occupied,empty:v.empty,fillPercent:Math.round(v.fillRatio*100),branchLengths:v.branchLengths,solvedWon:v.solvedWon,startWon:v.startWon,ok:v.ok});
    }
+   const crossTests=runCrossTests();
+   rows.push(...crossTests);
    const diversity=batch.diversity,failed=rows.filter(r=>!r.ok),elapsed=performance.now()-started;
    const allOk=failed.length===0&&diversity.ok;
    out.className=allOk?'ok':'bad';
-   out.textContent='RESULT: '+(allOk?'ALL PASSED':'FAILED')+'\nLevels checked: '+rows.length+'\nPassed: '+(rows.length-failed.length)+'\nFailed: '+failed.length+'\nDiversity: '+(diversity.ok?'PASSED':'FAILED')+'\nDuplicate neighboring levels: '+JSON.stringify(diversity.duplicateNeighbors)+'\nInvalid 5-level windows: '+JSON.stringify(diversity.windows)+'\nTap range: '+diversity.tapRange.min+'–'+diversity.tapRange.max+'\nTotal time: '+elapsed.toFixed(2)+' ms\nAverage per level: '+(elapsed/rows.length).toFixed(2)+' ms\n\nLEVELS\n'+JSON.stringify(rows,null,2)+'\n\nDIVERSITY SIGNATURES\n'+JSON.stringify(diversity.signatures,null,2);
+   out.textContent='RESULT: '+(allOk?'ALL PASSED':'FAILED')+'\nLevels checked: '+rows.length+'\nPassed: '+(rows.length-failed.length)+'\nFailed: '+failed.length+'\nDiversity: '+(diversity.ok?'PASSED':'FAILED')+'\nDuplicate neighboring levels: '+JSON.stringify(diversity.duplicateNeighbors)+'\nInvalid 5-level windows: '+JSON.stringify(diversity.windows)+'\nTap range: '+diversity.tapRange.min+'–'+diversity.tapRange.max+'\nTotal time: '+elapsed.toFixed(2)+' ms\nAverage per level: '+(elapsed/rows.length).toFixed(2)+' ms\n\nLEVELS\n'+JSON.stringify(rows,null,2)+'\n\nCROSS TESTS\n'+JSON.stringify(crossTests,null,2)+'\nDIVERSITY SIGNATURES\n'+JSON.stringify(diversity.signatures,null,2);
   }catch(e){out.className='bad';out.textContent='VALIDATION ERROR\n'+e.stack;}
  });
+ function runCrossTests(){
+  const make=(source,targetA,targetB)=>({id:'cross-test',cols:3,rows:3,tiles:[
+   {x:source[0],y:source[1],t:'source'},
+   {x:1,y:1,t:'cross'},
+   {x:targetA[0],y:targetA[1],t:'target'},
+   {x:targetB[0],y:targetB[1],t:'target'}
+  ]});
+  const vertical=NL_SIM.simulate(make([1,0],[1,2],[2,1]));
+  const horizontal=NL_SIM.simulate(make([2,1],[0,1],[1,0]));
+  const verticalOk=vertical.reached.has('1,2')&&!vertical.reached.has('2,1');
+  const horizontalOk=horizontal.reached.has('0,1')&&!horizontal.reached.has('1,0');
+  const fixedOpenings=NL_SIM.openings({t:'cross',rot:0}).length===4&&NL_SIM.openings({t:'cross',rot:3}).length===4;
+  return [
+   {level:'cross-vertical',source:'N',expected:'S only',passed:verticalOk,ok:verticalOk},
+   {level:'cross-horizontal',source:'E',expected:'W only',passed:horizontalOk,ok:horizontalOk},
+   {level:'cross-four-openings',expected:4,passed:fixedOpenings,ok:fixedOpenings}
+  ];
+ }
 })();
 </script></body></html>
