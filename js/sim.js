@@ -1,12 +1,12 @@
 (() => {
 'use strict';
 const DIR={N:0,E:1,S:2,W:3}, DX=[0,1,0,-1], DY=[-1,0,1,0];
-const BASE={straight:[1,3],corner:[0,1]};
+const BASE={straight:[1,3],corner:[0,1],tee:[0,1,3]};
 function openings(tile){
  if(tile.t==='source'||tile.t==='target')return [0,1,2,3];
  if(tile.t==='empty'||tile.t==='obstacle')return [];
- if(tile.t!=='straight'&&tile.t!=='corner')return [];
- const base=BASE[tile.t],r=(tile.rot||0)%4;return base.map(d=>(d+r)%4);
+ const base=BASE[tile.t];if(!base)return [];
+ const r=(tile.rot||0)%4;return base.map(d=>(d+r)%4);
 }
 function segmentLength(tile){
  if(tile.t==='corner')return Math.PI/2;
@@ -46,14 +46,13 @@ function simulate(level){
   for(const d of exits){
    const nx=q.x+DX[d],ny=q.y+DY[d],n=map.get(key(nx,ny));
    const len=segmentLength(tile);
+   traces.push({x:q.x,y:q.y,from:q.from,to:d,distance:q.distance,length:len});
    if(n&&openings(n).includes((d+2)%4)){
-    traces.push({x:q.x,y:q.y,from:q.from,to:d,distance:q.distance,length:len});
     edges.push({ax:q.x,ay:q.y,bx:nx,by:ny});
     const nextDistance=q.distance+len;
     maxDistance=Math.max(maxDistance,nextDistance);
     queue.push({x:nx,y:ny,from:(d+2)%4,prev:tile,distance:nextDistance});
    }else{
-    traces.push({x:q.x,y:q.y,from:q.from,to:d,distance:q.distance,length:len});
     maxDistance=Math.max(maxDistance,q.distance+len);
     dead.push({x:q.x,y:q.y,d});
    }
