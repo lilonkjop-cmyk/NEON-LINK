@@ -22,13 +22,29 @@
     rows.push({level:level.id,source:'generated',seed:level.seed,field:level.cols+'x'+level.rows,sourceSide:d.sourceSide,targetSide:d.targetSide,shape:d.routeShape,turns:d.turns,branchCount:d.branchCount,obstacles:v.obstacles,tees:v.tees,crosses:v.crosses,hackers:v.hackers,keys:v.keys,noKeyWon:v.noKeyWon,mechanicOk:v.mechanicOk,scrambled:v.scrambled,occupied:v.occupied,empty:v.empty,fillPercent:Math.round(v.fillRatio*100),branchLengths:v.branchLengths,solvedWon:v.solvedWon,startWon:v.startWon,ok:v.ok});
    }
    const crossTests=runCrossTests();
-   rows.push(...crossTests);
+   const mechanicTests=runKeyHackerTests(batch.levels);
+   rows.push(...crossTests,...mechanicTests);
    const diversity=batch.diversity,failed=rows.filter(r=>!r.ok),elapsed=performance.now()-started;
    const allOk=failed.length===0&&diversity.ok;
    out.className=allOk?'ok':'bad';
    out.textContent='RESULT: '+(allOk?'ALL PASSED':'FAILED')+'\nLevels checked: '+rows.length+'\nPassed: '+(rows.length-failed.length)+'\nFailed: '+failed.length+'\nDiversity: '+(diversity.ok?'PASSED':'FAILED')+'\nDuplicate neighboring levels: '+JSON.stringify(diversity.duplicateNeighbors)+'\nInvalid 5-level windows: '+JSON.stringify(diversity.windows)+'\nTap range: '+diversity.tapRange.min+'–'+diversity.tapRange.max+'\nTotal time: '+elapsed.toFixed(2)+' ms\nAverage per level: '+(elapsed/rows.length).toFixed(2)+' ms\n\nLEVELS\n'+JSON.stringify(rows,null,2)+'\n\nCROSS TESTS\n'+JSON.stringify(crossTests,null,2)+'\nDIVERSITY SIGNATURES\n'+JSON.stringify(diversity.signatures,null,2);
   }catch(e){out.className='bad';out.textContent='VALIDATION ERROR\n'+e.stack;}
  });
+ function runKeyHackerTests(levels){
+  const solvedLevel=id=>{const level=levels.find(v=>v.id===id);return {...level,tiles:level.tiles.map(t=>({...t,rot:Number.isInteger(t.sol)?t.sol:t.rot}))};};
+  const intro20=NL_SIM.simulate(solvedLevel(20)),intro21=NL_SIM.simulate(solvedLevel(21));
+  const level22=solvedLevel(22),keyTile=level22.tiles.find(t=>t.over==='key'),hackerTile=level22.tiles.find(t=>t.over==='hacker');
+  const proper=NL_SIM.simulate(level22);
+  const noKey=NL_SIM.simulate({...level22,tiles:level22.tiles.map(t=>t.over==='key'?{...t,over:null}:t)});
+  const reversed=NL_SIM.simulate({...level22,tiles:level22.tiles.map(t=>t===keyTile?{...t,over:'hacker'}:t===hackerTile?{...t,over:'key'}:t)});
+  return [
+   {level:'20-hacker-side',expected:'target reached; hacker untouched',passed:intro20.won&&intro20.passedHackers.length===0,ok:intro20.won&&intro20.passedHackers.length===0},
+   {level:'21-hacker-side',expected:'target reached; hacker untouched',passed:intro21.won&&intro21.passedHackers.length===0,ok:intro21.won&&intro21.passedHackers.length===0},
+   {level:'22-key-before-hacker',expected:'clean signal passes key then hacker',passed:proper.won&&proper.passedHackers.length>0,ok:proper.won&&proper.passedHackers.length>0},
+   {level:'22-no-key',expected:'hacker blocks signal',passed:!noKey.won&&noKey.hits.length>0,ok:!noKey.won&&noKey.hits.length>0},
+   {level:'22-reversed-order',expected:'hacker before key blocks signal',passed:!reversed.won&&reversed.hits.length>0,ok:!reversed.won&&reversed.hits.length>0}
+  ];
+ }
  function runCrossTests(){
   const make=(source,targetA,targetB)=>({id:'cross-test',cols:3,rows:3,tiles:[
    {x:source[0],y:source[1],t:'source'},
