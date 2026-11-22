@@ -61,7 +61,7 @@ function makeFinalLevel10(){
    const test=base.map(d=>(d+r)%4);
    if(test.includes(incoming)&&test.includes(outgoing)){sol=r;break;}
   }
-  const solution=type==='tee'?2:sol;
+  const solution=type==='tee'?0:sol;
   put(p[0],p[1],{t:type,rot:(solution+3)%4,sol:solution});
  }
  // The tee's third branch points north; the stub is a fixed terminal above it.
