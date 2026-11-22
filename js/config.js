@@ -2,6 +2,7 @@
 'use strict';
 window.NL_CONFIG = Object.freeze({
   MAX_LEVEL:50, DPR_MAX:2, ROTATE_MS:120, FADE_MS:150, WIN_TRAVEL_MS:850,
+  CONTENT_MAX_LEVEL:15,
   generator:{seedSalt:'NEONLINK_v1',maxAttempts:50,profiles:{
     11:{cols:4,rows:3,minPath:5,maxPath:6,minScrambled:3},
     12:{cols:4,rows:3,minPath:5,maxPath:6,minScrambled:3},
