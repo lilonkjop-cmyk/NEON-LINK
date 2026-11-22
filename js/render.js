@@ -32,7 +32,7 @@ function drawPulses(state,l,now){
  const sim=state.sim;
  if(!sim||!sim.traces||!sim.traces.length||state.phase==='stars'||state.phase==='next'||state.phase==='complete')return;
  const tiles=new Map(state.level.tiles.map(t=>[t.x+','+t.y,t]));
- const elapsed=Math.max(0,(now-(state.simAt||now))/1000);
+ const elapsed=Math.max(0,(now-(state.levelPulseStartedAt||now))/1000);
  const speed=state.phase==='win'?Math.max(1, (sim.maxDistance||1)/.85):1.15;
  const spacing=2.25,travel=elapsed*speed;
  for(const tr of sim.traces){
