@@ -83,8 +83,9 @@ function validate(level){
  const solvedWithoutKey={...solved,tiles:solved.tiles.map(t=>t.over==='key'?{...t,over:null}:t)};
  const noKeyWon=NL_SIM.simulate(solvedWithoutKey).won;
  const requiredHackers=p.minHackers||0,requiredKeys=p.minKeys||0;
+ const solvedSim=NL_SIM.simulate(solved);
  const mechanicOk=hackers>=requiredHackers&&keys>=requiredKeys&&
-  (requiredKeys===0||(!noKeyWon&&NL_SIM.simulate(solved).passedHackers.length>=requiredHackers));
+  (requiredKeys===0?solvedSim.passedHackers.length===0:(!noKeyWon&&solvedSim.passedHackers.length>=requiredHackers));
  const design=DESIGNS[level.id],protectedCells=new Set(design.path.map(([x,y])=>x+','+y));
  for(const branch of design.teeBranches||[])for(const [x,y] of branch.path)protectedCells.add(x+','+y);
  for(const side of design.sideTiles||[])protectedCells.add(side.x+','+side.y);
