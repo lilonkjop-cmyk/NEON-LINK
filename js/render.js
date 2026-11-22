@@ -20,13 +20,56 @@ function render(state,now){if(!canvas)return;const level=state.level,l=layout|| 
  drawButton(26,52,'↻');drawButton(l.w-26,52,state.sound?'◖':'◗');
  if(l.w<l.h){drawRotate(l);return;}
  for(const t of level.tiles){const x=l.x+t.x*l.tile,y=l.y+t.y*l.tile;if(t.t==='empty')continue;ctx.fillStyle='rgba(5,19,35,.78)';ctx.strokeStyle=C.border;ctx.lineWidth=1.4;roundRect(x+2,y+2,l.tile-4,l.tile-4,8);ctx.fill();ctx.stroke();
-  if(t.t==='source'||t.t==='target')drawNode(t,l,state.won&&t.t==='target');else if(t.t==='straight'||t.t==='corner')drawWire(t,l,!!(state.sim&&state.sim.visited&&state.sim.visited.has(t.x+','+t.y+','+NL_SIM.openings(t)[0]))||!!(state.sim&&state.sim.visited&&Array.from(state.sim.visited).some(v=>v.startsWith(t.x+','+t.y+','))));
+  if(t.t==='source'||t.t==='target')drawNode(t,l,t.t==='target'&&targetActivated(state,t,now));else if(t.t==='straight'||t.t==='corner')drawWire(t,l,!!(state.sim&&state.sim.visited&&state.sim.visited.has(t.x+','+t.y+','+NL_SIM.openings(t)[0]))||!!(state.sim&&state.sim.visited&&Array.from(state.sim.visited).some(v=>v.startsWith(t.x+','+t.y+','))));
  }
- drawPulses(state,l,now);
+ if(state.phase==='win')drawWinWave(state,l,now);else drawPulses(state,l,now);
  if(state.phase==='stars'){for(let i=0;i<3;i++){const a=Math.min(1,Math.max(0,(now-state.phaseAt-i*NL_CONFIG.STAR_GAP_MS)/180));if(a>0){ctx.save();ctx.globalAlpha=a;ctx.fillStyle='#b7faff';ctx.font='34px Arial';ctx.textAlign='center';ctx.fillText('★',l.w/2+(i-1)*52,l.y-18);ctx.restore();}}}
  if(state.phase==='complete'){ctx.fillStyle='#b7faff';ctx.font='bold 42px Arial';ctx.textAlign='center';ctx.fillText('✓',l.w/2,l.h/2);}
  if(level.id===1&&state.phase==='play')drawTutorial(level,l,now);
  NL_FX.draw(ctx,now);
+}
+function targetActivated(state,t,now){
+ if(state.phase==='stars'||state.phase==='next'||state.phase==='complete')return true;
+ if(state.phase!=='win'||!state.sim||!state.sim.traces)return false;
+ const elapsed=Math.max(0,now-state.phaseAt),progress=Math.min(1,elapsed/Math.max(1,NL_CONFIG.WIN_TRAVEL_MS))*Math.max(1,state.sim.maxDistance||1);
+ return state.sim.traces.some(tr=>tr.x===t.x&&tr.y===t.y&&tr.to===-1&&progress>=tr.distance+tr.length);
+}
+function drawWinWave(state,l,now){
+ const sim=state.sim;if(!sim||!sim.traces||!sim.traces.length)return;
+ const elapsed=Math.max(0,now-state.phaseAt),duration=Math.max(1,NL_CONFIG.WIN_TRAVEL_MS);
+ const progress=Math.min(1,elapsed/duration)*Math.max(1,sim.maxDistance||1);
+ const half=l.tile*.5;
+ ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+ for(const tr of sim.traces){
+  const local=progress-tr.distance;if(local<=0)continue;
+  const p=Math.min(1,local/Math.max(.001,tr.length));
+  const tile=state.level.tiles.find(t=>t.x===tr.x&&t.y===tr.y);if(!tile)continue;
+  const a=tr.from<0?{x:0,y:0}:dirPoint(tr.from,half);
+  const b=tr.to<0?{x:0,y:0}:dirPoint(tr.to,half);
+  const c=center(tile,l);
+  // Completed cable glows continuously; the leading edge is a single bright wave.
+  ctx.beginPath();ctx.moveTo(c.x+a.x,c.y+a.y);
+  const steps=tile.t==='corner'?18:1;
+  for(let i=1;i<=steps*p;i++){
+   const q=i/steps,u=1-q;
+   const x=u*u*a.x+2*u*q*0+q*q*b.x;
+   const y=u*u*a.y+2*u*q*0+q*q*b.y;
+   ctx.lineTo(c.x+x,c.y+y);
+  }
+  if(p>0&&p<1){
+   const q=p,u=1-q,x=u*u*a.x+q*q*b.x,y=u*u*a.y+q*q*b.y;
+   ctx.lineTo(c.x+x,c.y+y);
+  }
+  ctx.strokeStyle='rgba(25,211,255,.20)';ctx.lineWidth=Math.max(8,l.tile*.13);ctx.stroke();
+  ctx.strokeStyle='rgba(25,211,255,.9)';ctx.lineWidth=Math.max(3,l.tile*.055);ctx.stroke();
+  // Bright wave head with a cheap layered glow (no shadowBlur).
+  const q=p,u=1-q;
+  const hx=c.x+u*u*a.x+q*q*b.x,hy=c.y+u*u*a.y+q*q*b.y;
+  ctx.globalAlpha=.28;ctx.fillStyle='#19d3ff';ctx.beginPath();ctx.arc(hx,hy,l.tile*.14,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=.75;ctx.beginPath();ctx.arc(hx,hy,l.tile*.085,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=1;ctx.fillStyle='#efffff';ctx.beginPath();ctx.arc(hx,hy,Math.max(3,l.tile*.035),0,Math.PI*2);ctx.fill();
+ }
+ ctx.restore();
 }
 function drawPulses(state,l,now){
  const sim=state.sim;
