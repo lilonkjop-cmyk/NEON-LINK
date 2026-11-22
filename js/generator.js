@@ -3,10 +3,10 @@
 const DX=NL_SIM.DX,DY=NL_SIM.DY,BASE={straight:[1,3],corner:[0,1],tee:[0,1,3],stub:[0]},cache=new Map();
 const DESIGNS={
  11:{cols:5,rows:3,path:[[0,1],[0,2],[1,2],[2,2],[3,2],[4,2],[4,1]],branches:[{from:0,dir:1}],obstacles:[[2,0],[2,1]]},
- 12:{cols:5,rows:4,path:[[0,2],[1,2],[2,2],[2,1],[3,1],[4,1]],tees:[{at:2,branch:2}],obstacles:[[1,1],[3,2],[4,2]]},
- 13:{cols:4,rows:5,path:[[1,0],[1,1],[2,1],[2,2],[2,3],[3,3],[3,4]],tees:[{at:3,branch:3}],obstacles:[[0,1],[3,1],[1,3],[0,3],[3,2]]},
- 14:{cols:5,rows:4,path:[[0,0],[1,0],[2,0],[3,0],[3,1],[3,2],[2,2],[1,2],[1,3],[0,3]],tees:[{at:4,branch:1}],obstacles:[[2,1],[4,2],[0,2],[2,3]]},
- 15:{cols:6,rows:4,path:[[0,3],[1,3],[2,3],[2,2],[1,2],[1,1],[2,1],[3,1],[4,1],[4,0],[5,0]],tees:[{at:2,branch:1},{at:6,branch:0}],obstacles:[[0,2],[3,2],[5,1],[3,0],[0,1]]}
+ 12:{cols:5,rows:4,path:[[0,2],[1,2],[2,2],[2,1],[3,1],[4,1]],teeBranches:[{at:2,path:[[2,3],[3,3]]}],obstacles:[[1,1],[3,2],[4,2]]},
+ 13:{cols:4,rows:5,path:[[1,0],[1,1],[2,1],[2,2],[2,3],[3,3],[3,4]],teeBranches:[{at:3,path:[[1,2],[0,2]]}],obstacles:[[0,1],[3,1],[1,3],[0,3],[3,2]]},
+ 14:{cols:5,rows:4,path:[[0,0],[1,0],[2,0],[3,0],[3,1],[3,2],[2,2],[1,2],[1,3],[0,3]],teeBranches:[{at:4,path:[[4,1],[4,2]]}],obstacles:[[2,1],[0,2],[2,3]]},
+ 15:{cols:6,rows:4,path:[[0,3],[1,3],[2,3],[2,2],[1,2],[1,1],[2,1],[3,1],[4,1],[4,0],[5,0]],teeBranches:[{at:2,path:[[3,3],[4,3]]},{at:6,path:[[2,0],[3,0]]}],obstacles:[[0,2],[3,2],[5,1],[0,1]]}
 };
 function profile(id){const p=NL_CONFIG.generator.profiles[id],d=DESIGNS[id];if(!p||!d)throw new Error('No profile for level '+id);return Object.assign({id,world:Math.floor((id-1)/10)},p,{cols:d.cols,rows:d.rows});}
 function seedFor(id,attempt){return (NL_RNG.hashSeed(String(id)+NL_CONFIG.generator.seedSalt)+attempt)>>>0;}
@@ -23,7 +23,7 @@ function makeCandidate(id,attempt){
  const at=(i)=>({x:d.path[i][0],y:d.path[i][1]});
  const source=at(0),target=at(d.path.length-1);
  put(source.x,source.y,{t:'source'});put(target.x,target.y,{t:'target'});
- const teeMap=new Map((d.tees||[]).map(v=>[v.at,v.branch]));
+ const teeMap=new Map((d.teeBranches||[]).map(v=>{const origin=at(v.at),first={x:v.path[0][0],y:v.path[0][1]};return [v.at,direction(origin,first)];}));
  const route=[];
  for(let i=1;i<d.path.length-1;i++){
   const prev=at(i-1),cur=at(i),next=at(i+1),incoming=opposite(direction(prev,cur)),outgoing=direction(cur,next);
@@ -37,11 +37,6 @@ function makeCandidate(id,attempt){
   const origin=at(branch.from),x=origin.x+DX[branch.dir],y=origin.y+DY[branch.dir];
   if(x<0||y<0||x>=d.cols||y>=d.rows)throw new Error('Branch outside board on '+id);
   put(x,y,{t:'stub',rot:opposite(branch.dir),sol:opposite(branch.dir)});
- }
- for(const tee of d.tees||[]){
-  const origin=at(tee.at),x=origin.x+DX[tee.branch],y=origin.y+DY[tee.branch];
-  if(x<0||y<0||x>=d.cols||y>=d.rows)throw new Error('Tee branch outside board on '+id);
-  put(x,y,{t:'stub',rot:opposite(tee.branch),sol:opposite(tee.branch)});
  }
  for(const [x,y] of d.obstacles)put(x,y,{t:'obstacle'});
  const order=shuffle(route.slice(),rng);
