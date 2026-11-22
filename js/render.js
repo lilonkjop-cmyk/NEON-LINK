@@ -33,18 +33,30 @@ function drawEndpointIcon(t,x,y,size,won){
 }
 function drawNode(t,l,won){const c=center(t,l),r=l.tile*.29;ctx.save();ctx.fillStyle='#071b2b';ctx.strokeStyle=t.t==='source'?C.source:(won?C.targetOn:C.target);ctx.lineWidth=3;ctx.beginPath();ctx.arc(c.x,c.y,r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle=ctx.strokeStyle;ctx.font='bold '+Math.round(l.tile*.27)+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t.t==='source'?'⌁':(won?'✓':'◎'),c.x,c.y+1);ctx.restore();}
 function render(state,now){if(!canvas)return;const level=state.level,l=layout|| (layout=makeLayout(level));ctx.clearRect(0,0,l.w,l.h);ctx.drawImage(background(level,l),0,0);
- ctx.fillStyle='#b9eaff';ctx.font='600 13px Arial';ctx.textAlign='left';ctx.fillText('LEVEL '+level.id,20,28);
+ ctx.fillStyle='#b9eaff';ctx.font='600 13px Arial';ctx.textAlign='left';ctx.fillText('LEVEL '+level.id,20,28);if(state.debug)drawDebugHud(state,l);
  drawButton(26,52,'↻');drawButton(l.w-26,52,state.sound?'◖':'◗');
  if(l.w<l.h){drawRotate(l);return;}
  for(const t of level.tiles){const x=l.x+t.x*l.tile,y=l.y+t.y*l.tile;if(t.t==='empty')continue;
   if(t.t==='source'||t.t==='target'){drawEndpointIcon(t,x,y,l.tile,t.t==='target'&&targetActivated(state,t,now));continue;}
   ctx.fillStyle='rgba(5,19,35,.78)';ctx.strokeStyle=C.border;ctx.lineWidth=1.4;roundRect(x+2,y+2,l.tile-4,l.tile-4,8);ctx.fill();ctx.stroke();
-  if(t.t==='straight'||t.t==='corner'||t.t==='tee'||t.t==='stub')drawWire(t,l,!!(state.sim&&state.sim.visited&&state.sim.visited.has(t.x+','+t.y+','+NL_SIM.openings(t)[0]))||!!(state.sim&&state.sim.visited&&Array.from(state.sim.visited).some(v=>v.startsWith(t.x+','+t.y+','))));
+  if(t.t==='straight'||t.t==='corner'||t.t==='tee'||t.t==='stub')drawWire(t,l,!!(state.sim&&state.sim.visited&&Array.from(state.sim.visited).some(v=>v.startsWith(t.x+','+t.y+','))));
+  if(state.debug&&(t.t==='straight'||t.t==='corner'||t.t==='tee'||t.t==='stub'))drawDebugSol(t,l);
  }
  if(state.phase==='win')drawWinWave(state,l,now);else drawPulses(state,l,now);
  if(state.phase==='complete'){ctx.fillStyle='#b7faff';ctx.font='bold 42px Arial';ctx.textAlign='center';ctx.fillText('✓',l.w/2,l.h/2);}
  if(level.id===1&&state.phase==='play')drawTutorial(level,l,now);
  drawRings(ctx,now);
+}
+function drawDebugHud(state,l){
+ ctx.save();ctx.textAlign='right';ctx.textBaseline='top';ctx.font='11px monospace';ctx.fillStyle='#70e8ff';
+ ctx.fillText('FPS '+(state.fps||'…')+'  LEVEL '+state.level.id, l.w-18,12);
+ ctx.fillText('SEED '+(state.seed||'manual'),l.w-18,27);ctx.restore();
+}
+function drawDebugSol(tile,l){
+ const x=l.x+(tile.x+1)*l.tile-7,y=l.y+(tile.y+1)*l.tile-7;
+ ctx.save();ctx.fillStyle='rgba(2,10,22,.9)';ctx.strokeStyle='#ffbd55';ctx.lineWidth=1;
+ ctx.beginPath();ctx.arc(x,y,10,0,Math.PI*2);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#ffdb91';ctx.font='bold 10px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(tile.sol),x,y);ctx.restore();
 }
 function targetActivated(state,t,now){
  if(state.phase==='next'||state.phase==='complete')return true;
