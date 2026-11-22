@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEON LINK — Simulator tests</title>
+<style>
+body{margin:0;padding:20px;background:#07101d;color:#d9edff;font:14px system-ui}h1{color:#42dfff}#summary{padding:12px;border:1px solid #31516c;border-radius:8px;margin:12px 0}.pass{color:#63ffc1}.fail{color:#ff8295}table{border-collapse:collapse;width:100%}td,th{border:1px solid #294761;padding:7px;text-align:left}code{color:#8edfff}
+</style>
+<h1>NEON LINK · Simulator tests</h1><div id="summary">Running…</div><table><thead><tr><th>Test</th><th>Expected</th><th>Actual</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table>
+<script src="../js/levels_manual.js"></script>
+<script src="../js/sim.js"></script>
+<script>window.NL_LEGACY_SIM=window.NL_SIM;</script>
+<script src="sim-core.js"></script>
+<script>
+(()=>{
+ const rows=document.querySelector('#rows'),summary=document.querySelector('#summary'),results=[];
+ function check(name,expected,actual){const ok=expected===actual;results.push(ok);const tr=document.createElement('tr');for(const v of [name,String(expected),String(actual),ok?'PASS':'FAIL']){const td=document.createElement('td');td.textContent=v;if(v==='PASS')td.className='pass';if(v==='FAIL')td.className='fail';tr.appendChild(td)}rows.appendChild(tr)}
+ const clone=l=>({...l,tiles:l.tiles.map(t=>({...t,rot:Number.isInteger(t.sol)?t.sol:t.rot}))});
+ // Regression: both the authored starting positions and their solved layouts must retain legacy outcomes.
+ for(const level of window.NL_LEVELS.manual){
+  for(const [label,variant] of [['current',level],['solved',clone(level)]]){
+   const old=NL_LEGACY_SIM.simulate(variant),fresh=NL_CORE_SIM.simulate(variant);
+   check('Level '+level.id+' / '+label+' win state',old.won,fresh.won);
+   check('Level '+level.id+' / '+label+' reached targets',old.reached.size,fresh.reached.size);
+  }
+ }
+ const line=(overrides={})=>({id:900,cols:5,rows:1,tiles:Array.from({length:5},(_,x)=>({x,y:0,t:x===0?'source':x===4?'target':'straight',rot:0,...(overrides[x]||{})}))});
+ let l=line({2:{over:'virus'},3:{over:'antivirus'}});check('Virus → antivirus → target',true,NL_CORE_SIM.simulate(l).won);
+ l=line({2:{over:'antivirus'},3:{over:'virus'}});check('Antivirus → virus → target',false,NL_CORE_SIM.simulate(l).won);
+ l=line({2:{over:'virus'}});check('Virus → target is rejected',1,NL_CORE_SIM.simulate(l).rejectedTargets.length);
+ // A key on one tee branch must not leak into the other branch.
+ const branch={id:901,cols:4,rows:2,tiles:[
+  {x:0,y:1,t:'source'},
+  {x:1,y:1,t:'tee',rot:0},
+  {x:1,y:0,t:'stub',rot:2,over:'key',keyId:1},
+  {x:2,y:1,t:'straight',rot:0,over:'hacker',keyId:1},
+  {x:3,y:1,t:'target'}
+ ]};
+ check('Key on sibling branch does not unlock hacker',false,NL_CORE_SIM.simulate(branch).won);
+ // A key collected before a split is copied to both outgoing branches.
+ const shared={id:902,cols:5,rows:2,tiles:[
+  {x:0,y:1,t:'source'},{x:1,y:1,t:'straight',rot:0,over:'key',keyId:1},
+  {x:2,y:1,t:'tee',rot:0},{x:3,y:1,t:'straight',rot:0,over:'hacker',keyId:1},
+  {x:4,y:1,t:'target'},{x:2,y:0,t:'stub',rot:2}
+ ]};
+ check('Key collected before tee is carried by branches',true,NL_CORE_SIM.simulate(shared).won);
+ const gate={id:903,cols:3,rows:1,tiles:[{x:0,y:0,t:'source'},{x:1,y:0,t:'gate',wire:'straight',rot:0,open:false,linkId:'A'},{x:2,y:0,t:'target'}]};
+ check('Closed gate blocks signal',false,NL_CORE_SIM.simulate(gate).won);
+ const opened=NL_CORE_SIM.toggleGates(gate,'A');
+ check('Switch opens linked gate',true,NL_CORE_SIM.simulate(opened).won);
+ check('Switch closes linked gate again',false,NL_CORE_SIM.simulate(NL_CORE_SIM.toggleGates(opened,'A')).won);
+ const failed=results.filter(x=>!x).length;summary.textContent=(failed?'FAILED: ':'PASSED: ')+(results.length-failed)+' / '+results.length+' tests';summary.className=failed?'fail':'pass';
+})();
+</script></html>
