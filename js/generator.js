@@ -1,38 +1,81 @@
 (() => {
 'use strict';
-const DX=NL_SIM.DX,DY=NL_SIM.DY,BASE={straight:[1,3],corner:[0,1]},cache=new Map();
-function profile(id){const p=NL_CONFIG.generator.profiles[id];if(!p)throw new Error('No profile for level '+id);return Object.assign({id,world:Math.floor((id-1)/10)},p);}
+const DX=NL_SIM.DX,DY=NL_SIM.DY,BASE={straight:[1,3],corner:[0,1],tee:[0,1,3],stub:[0]},cache=new Map();
+const DESIGNS={
+ 11:{cols:5,rows:3,path:[[1,1],[1,0],[2,0],[2,1],[3,1],[4,1]],branches:[{from:0,dir:3}],obstacles:[[0,0],[3,0],[4,0],[2,2]]},
+ 12:{cols:5,rows:4,path:[[0,2],[1,2],[2,2],[2,1],[3,1],[4,1]],tees:[{at:2,branch:2}],obstacles:[[1,1],[3,2],[4,2]]},
+ 13:{cols:4,rows:5,path:[[1,0],[1,1],[2,1],[2,2],[2,3],[3,3],[3,4]],tees:[{at:3,branch:3}],obstacles:[[0,1],[3,1],[1,3],[0,3],[3,2]]},
+ 14:{cols:5,rows:4,path:[[0,0],[1,0],[2,0],[3,0],[3,1],[3,2],[2,2],[1,2],[1,3],[0,3]],tees:[{at:4,branch:1}],obstacles:[[2,1],[4,2],[0,2],[2,3]]},
+ 15:{cols:6,rows:4,path:[[0,3],[1,3],[2,3],[2,2],[1,2],[1,1],[2,1],[3,1],[4,1],[4,0],[5,0]],tees:[{at:2,branch:1},{at:6,branch:0}],obstacles:[[0,2],[3,2],[5,1],[3,0],[0,1]]}
+};
+function profile(id){const p=NL_CONFIG.generator.profiles[id],d=DESIGNS[id];if(!p||!d)throw new Error('No profile for level '+id);return Object.assign({id,world:Math.floor((id-1)/10)},p,{cols:d.cols,rows:d.rows});}
 function seedFor(id,attempt){return (NL_RNG.hashSeed(String(id)+NL_CONFIG.generator.seedSalt)+attempt)>>>0;}
-function shuffle(rng){const a=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(rng()*(i+1)),v=a[i];a[i]=a[j];a[j]=v;}return a;}
-function buildPath(p,rng){
- const path=[{x:0,y:Math.floor(rng()*p.rows)}],used=new Set([path[0].x+','+path[0].y]),max=Math.min(p.cols*p.rows,p.maxPath);
- function walk(){const at=path[path.length-1];if(at.x===p.cols-1)return path.length>=p.minPath&&path.length<=p.maxPath;if(path.length>=max)return false;
-  for(const d of shuffle(rng)){const n={x:at.x+DX[d],y:at.y+DY[d]},k=n.x+','+n.y;if(n.x<0||n.y<0||n.x>=p.cols||n.y>=p.rows||used.has(k))continue;if(n.x===p.cols-1&&(path.length+1<p.minPath||path.length+1>p.maxPath))continue;path.push(n);used.add(k);if(walk())return true;path.pop();used.delete(k);}
-  return false;
- }
- return walk()?path.map(v=>({x:v.x,y:v.y})):null;
-}
 function direction(a,b){const dx=b.x-a.x,dy=b.y-a.y;return dx===1?1:dx===-1?3:dy===1?2:0;}
-function typeFor(a,b,c){const incoming=(direction(a,b)+2)%4,outgoing=direction(b,c);return incoming%2===outgoing%2?'straight':'corner';}
-function solution(type,a,b,c){const incoming=(direction(a,b)+2)%4,outgoing=direction(b,c);for(let r=0;r<4;r++){const ops=BASE[type].map(d=>(d+r)%4);if(ops.includes(incoming)&&ops.includes(outgoing))return r;}throw new Error('Missing solution orientation');}
-function wrongRotation(type,sol,rng){const correct=BASE[type].map(d=>(d+sol)%4).sort().join(','),opts=[];for(let r=0;r<4;r++)if(BASE[type].map(d=>(d+r)%4).sort().join(',')!==correct)opts.push(r);return opts[Math.floor(rng()*opts.length)];}
+function opposite(d){return (d+2)%4;}
+function openings(type,rot){return BASE[type].map(d=>(d+rot)%4);}
+function findSolution(type,required){for(let r=0;r<4;r++){const ops=openings(type,r);if(required.every(d=>ops.includes(d)))return r;}throw new Error('No solution for '+type+' / '+required.join(','));}
+function shuffle(a,rng){for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1)),v=a[i];a[i]=a[j];a[j]=v;}return a;}
+function wrongRotation(type,sol,rng){const wanted=openings(type,sol).slice().sort().join(','),opts=[];for(let r=0;r<4;r++)if(openings(type,r).slice().sort().join(',')!==wanted)opts.push(r);return opts[Math.floor(rng()*opts.length)];}
 function makeCandidate(id,attempt){
- const p=profile(id),rng=NL_RNG.mulberry32(seedFor(id,attempt)),path=buildPath(p,rng);if(!path)return null;
- const tiles=Array.from({length:p.cols*p.rows},(_,i)=>({x:i%p.cols,y:Math.floor(i/p.cols),t:'empty'})),put=(x,y,data)=>{tiles[y*p.cols+x]=Object.assign({x,y},data);};
- put(path[0].x,path[0].y,{t:'source'});const end=path[path.length-1];put(end.x,end.y,{t:'target'});
+ const d=DESIGNS[id],p=profile(id),rng=NL_RNG.mulberry32(seedFor(id,attempt));
+ const tiles=Array.from({length:d.cols*d.rows},(_,i)=>({x:i%d.cols,y:Math.floor(i/d.cols),t:'empty'}));
+ const put=(x,y,data)=>{tiles[y*d.cols+x]=Object.assign({x,y},data);};
+ const at=(i)=>({x:d.path[i][0],y:d.path[i][1]});
+ const source=at(0),target=at(d.path.length-1);
+ put(source.x,source.y,{t:'source'});put(target.x,target.y,{t:'target'});
+ const teeMap=new Map((d.tees||[]).map(v=>[v.at,v.branch]));
  const route=[];
- for(let i=1;i<path.length-1;i++){const at=path[i],t=typeFor(path[i-1],at,path[i+1]),sol=solution(t,path[i-1],at,path[i+1]);put(at.x,at.y,{t,rot:sol,sol});route.push(tiles[at.y*p.cols+at.x]);}
- const order=route.slice();for(let i=order.length-1;i>0;i--){const j=Math.floor(rng()*(i+1)),v=order[i];order[i]=order[j];order[j]=v;}
+ for(let i=1;i<d.path.length-1;i++){
+  const prev=at(i-1),cur=at(i),next=at(i+1),incoming=opposite(direction(prev,cur)),outgoing=direction(cur,next);
+  const teeBranch=teeMap.get(i),type=teeBranch===undefined?(incoming%2===outgoing%2?'straight':'corner'):'tee';
+  const required=[incoming,outgoing];if(teeBranch!==undefined)required.push(teeBranch);
+  const sol=findSolution(type,required);
+  const tile={x:cur.x,y:cur.y,t:type,rot:sol,sol};
+  put(cur.x,cur.y,tile);route.push(tile);
+ }
+ for(const branch of d.branches||[]){
+  const origin=at(branch.from),x=origin.x+DX[branch.dir],y=origin.y+DY[branch.dir];
+  if(x<0||y<0||x>=d.cols||y>=d.rows)throw new Error('Branch outside board on '+id);
+  put(x,y,{t:'stub',rot:opposite(branch.dir),sol:opposite(branch.dir)});
+ }
+ for(const tee of d.tees||[]){
+  const origin=at(tee.at),x=origin.x+DX[tee.branch],y=origin.y+DY[tee.branch];
+  if(x<0||y<0||x>=d.cols||y>=d.rows)throw new Error('Tee branch outside board on '+id);
+  put(x,y,{t:'stub',rot:opposite(tee.branch),sol:opposite(tee.branch)});
+ }
+ for(const [x,y] of d.obstacles)put(x,y,{t:'obstacle'});
+ const order=shuffle(route.slice(),rng);
  for(let i=0;i<Math.min(route.length,p.minScrambled);i++)order[i].rot=wrongRotation(order[i].t,order[i].sol,rng);
- return {id,cols:p.cols,rows:p.rows,world:p.world,seed:seedFor(id,attempt),tiles};
+ const dirs=[];for(let i=1;i<d.path.length;i++)dirs.push(direction({x:d.path[i-1][0],y:d.path[i-1][1]},{x:d.path[i][0],y:d.path[i][1]}));
+ const turns=dirs.reduce((n,v,i)=>n+(i>0&&v!==dirs[i-1]?1:0),0);
+ const branchCount=(d.branches||[]).length+(d.tees||[]).length;
+ return {id,cols:d.cols,rows:d.rows,world:Math.floor((id-1)/10),seed:seedFor(id,attempt),tiles,
+  design:{path:d.path.map(v=>v.slice()),routeShape:dirs.join(''),turns,sourceSide:dirs[0],targetSide:opposite(dirs[dirs.length-1]),branchCount}};
 }
+function cloneLevel(level){return {...level,design:level.design?{...level.design,path:level.design.path.map(p=>p.slice())}:undefined,tiles:level.tiles.map(tile=>({...tile}))};}
 function validate(level){
- const p=profile(level.id),solved={...level,tiles:level.tiles.map(t=>({...t,rot:Number.isInteger(t.sol)?t.sol:t.rot}))},startWon=NL_SIM.simulate(level).won,solvedWon=NL_SIM.simulate(solved).won;
- const scrambled=level.tiles.filter(t=>t.t==='straight'||t.t==='corner').filter(t=>NL_SIM.openings(t).slice().sort().join(',')!==NL_SIM.openings({...t,rot:t.sol}).slice().sort().join(',')).length;
- return {ok:solvedWon&&!startWon&&scrambled>=p.minScrambled,solvedWon,startWon,scrambled,minScrambled:p.minScrambled};
+ const p=profile(level.id),solved={...level,tiles:level.tiles.map(t=>({...t,rot:Number.isInteger(t.sol)?t.sol:t.rot}))};
+ const start=NL_SIM.simulate(level),done=NL_SIM.simulate(solved);
+ const rotatable=level.tiles.filter(t=>['straight','corner','tee'].includes(t.t));
+ const scrambled=rotatable.filter(t=>NL_SIM.openings(t).slice().sort().join(',')!==NL_SIM.openings({...t,rot:t.sol}).slice().sort().join(',')).length;
+ const obstacles=level.tiles.filter(t=>t.t==='obstacle').length,tees=level.tiles.filter(t=>t.t==='tee').length;
+ return {ok:done.won&&!start.won&&scrambled>=p.minScrambled&&obstacles>=p.minObstacles&&tees>=p.minTees,
+  solvedWon:done.won,startWon:start.won,scrambled,minScrambled:p.minScrambled,obstacles,tees};
 }
-function cloneLevel(level){return {...level,tiles:level.tiles.map(tile=>({...tile}))};}
+function signature(level){
+ const d=level.design||{},types=[...new Set(level.tiles.map(t=>t.t).filter(t=>t!=='empty'))].sort().join(',');
+ const taps=level.tiles.filter(t=>['straight','corner','tee'].includes(t.t)&&NL_SIM.openings(t).slice().sort().join(',')!==NL_SIM.openings({...t,rot:t.sol}).slice().sort().join(',')).length;
+ return [level.cols+'x'+level.rows,d.sourceSide,d.targetSide,d.turns,types,d.routeShape,taps].join('|');
+}
+function validateDiversity(levels){
+ const rows=levels.slice().sort((a,b)=>a.id-b.id),signatures=rows.map(signature),shapes=rows.map(l=>l.design.routeShape),sizes=rows.map(l=>l.cols+'x'+l.rows);
+ const duplicateNeighbors=[];for(let i=1;i<rows.length;i++)if(signatures[i]===signatures[i-1]||shapes[i]===shapes[i-1])duplicateNeighbors.push([rows[i-1].id,rows[i].id]);
+ const windows=[];for(let i=0;i+4<rows.length;i++){const formCount=new Set(shapes.slice(i,i+5)).size,sizeCount=new Set(sizes.slice(i,i+5)).size;if(formCount<4||sizeCount<2)windows.push({levels:[rows[i].id,rows[i+4].id],forms:formCount,sizes:sizeCount});}
+ const taps=rows.map(l=>({level:l.id,taps:l.tiles.filter(t=>['straight','corner','tee'].includes(t.t)&&NL_SIM.openings(t).slice().sort().join(',')!==NL_SIM.openings({...t,rot:t.sol}).slice().sort().join(',')).length}));
+ return {ok:duplicateNeighbors.length===0&&windows.length===0,duplicateNeighbors,windows,tapRange:{min:Math.min(...taps.map(v=>v.taps)),max:Math.max(...taps.map(v=>v.taps))},signatures:rows.map(l=>({level:l.id,signature:signature(l)}))};
+}
 function generate(id){if(cache.has(id))return cloneLevel(cache.get(id));profile(id);for(let attempt=0;attempt<NL_CONFIG.generator.maxAttempts;attempt++){const level=makeCandidate(id,attempt);if(level&&validate(level).ok){cache.set(id,level);return cloneLevel(level);}}throw new Error('Unable to generate valid level '+id+' after '+NL_CONFIG.generator.maxAttempts+' attempts');}
+function generateBatch(start=11,end=15){const levels=[];for(let id=start;id<=end;id++)levels.push(generate(id));return {levels,diversity:validateDiversity(levels)};}
 function clearCache(){cache.clear();}
-window.NL_GENERATOR={profile,seedFor,generate,validate,clearCache};
+window.NL_GENERATOR={profile,seedFor,generate,generateBatch,validate,signature,validateDiversity,clearCache};
 })();
