@@ -44,7 +44,7 @@ function makeCandidate(id,attempt){
   put(x,y,{t:'stub',rot:opposite(branch.dir),sol:opposite(branch.dir)});
  }
  for(const [x,y] of d.obstacles)put(x,y,{t:'obstacle'});
- const order=shuffle(route.slice(),rng);
+ const order=shuffle(route.filter(tile=>tile.t!=='cross'),rng);
  for(let i=0;i<Math.min(route.length,p.minScrambled);i++)order[i].rot=wrongRotation(order[i].t,order[i].sol,rng);
  const dirs=[];for(let i=1;i<d.path.length;i++)dirs.push(direction({x:d.path[i-1][0],y:d.path[i-1][1]},{x:d.path[i][0],y:d.path[i][1]}));
  const turns=dirs.reduce((n,v,i)=>n+(i>0&&v!==dirs[i-1]?1:0),0);
@@ -66,12 +66,12 @@ function validate(level){
  const start=NL_SIM.simulate(level),done=NL_SIM.simulate(solved);
  const rotatable=level.tiles.filter(t=>['straight','corner','tee'].includes(t.t));
  const scrambled=rotatable.filter(t=>NL_SIM.openings(t).slice().sort().join(',')!==NL_SIM.openings({...t,rot:t.sol}).slice().sort().join(',')).length;
- const obstacles=level.tiles.filter(t=>t.t==='obstacle').length,tees=level.tiles.filter(t=>t.t==='tee').length;
+ const obstacles=level.tiles.filter(t=>t.t==='obstacle').length,tees=level.tiles.filter(t=>t.t==='tee').length,crosses=level.tiles.filter(t=>t.t==='cross').length;
  const occupied=level.tiles.filter(t=>t.t!=='empty').length,empty=level.tiles.length-occupied,fillRatio=occupied/level.tiles.length;
  const branchLengths=(DESIGNS[level.id].teeBranches||[]).map(b=>b.path.length);
  const maxEmpty=Math.floor(level.tiles.length*0.15);
- return {ok:done.won&&!start.won&&scrambled>=p.minScrambled&&obstacles>=p.minObstacles&&tees>=p.minTees&&empty<=maxEmpty&&branchLengths.every(n=>n>=3),
-  solvedWon:done.won,startWon:start.won,scrambled,minScrambled:p.minScrambled,obstacles,tees,occupied,empty,fillRatio,branchLengths,maxEmpty};
+ return {ok:done.won&&!start.won&&scrambled>=p.minScrambled&&obstacles>=p.minObstacles&&tees>=p.minTees&&crosses>=(p.minCross||0)&&empty<=maxEmpty&&branchLengths.every(n=>n>=3),
+  solvedWon:done.won,startWon:start.won,scrambled,minScrambled:p.minScrambled,obstacles,tees,crosses,occupied,empty,fillRatio,branchLengths,maxEmpty};
 }
 function signature(level){
  const d=level.design||{},types=[...new Set(level.tiles.map(t=>t.t).filter(t=>t!=='empty'))].sort().join(',');
