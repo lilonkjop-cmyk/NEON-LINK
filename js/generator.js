@@ -2,11 +2,11 @@
 'use strict';
 const DX=NL_SIM.DX,DY=NL_SIM.DY,BASE={straight:[1,3],corner:[0,1],tee:[0,1,3],stub:[0]},cache=new Map();
 const DESIGNS={
- 11:{cols:5,rows:3,path:[[0,1],[0,2],[1,2],[2,2],[3,2],[4,2],[4,1]],branches:[{from:0,dir:1}],obstacles:[[2,0],[2,1]]},
- 12:{cols:5,rows:4,path:[[0,2],[1,2],[2,2],[2,1],[3,1],[4,1]],teeBranches:[{at:2,path:[[2,3],[3,3]]}],obstacles:[[1,1],[3,2],[4,2]]},
- 13:{cols:4,rows:5,path:[[1,0],[1,1],[2,1],[2,2],[2,3],[3,3],[3,4]],teeBranches:[{at:3,path:[[1,2],[0,2]]}],obstacles:[[0,1],[3,1],[1,3],[0,3],[3,2]]},
- 14:{cols:5,rows:4,path:[[0,0],[1,0],[2,0],[3,0],[3,1],[3,2],[2,2],[1,2],[1,3],[0,3]],teeBranches:[{at:4,path:[[4,1],[4,2]]}],obstacles:[[2,1],[0,2],[2,3]]},
- 15:{cols:6,rows:4,path:[[0,3],[1,3],[2,3],[2,2],[1,2],[1,1],[2,1],[3,1],[4,1],[4,0],[5,0]],teeBranches:[{at:2,path:[[3,3],[4,3]]},{at:6,path:[[2,0],[3,0]]}],obstacles:[[0,2],[3,2],[5,1],[0,1]]}
+ 11:{cols:5,rows:4,path:[[0,2],[1,2],[2,2],[2,1],[3,1],[4,1]],teeBranches:[{at:2,path:[[3,2],[4,2],[4,3]]}],obstacles:[[0,0],[1,0],[2,0],[3,0],[4,0],[0,1],[1,1],[0,3],[1,3]]},
+ 12:{cols:6,rows:4,path:[[0,2],[1,2],[2,2],[2,1],[3,1],[4,1],[4,2],[5,2]],teeBranches:[{at:2,path:[[2,3],[1,3],[0,3]]},{at:4,path:[[3,0],[4,0],[5,0]]}],obstacles:[[0,0],[1,0],[2,0],[0,1],[1,1],[5,1],[3,3],[4,3]]},
+ 13:{cols:6,rows:5,path:[[0,4],[1,4],[2,4],[2,3],[3,3],[4,3],[4,2],[4,1],[3,1],[2,1]],teeBranches:[{at:2,path:[[3,4],[4,4],[5,4]]},{at:5,path:[[5,3],[5,2],[5,1]]}],obstacles:[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[0,1],[1,1],[0,2],[1,2],[2,2]]},
+ 14:{cols:6,rows:5,path:[[0,0],[1,0],[2,0],[2,1],[3,1],[4,1],[4,2],[3,2],[2,2],[2,3],[1,3],[0,3]],teeBranches:[{at:2,path:[[3,0],[4,0],[5,0]]},{at:8,path:[[1,2],[0,2],[0,1]]}],obstacles:[[1,1],[5,1],[5,2],[3,3],[4,3],[5,3],[0,4],[1,4],[2,4]]},
+ 15:{cols:6,rows:4,path:[[0,3],[1,3],[2,3],[2,2],[1,2],[1,1],[2,1],[3,1],[4,1],[4,0],[5,0]],teeBranches:[{at:2,path:[[3,3],[4,3],[5,3]]},{at:6,path:[[2,0],[1,0],[0,0]]}],obstacles:[[0,2],[3,2],[5,1],[0,1],[5,2]]}
 };
 function profile(id){const p=NL_CONFIG.generator.profiles[id],d=DESIGNS[id];if(!p||!d)throw new Error('No profile for level '+id);return Object.assign({id,world:Math.floor((id-1)/10)},p,{cols:d.cols,rows:d.rows});}
 function seedFor(id,attempt){return (NL_RNG.hashSeed(String(id)+NL_CONFIG.generator.seedSalt)+attempt)>>>0;}
@@ -62,8 +62,11 @@ function validate(level){
  const rotatable=level.tiles.filter(t=>['straight','corner','tee'].includes(t.t));
  const scrambled=rotatable.filter(t=>NL_SIM.openings(t).slice().sort().join(',')!==NL_SIM.openings({...t,rot:t.sol}).slice().sort().join(',')).length;
  const obstacles=level.tiles.filter(t=>t.t==='obstacle').length,tees=level.tiles.filter(t=>t.t==='tee').length;
- return {ok:done.won&&!start.won&&scrambled>=p.minScrambled&&obstacles>=p.minObstacles&&tees>=p.minTees,
-  solvedWon:done.won,startWon:start.won,scrambled,minScrambled:p.minScrambled,obstacles,tees};
+ const occupied=level.tiles.filter(t=>t.t!=='empty').length,empty=level.tiles.length-occupied,fillRatio=occupied/level.tiles.length;
+ const branchLengths=(DESIGNS[level.id].teeBranches||[]).map(b=>b.path.length);
+ const maxEmpty=Math.floor(level.tiles.length*0.15);
+ return {ok:done.won&&!start.won&&scrambled>=p.minScrambled&&obstacles>=p.minObstacles&&tees>=p.minTees&&empty<=maxEmpty&&branchLengths.every(n=>n>=3),
+  solvedWon:done.won,startWon:start.won,scrambled,minScrambled:p.minScrambled,obstacles,tees,occupied,empty,fillRatio,branchLengths,maxEmpty};
 }
 function signature(level){
  const d=level.design||{},types=[...new Set(level.tiles.map(t=>t.t).filter(t=>t!=='empty'))].sort().join(',');
