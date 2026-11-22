@@ -25,17 +25,42 @@ function wirePath(t,ops,s){
 }
 function NLX(d,s){return d===1?s:d===3?-s:0;}function NLY(d,s){return d===2?s:d===0?-s:0;}
 function drawOverlay(t,l){
- const c=center(t,l),r=l.tile*.22;
+ const c=center(t,l),s=l.tile;
  ctx.save();
+ ctx.translate(c.x,c.y);
+ // Dark glass medallion separates the collectible/hacker symbol from the cable below.
+ ctx.fillStyle='rgba(3,10,23,.96)';
+ ctx.beginPath();ctx.arc(0,0,s*.285,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='rgba(74,163,240,.5)';ctx.lineWidth=Math.max(1,s*.012);
+ ctx.beginPath();ctx.arc(0,0,s*.285,0,Math.PI*2);ctx.stroke();
  if(t.over==='key'){
-  ctx.fillStyle='#2a210b';ctx.strokeStyle='#ffd45a';ctx.lineWidth=Math.max(1.8,l.tile*.035);
-  ctx.beginPath();ctx.arc(c.x-r*.42,c.y-r*.18,r*.43,0,Math.PI*2);ctx.fill();ctx.stroke();
-  ctx.beginPath();ctx.moveTo(c.x-r*.05,c.y+r*.12);ctx.lineTo(c.x+r*.82,c.y+r*.12);ctx.lineTo(c.x+r*.82,c.y+r*.48);ctx.moveTo(c.x+r*.48,c.y+r*.12);ctx.lineTo(c.x+r*.48,c.y+r*.38);ctx.stroke();
+  // Gold key: unmistakable round bow, long shaft and two teeth.
+  const gold='#ffb02e',shine='#fff1cf';
+  ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.strokeStyle=gold;ctx.globalAlpha=.16;ctx.lineWidth=s*.105;
+  ctx.beginPath();ctx.arc(-s*.075,-s*.035,s*.105,0,Math.PI*2);ctx.moveTo(s*.025,-s*.035);ctx.lineTo(s*.19,-s*.035);ctx.lineTo(s*.19,s*.055);ctx.moveTo(s*.125,-s*.035);ctx.lineTo(s*.125,s*.035);ctx.stroke();
+  ctx.globalAlpha=.28;ctx.lineWidth=s*.065;
+  ctx.beginPath();ctx.arc(-s*.075,-s*.035,s*.105,0,Math.PI*2);ctx.moveTo(s*.025,-s*.035);ctx.lineTo(s*.19,-s*.035);ctx.lineTo(s*.19,s*.055);ctx.moveTo(s*.125,-s*.035);ctx.lineTo(s*.125,s*.035);ctx.stroke();
+  ctx.globalAlpha=1;ctx.lineWidth=Math.max(2,s*.032);
+  ctx.beginPath();ctx.arc(-s*.075,-s*.035,s*.105,0,Math.PI*2);ctx.moveTo(s*.025,-s*.035);ctx.lineTo(s*.19,-s*.035);ctx.lineTo(s*.19,s*.055);ctx.moveTo(s*.125,-s*.035);ctx.lineTo(s*.125,s*.035);ctx.stroke();
+  ctx.strokeStyle=shine;ctx.globalAlpha=.9;ctx.lineWidth=Math.max(1,s*.011);
+  ctx.beginPath();ctx.arc(-s*.075,-s*.035,s*.105,0,Math.PI*2);ctx.moveTo(s*.025,-s*.035);ctx.lineTo(s*.19,-s*.035);ctx.lineTo(s*.19,s*.055);ctx.moveTo(s*.125,-s*.035);ctx.lineTo(s*.125,s*.035);ctx.stroke();
  }else{
-  ctx.fillStyle='#35101c';ctx.strokeStyle='#ff536f';ctx.lineWidth=Math.max(1.8,l.tile*.035);
-  ctx.beginPath();ctx.arc(c.x,c.y,r,0,Math.PI*2);ctx.fill();ctx.stroke();
-  ctx.fillStyle='#ff7187';ctx.beginPath();ctx.arc(c.x-r*.34,c.y-r*.12,Math.max(1.2,r*.12),0,Math.PI*2);ctx.arc(c.x+r*.34,c.y-r*.12,Math.max(1.2,r*.12),0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle='#ff7187';ctx.lineWidth=Math.max(1.4,l.tile*.025);ctx.beginPath();ctx.moveTo(c.x-r*.34,c.y+r*.38);ctx.lineTo(c.x+r*.34,c.y+r*.38);ctx.stroke();
+  // Hacker: a magenta hexagonal cyber-mask with a clear code/intrusion mark.
+  const red='#ff2d6f',pale='#ffd9e6';
+  ctx.lineJoin='round';ctx.lineCap='round';
+  ctx.beginPath();for(let i=0;i<6;i++){const a=-Math.PI/2+i*Math.PI/3,x=Math.cos(a)*s*.19,y=Math.sin(a)*s*.19;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.closePath();
+  ctx.fillStyle='rgba(255,45,111,.08)';ctx.fill();
+  ctx.strokeStyle=red;ctx.globalAlpha=.15;ctx.lineWidth=s*.095;ctx.stroke();
+  ctx.globalAlpha=.3;ctx.lineWidth=s*.055;ctx.stroke();
+  ctx.globalAlpha=1;ctx.lineWidth=Math.max(2,s*.027);ctx.stroke();
+  // Terminal brackets and a central attack bolt make it read as a hacker, not a face.
+  ctx.beginPath();ctx.moveTo(-s*.105,-s*.065);ctx.lineTo(-s*.155,0);ctx.lineTo(-s*.105,s*.065);
+  ctx.moveTo(s*.105,-s*.065);ctx.lineTo(s*.155,0);ctx.lineTo(s*.105,s*.065);
+  ctx.moveTo(s*.025,-s*.105);ctx.lineTo(-s*.025,-s*.005);ctx.lineTo(s*.025,-s*.005);ctx.lineTo(-s*.025,s*.105);
+  ctx.strokeStyle=red;ctx.globalAlpha=.22;ctx.lineWidth=s*.065;ctx.stroke();
+  ctx.globalAlpha=1;ctx.lineWidth=Math.max(1.7,s*.022);ctx.stroke();
+  ctx.strokeStyle=pale;ctx.globalAlpha=.9;ctx.lineWidth=Math.max(1,s*.009);ctx.stroke();
  }
  ctx.restore();
 }
