@@ -87,5 +87,10 @@ function toggleGates(level,linkId){
  for(const t of linked)t.open=nextOpen;
  return {...level,tiles};
 }
-window.NL_CORE_SIM={DIR,DX,DY,openings,simulate,toggleGates};
+function toggleSwitch(level,x,y){
+ const sw=(level.tiles||[]).find(t=>t.x===x&&t.y===y&&t.t==='switch');
+ if(!sw||sw.linkId===undefined)return {...level,tiles:(level.tiles||[]).map(t=>({...t}))};
+ return toggleGates(level,sw.linkId);
+}
+window.NL_CORE_SIM={DIR,DX,DY,openings,simulate,toggleGates,toggleSwitch};
 })();
