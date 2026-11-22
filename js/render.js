@@ -60,12 +60,12 @@ function drawWinWave(state,l,now){
    const q=p,u=1-q,x=u*u*a.x+q*q*b.x,y=u*u*a.y+q*q*b.y;
    ctx.lineTo(c.x+x,c.y+y);
   }
-  ctx.strokeStyle='rgba(25,211,255,.20)';ctx.lineWidth=Math.max(8,l.tile*.13);ctx.stroke();
-  ctx.strokeStyle='rgba(25,211,255,.9)';ctx.lineWidth=Math.max(3,l.tile*.055);ctx.stroke();
+  ctx.strokeStyle='rgba(45,255,154,.24)';ctx.lineWidth=Math.max(8,l.tile*.13);ctx.stroke();
+  ctx.strokeStyle='rgba(45,255,154,.95)';ctx.lineWidth=Math.max(3,l.tile*.055);ctx.stroke();
   // Bright wave head with a cheap layered glow (no shadowBlur).
   const q=p,u=1-q;
   const hx=c.x+u*u*a.x+q*q*b.x,hy=c.y+u*u*a.y+q*q*b.y;
-  ctx.globalAlpha=.28;ctx.fillStyle='#19d3ff';ctx.beginPath();ctx.arc(hx,hy,l.tile*.14,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=.28;ctx.fillStyle='#2dff9a';ctx.beginPath();ctx.arc(hx,hy,l.tile*.14,0,Math.PI*2);ctx.fill();
   ctx.globalAlpha=.75;ctx.beginPath();ctx.arc(hx,hy,l.tile*.085,0,Math.PI*2);ctx.fill();
   ctx.globalAlpha=1;ctx.fillStyle='#efffff';ctx.beginPath();ctx.arc(hx,hy,Math.max(3,l.tile*.035),0,Math.PI*2);ctx.fill();
  }
