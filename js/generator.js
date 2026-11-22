@@ -10,7 +10,11 @@ const DESIGNS={
  16:{cols:6,rows:4,path:[[0,2],[1,2],[2,2],[3,2],[4,2],[5,2]],crossAt:[2],obstacles:[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[0,1],[1,1],[3,1],[4,1],[5,1],[0,3],[1,3],[3,3],[4,3]]},
  17:{cols:6,rows:6,path:[[0,4],[1,4],[2,4],[3,4],[4,4],[4,3],[4,2],[3,2],[2,2],[1,2]],crossAt:[2],teeBranches:[{at:4,path:[[4,5],[5,5],[5,4]]}],obstacles:[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[0,2],[0,3],[1,3],[2,3],[3,3],[5,3],[5,2],[0,5]]},
  18:{cols:7,rows:6,path:[[0,5],[1,5],[2,5],[3,5],[4,5],[4,4],[4,3],[3,3],[2,3],[1,3],[1,2],[1,1],[2,1],[3,1],[4,1],[5,1],[6,1]],crossAt:[2,12],teeBranches:[{at:6,path:[[5,3],[6,3],[6,4]]}],obstacles:[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[0,1],[0,2],[2,2],[3,2],[4,2],[5,2],[6,2],[0,3],[0,4],[1,4],[2,4],[3,4],[5,4],[6,5]]},
- 19:{cols:7,rows:7,path:[[0,6],[1,6],[2,6],[3,6],[4,6],[5,6],[5,5],[5,4],[4,4],[3,4],[2,4],[2,3],[2,2],[2,1],[3,1],[4,1],[5,1],[6,1]],crossAt:[2,8],teeBranches:[{at:4,path:[[4,5],[3,5],[2,5]]}],obstacles:[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[0,1],[1,1],[0,2],[1,2],[3,2],[4,2],[5,2],[6,2],[0,3],[1,3],[3,3],[4,3],[5,3],[6,3]]}
+ 19:{cols:7,rows:7,path:[[0,6],[1,6],[2,6],[3,6],[4,6],[5,6],[5,5],[5,4],[4,4],[3,4],[2,4],[2,3],[2,2],[2,1],[3,1],[4,1],[5,1],[6,1]],crossAt:[2,8],teeBranches:[{at:4,path:[[4,5],[3,5],[2,5]]}],obstacles:[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[0,1],[1,1],[0,2],[1,2],[3,2],[4,2],[5,2],[6,2],[0,3],[1,3],[3,3],[4,3],[5,3],[6,3]]},
+ 20:{cols:5,rows:4,path:[[0,2],[1,2],[2,2],[3,2],[3,1],[4,1]],teeBranches:[{at:2,path:[[2,1],[1,1],[1,0]]}],overlays:[{x:1,y:0,over:'hacker',keyId:1}],obstacles:[[0,0],[2,0],[3,0],[4,0],[0,1],[4,2],[0,3],[1,3],[2,3],[4,3]]},
+ 21:{cols:6,rows:4,path:[[5,3],[4,3],[3,3],[2,3],[2,2],[1,2],[0,2]],teeBranches:[{at:2,path:[[3,2],[4,2],[4,1]]}],overlays:[{x:4,y:1,over:'hacker',keyId:1}],obstacles:[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[0,1],[1,1],[2,1],[5,1],[5,2],[5,3]]},
+ 22:{cols:5,rows:4,path:[[0,0],[1,0],[2,0],[2,1],[3,1],[4,1],[4,2],[3,2]],overlays:[{x:3,y:1,over:'key',keyId:1},{x:4,y:1,over:'hacker',keyId:1}],obstacles:[[3,0],[4,0],[0,1],[1,1],[0,2],[1,2],[2,2],[0,3],[1,3],[2,3]]},
+ 23:{cols:6,rows:4,path:[[5,0],[4,0],[3,0],[3,1],[2,1],[1,1],[1,2],[0,2],[0,3]],overlays:[{x:2,y:1,over:'key',keyId:1},{x:1,y:1,over:'hacker',keyId:1}],obstacles:[[0,0],[1,0],[2,0],[5,1],[4,1],[5,2],[2,2],[3,2],[4,2],[5,3],[2,3],[3,3]]}
 };
 function profile(id){const p=NL_CONFIG.generator.profiles[id],d=DESIGNS[id];if(!p||!d)throw new Error('No profile for level '+id);return Object.assign({id,world:Math.floor((id-1)/10)},p,{cols:d.cols,rows:d.rows});}
 function seedFor(id,attempt){return (NL_RNG.hashSeed(String(id)+NL_CONFIG.generator.seedSalt)+attempt)>>>0;}
@@ -56,6 +60,11 @@ function makeCandidate(id,attempt){
    else{const next=coords[j+1],incoming=opposite(direction(prev,cur)),outgoing=direction(cur,next),type=incoming%2===outgoing%2?'straight':'corner',sol=findSolution(type,[incoming,outgoing]);put(cur.x,cur.y,{t:type,rot:sol,sol});}
   }
  }
+ for(const overlay of d.overlays||[]){
+  const tile=tiles[overlay.y*d.cols+overlay.x];
+  if(!tile||!['straight','corner','tee','stub'].includes(tile.t))throw new Error('Overlay must sit on a wire tile at '+overlay.x+','+overlay.y+' on level '+id);
+  tile.over=overlay.over;tile.keyId=overlay.keyId||1;
+ }
  const branchCount=(d.branches||[]).length+(d.teeBranches||[]).length;
  return {id,cols:d.cols,rows:d.rows,world:Math.floor((id-1)/10),seed:seedFor(id,attempt),tiles,
   design:{path:d.path.map(v=>v.slice()),routeShape:dirs.join(''),turns,sourceSide:dirs[0],targetSide:opposite(dirs[dirs.length-1]),branchCount}};
@@ -69,12 +78,18 @@ function validate(level){
  const obstacles=level.tiles.filter(t=>t.t==='obstacle').length,tees=level.tiles.filter(t=>t.t==='tee').length,crosses=level.tiles.filter(t=>t.t==='cross').length;
  const occupied=level.tiles.filter(t=>t.t!=='empty').length,empty=level.tiles.length-occupied,fillRatio=occupied/level.tiles.length;
  const branchLengths=(DESIGNS[level.id].teeBranches||[]).map(b=>b.path.length);
+ const hackers=level.tiles.filter(t=>t.over==='hacker').length,keys=level.tiles.filter(t=>t.over==='key').length;
+ const solvedWithoutKey={...solved,tiles:solved.tiles.map(t=>t.over==='key'?{...t,over:null}:t)};
+ const noKeyWon=NL_SIM.simulate(solvedWithoutKey).won;
+ const requiredHackers=p.minHackers||0,requiredKeys=p.minKeys||0;
+ const mechanicOk=hackers>=requiredHackers&&keys>=requiredKeys&&
+  (requiredKeys===0||(!noKeyWon&&NL_SIM.simulate(solved).passedHackers.length>=requiredHackers));
  const design=DESIGNS[level.id],protectedCells=new Set(design.path.map(([x,y])=>x+','+y));
  for(const branch of design.teeBranches||[])for(const [x,y] of branch.path)protectedCells.add(x+','+y);
  const obstacleCollisions=(design.obstacles||[]).filter(([x,y])=>protectedCells.has(x+','+y)).length;
  const maxEmpty=Math.floor(level.tiles.length*0.15);
- return {ok:done.won&&!start.won&&scrambled>=p.minScrambled&&obstacles>=p.minObstacles&&tees>=p.minTees&&crosses>=(p.minCross||0)&&obstacleCollisions===0&&empty<=maxEmpty&&branchLengths.every(n=>n>=3),
-  solvedWon:done.won,startWon:start.won,scrambled,minScrambled:p.minScrambled,obstacles,tees,crosses,occupied,empty,fillRatio,branchLengths,obstacleCollisions,maxEmpty};
+ return {ok:done.won&&!start.won&&scrambled>=p.minScrambled&&obstacles>=p.minObstacles&&tees>=p.minTees&&crosses>=(p.minCross||0)&&obstacleCollisions===0&&empty<=maxEmpty&&branchLengths.every(n=>n>=3)&&mechanicOk,
+  solvedWon:done.won,startWon:start.won,scrambled,minScrambled:p.minScrambled,obstacles,tees,crosses,hackers,keys,noKeyWon,mechanicOk,occupied,empty,fillRatio,branchLengths,obstacleCollisions,maxEmpty};
 }
 function signature(level){
  const d=level.design||{},types=[...new Set(level.tiles.map(t=>t.t).filter(t=>t!=='empty'))].sort().join(',');
