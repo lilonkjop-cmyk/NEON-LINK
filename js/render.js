@@ -11,6 +11,7 @@ function center(tile,l){return {x:l.x+(tile.x+.5)*l.tile,y:l.y+(tile.y+.5)*l.til
 function drawWire(t,l,active){const c=center(t,l),s=l.tile*.5,ops=NL_SIM.openings(t);if(!ops.length)return;
  ctx.save();ctx.translate(c.x,c.y);ctx.strokeStyle=active?C.active:C.wire;ctx.lineCap='round';ctx.lineJoin='round';
  const width=Math.max(3,l.tile*.055);ctx.lineWidth=width+5;ctx.globalAlpha=.17;wirePath(t,ops,s);ctx.stroke();ctx.globalAlpha=1;ctx.lineWidth=width;wirePath(t,ops,s);ctx.stroke();
+ 
  ctx.restore();}
 function wirePath(t,ops,s){ctx.beginPath();if(t.t==='straight'){const a=ops[0],b=ops[1];ctx.moveTo(NLX(a,s),NLY(a,s));ctx.lineTo(NLX(b,s),NLY(b,s));}else if(t.t==='corner'){const a=ops[0],b=ops[1];ctx.moveTo(NLX(a,s),NLY(a,s));ctx.quadraticCurveTo(0,0,NLX(b,s),NLY(b,s));}else{for(const d of ops){ctx.moveTo(0,0);ctx.lineTo(NLX(d,s),NLY(d,s));}if(t.t==='tee'){ctx.fillStyle=active?C.active:C.wire;ctx.globalAlpha=1;ctx.beginPath();ctx.arc(0,0,Math.max(2,l.tile*.045),0,Math.PI*2);ctx.fill();}}}
 function NLX(d,s){return d===1?s:d===3?-s:0;}function NLY(d,s){return d===2?s:d===0?-s:0;}
@@ -102,7 +103,8 @@ function drawPulses(state,l,now){
  }
 }
 function tracePoint(tile,a,b,p,s){
- if(tile.t==='tee')return p<=.5?{x:a.x*(1-p*2),y:a.y*(1-p*2)}:{x:b.x*((p-.5)*2),y:b.y*((p-.5)*2)};\n if(tile.t!=='corner')return {x:a.x+(b.x-a.x)*p,y:a.y+(b.y-a.y)*p};
+ if(tile.t==='tee')return p<=.5?{x:a.x*(1-p*2),y:a.y*(1-p*2)}:{x:b.x*((p-.5)*2),y:b.y*((p-.5)*2)};
+ if(tile.t!=='corner')return {x:a.x+(b.x-a.x)*p,y:a.y+(b.y-a.y)*p};
  // Match the exact quadratic curve used by wirePath: endpoint -> center -> endpoint.
  const steps=24;let total=0,prev=a,distances=[0];
  for(let i=1;i<=steps;i++){
