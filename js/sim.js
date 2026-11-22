@@ -22,9 +22,9 @@ function simulate(level){
  const map=new Map(),key=(x,y)=>x+','+y;
  for(const t of level.tiles)map.set(key(t.x,t.y),t);
  const source=level.tiles.find(t=>t.t==='source'),targets=level.tiles.filter(t=>t.t==='target');
- const queue=[],visited=new Set(),edges=[],traces=[],reached=new Set(),dead=[],hits=[];
+ const queue=[],visited=new Set(),edges=[],traces=[],reached=new Set(),dead=[],hits=[],passedHackers=[];
  let maxDistance=0;
- if(!source)return {won:false,edges,traces,reached,dead,hits,visited,maxDistance};
+ if(!source)return {won:false,edges,traces,reached,dead,hits,passedHackers,visited,maxDistance};
  for(const d of openings(source)){
   const nx=source.x+DX[d],ny=source.y+DY[d],n=map.get(key(nx,ny));
   if(n&&openings(n).includes((d+2)%4)){
@@ -35,7 +35,6 @@ function simulate(level){
  while(queue.length){
   const q=queue.shift(),tile=map.get(key(q.x,q.y));if(!tile)continue;
   let keys=q.keys>>>0;
-  if(tile.over==='key')keys=(keys|keyBit(tile))>>>0;
   const k=q.x+','+q.y+','+q.from+','+keys;
   if(visited.has(k))continue;
   visited.add(k);
@@ -44,11 +43,14 @@ function simulate(level){
   if(tile.t==='obstacle'||tile.t==='empty'||(tile.t==='gate'&&tile.open===false)){
    dead.push({x:q.x,y:q.y,d:q.from});continue;
   }
+  // Collect a key only after the pulse has entered a valid connected wire tile.
+  if(tile.over==='key')keys=(keys|keyBit(tile))>>>0;
   if(tile.over==='virus'){dead.push({x:q.x,y:q.y,d:q.from,reason:'virus'});continue;}
   if(tile.over==='hacker'&&!(keys&keyBit(tile))){
    hits.push({x:q.x,y:q.y,keyId:Number.isInteger(tile.keyId)&&tile.keyId>0?tile.keyId:1});
    dead.push({x:q.x,y:q.y,d:q.from,reason:'hacker'});continue;
   }
+  if(tile.over==='hacker')passedHackers.push({x:q.x,y:q.y,keyId:Number.isInteger(tile.keyId)&&tile.keyId>0?tile.keyId:1});
   if(tile.t==='target'){
    reached.add(key(tile.x,tile.y));
    traces.push({x:tile.x,y:tile.y,from:q.from,to:-1,distance:q.distance,length:.5});
@@ -79,7 +81,7 @@ function simulate(level){
    }
   }
  }
- return {won:targets.length>0&&targets.every(t=>reached.has(key(t.x,t.y))),edges,traces,reached,dead,hits,visited,maxDistance};
+ return {won:targets.length>0&&targets.every(t=>reached.has(key(t.x,t.y))),edges,traces,reached,dead,hits,passedHackers,visited,maxDistance};
 }
 window.NL_SIM={DIR,DX,DY,openings,simulate};
 })();
