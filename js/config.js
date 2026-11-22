@@ -4,11 +4,11 @@ window.NL_CONFIG = Object.freeze({
   MAX_LEVEL:50, DPR_MAX:2, ROTATE_MS:120, FADE_MS:150, WIN_TRAVEL_MS:850,
   CONTENT_MAX_LEVEL:15,
   generator:{seedSalt:'NEONLINK_v1',maxAttempts:50,profiles:{
-    11:{cols:4,rows:3,minPath:5,maxPath:6,minScrambled:3},
-    12:{cols:4,rows:3,minPath:5,maxPath:6,minScrambled:3},
-    13:{cols:4,rows:3,minPath:5,maxPath:7,minScrambled:4},
-    14:{cols:5,rows:3,minPath:6,maxPath:7,minScrambled:4},
-    15:{cols:5,rows:3,minPath:6,maxPath:8,minScrambled:5}
+    11:{minScrambled:3,minObstacles:3,minTees:0},
+    12:{minScrambled:3,minObstacles:2,minTees:1},
+    13:{minScrambled:4,minObstacles:3,minTees:1},
+    14:{minScrambled:5,minObstacles:3,minTees:1},
+    15:{minScrambled:6,minObstacles:4,minTees:2}
   }},
   STAR_GAP_MS:150, NEXT_LEVEL_MS:800, IMPULSE_SPEED:0.34,
   palette:[
