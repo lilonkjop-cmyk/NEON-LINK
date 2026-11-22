@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 const C=NL_CONFIG.colors;
-let canvas,ctx,bg=null,layout=null;
+let canvas,ctx,bg=null,layout=null;const iconSheet=new Image();iconSheet.src='neon_icons.svg';
 function resize(){const d=Math.min(window.devicePixelRatio||1,NL_CONFIG.DPR_MAX),w=innerWidth,h=innerHeight;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);layout=null;bg=null;}
 function makeLayout(level){const w=innerWidth,h=innerHeight,margin=36,top=74,bottom=36;const tile=Math.max(34,Math.min((w-margin*2)/level.cols,(h-top-bottom)/level.rows,118));const gw=tile*level.cols,gh=tile*level.rows;return {w,h,tile,x:(w-gw)/2,y:top+(h-top-bottom-gh)/2};}
 function background(level,l){if(bg&&bg.width===l.w&&bg.height===l.h)return bg;const b=document.createElement('canvas');b.width=Math.ceil(l.w);b.height=Math.ceil(l.h);const g=b.getContext('2d'),p=NL_CONFIG.palette[level.world%NL_CONFIG.palette.length];g.fillStyle=p.bg;g.fillRect(0,0,b.width,b.height);g.strokeStyle=p.line;g.lineWidth=1;
@@ -14,13 +14,23 @@ function drawWire(t,l,active){const c=center(t,l),s=l.tile*.5,ops=NL_SIM.opening
  ctx.restore();}
 function wirePath(t,ops,s){ctx.beginPath();if(t.t==='straight'){const a=ops[0],b=ops[1];ctx.moveTo(NLX(a,s),NLY(a,s));ctx.lineTo(NLX(b,s),NLY(b,s));}else if(t.t==='corner'){const a=ops[0],b=ops[1];ctx.moveTo(NLX(a,s),NLY(a,s));ctx.quadraticCurveTo(0,0,NLX(b,s),NLY(b,s));}else{for(const d of ops){ctx.moveTo(0,0);ctx.lineTo(NLX(d,s),NLY(d,s));}}}
 function NLX(d,s){return d===1?s:d===3?-s:0;}function NLY(d,s){return d===2?s:d===0?-s:0;}
+function drawEndpointIcon(t,x,y,size,won){
+ if(iconSheet.complete&&iconSheet.naturalWidth){
+  const sx=t.t==='source'?80:(won?240:400),sy=t.t==='source'?60:(won?372:60);
+  ctx.drawImage(iconSheet,sx,sy,280,280,x,y,size,size);
+ }else{
+  const c=center(t,{x,y,tile:size});drawNode(t,{x,y,tile:size},won);
+ }
+}
 function drawNode(t,l,won){const c=center(t,l),r=l.tile*.29;ctx.save();ctx.fillStyle='#071b2b';ctx.strokeStyle=t.t==='source'?C.source:(won?C.targetOn:C.target);ctx.lineWidth=3;ctx.beginPath();ctx.arc(c.x,c.y,r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle=ctx.strokeStyle;ctx.font='bold '+Math.round(l.tile*.27)+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t.t==='source'?'⌁':(won?'✓':'◎'),c.x,c.y+1);ctx.restore();}
 function render(state,now){if(!canvas)return;const level=state.level,l=layout|| (layout=makeLayout(level));ctx.clearRect(0,0,l.w,l.h);ctx.drawImage(background(level,l),0,0);
  ctx.fillStyle='#b9eaff';ctx.font='600 13px Arial';ctx.textAlign='left';ctx.fillText('LEVEL '+level.id,20,28);
  drawButton(26,52,'↻');drawButton(l.w-26,52,state.sound?'◖':'◗');
  if(l.w<l.h){drawRotate(l);return;}
- for(const t of level.tiles){const x=l.x+t.x*l.tile,y=l.y+t.y*l.tile;if(t.t==='empty')continue;ctx.fillStyle='rgba(5,19,35,.78)';ctx.strokeStyle=C.border;ctx.lineWidth=1.4;roundRect(x+2,y+2,l.tile-4,l.tile-4,8);ctx.fill();ctx.stroke();
-  if(t.t==='source'||t.t==='target')drawNode(t,l,t.t==='target'&&targetActivated(state,t,now));else if(t.t==='straight'||t.t==='corner')drawWire(t,l,!!(state.sim&&state.sim.visited&&state.sim.visited.has(t.x+','+t.y+','+NL_SIM.openings(t)[0]))||!!(state.sim&&state.sim.visited&&Array.from(state.sim.visited).some(v=>v.startsWith(t.x+','+t.y+','))));
+ for(const t of level.tiles){const x=l.x+t.x*l.tile,y=l.y+t.y*l.tile;if(t.t==='empty')continue;
+  if(t.t==='source'||t.t==='target'){drawEndpointIcon(t,x,y,l.tile,t.t==='target'&&targetActivated(state,t,now));continue;}
+  ctx.fillStyle='rgba(5,19,35,.78)';ctx.strokeStyle=C.border;ctx.lineWidth=1.4;roundRect(x+2,y+2,l.tile-4,l.tile-4,8);ctx.fill();ctx.stroke();
+  if(t.t==='straight'||t.t==='corner')drawWire(t,l,!!(state.sim&&state.sim.visited&&state.sim.visited.has(t.x+','+t.y+','+NL_SIM.openings(t)[0]))||!!(state.sim&&state.sim.visited&&Array.from(state.sim.visited).some(v=>v.startsWith(t.x+','+t.y+','))));
  }
  if(state.phase==='win')drawWinWave(state,l,now);else drawPulses(state,l,now);
  if(state.phase==='complete'){ctx.fillStyle='#b7faff';ctx.font='bold 42px Arial';ctx.textAlign='center';ctx.fillText('✓',l.w/2,l.h/2);}
