@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEON LINK validation</title>
 <style>body{margin:0;padding:24px;background:#06101d;color:#d6ecff;font:14px/1.5 Arial,sans-serif}h1{font-size:22px}button{padding:10px 16px;border:1px solid #35c9ff;border-radius:8px;background:#0b2940;color:#fff;font-weight:bold;cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#071a2b;border:1px solid #28628d;border-radius:8px;padding:16px}.ok{color:#2dff9a}.bad{color:#ff6a80}</style></head>
-<body><h1>NEON LINK — level validation</h1><p>Checks manual levels 1–10 and generated levels 11–23, including key and hacker mechanics, plus cross routing: straight-through only, independent axes, and no branch mixing.</p>
+<body><h1>NEON LINK — level validation</h1><p>Checks manual levels 1–10 and generated levels 11–23, including branch-collected keys unlocking main-route hackers in the same signal run, plus cross routing: straight-through only, independent axes, and no branch mixing.</p>
 <button id="run">Run validation</button><pre id="out">Ready.</pre>
 <script src="../js/config.js"></script><script src="../js/rng.js"></script><script src="../js/sim.js"></script><script src="../js/levels_manual.js"></script><script src="../js/generator.js"></script>
 <script>
@@ -19,7 +19,7 @@
    const batch=NL_GENERATOR.generateBatch(11,23);
    for(const level of batch.levels){
     const v=NL_GENERATOR.validate(level),d=level.design;
-    rows.push({level:level.id,source:'generated',seed:level.seed,field:level.cols+'x'+level.rows,sourceSide:d.sourceSide,targetSide:d.targetSide,shape:d.routeShape,turns:d.turns,branchCount:d.branchCount,obstacles:v.obstacles,tees:v.tees,crosses:v.crosses,hackers:v.hackers,keys:v.keys,noKeyWon:v.noKeyWon,mechanicOk:v.mechanicOk,scrambled:v.scrambled,occupied:v.occupied,empty:v.empty,fillPercent:Math.round(v.fillRatio*100),branchLengths:v.branchLengths,solvedWon:v.solvedWon,startWon:v.startWon,ok:v.ok});
+    rows.push({level:level.id,source:'generated',seed:level.seed,field:level.cols+'x'+level.rows,sourceSide:d.sourceSide,targetSide:d.targetSide,shape:d.routeShape,turns:d.turns,branchCount:d.branchCount,obstacles:v.obstacles,tees:v.tees,crosses:v.crosses,hackers:v.hackers,keys:v.keys,keyBranchOk:v.keyBranchOk,hackerMainOk:v.hackerMainOk,noKeyWon:v.noKeyWon,mechanicOk:v.mechanicOk,scrambled:v.scrambled,occupied:v.occupied,empty:v.empty,fillPercent:Math.round(v.fillRatio*100),branchLengths:v.branchLengths,solvedWon:v.solvedWon,startWon:v.startWon,ok:v.ok});
    }
    const crossTests=runCrossTests();
    const mechanicTests=runKeyHackerTests(batch.levels);
@@ -32,18 +32,20 @@
  });
  function runKeyHackerTests(levels){
   const solvedLevel=id=>{const level=levels.find(v=>v.id===id);return {...level,tiles:level.tiles.map(t=>({...t,rot:Number.isInteger(t.sol)?t.sol:t.rot}))};};
-  const intro20=NL_SIM.simulate(solvedLevel(20)),intro21=NL_SIM.simulate(solvedLevel(21));
-  const level22=solvedLevel(22),keyTile=level22.tiles.find(t=>t.over==='key'),hackerTile=level22.tiles.find(t=>t.over==='hacker');
-  const proper=NL_SIM.simulate(level22);
-  const noKey=NL_SIM.simulate({...level22,tiles:level22.tiles.map(t=>t.over==='key'?{...t,over:null}:t)});
-  const reversed=NL_SIM.simulate({...level22,tiles:level22.tiles.map(t=>t===keyTile?{...t,over:'hacker'}:t===hackerTile?{...t,over:'key'}:t)});
-  return [
-   {level:'20-hacker-side',expected:'target reached; hacker untouched',passed:intro20.won&&intro20.passedHackers.length===0,ok:intro20.won&&intro20.passedHackers.length===0},
-   {level:'21-hacker-side',expected:'target reached; hacker untouched',passed:intro21.won&&intro21.passedHackers.length===0,ok:intro21.won&&intro21.passedHackers.length===0},
-   {level:'22-key-before-hacker',expected:'clean signal passes key then hacker',passed:proper.won&&proper.passedHackers.length>0,ok:proper.won&&proper.passedHackers.length>0},
-   {level:'22-no-key',expected:'hacker blocks signal',passed:!noKey.won&&noKey.hits.length>0,ok:!noKey.won&&noKey.hits.length>0},
-   {level:'22-reversed-order',expected:'hacker before key blocks signal',passed:!reversed.won&&reversed.hits.length>0,ok:!reversed.won&&reversed.hits.length>0}
-  ];
+  const rows=[];
+  for(const id of [20,21,22,23]){
+   const level=solvedLevel(id),sim=NL_SIM.simulate(level);
+   const keyTile=level.tiles.find(t=>t.over==='key'),hackerTile=level.tiles.find(t=>t.over==='hacker');
+   const design=NL_GENERATOR.profile(id),raw=NL_GENERATOR.generate(id);
+   const branchCells=new Set((({20:{teeBranches:[{path:[[2,1],[1,1],[1,0]]}]},21:{teeBranches:[{path:[[2,3],[1,3],[0,3]]}]},22:{teeBranches:[{path:[[2,1],[1,1],[1,2]]}]},23:{teeBranches:[{path:[[3,0],[2,0],[1,0]]}]}})[id].teeBranches[0].path).map(([x,y])=>x+','+y));
+   const mainCells=new Set(raw.design.path.map(([x,y])=>x+','+y));
+   const noKey=NL_SIM.simulate({...level,tiles:level.tiles.map(t=>t.over==='key'?{...t,over:null}:t)});
+   const branchUnlock=!!keyTile&&branchCells.has(keyTile.x+','+keyTile.y)&&!!hackerTile&&mainCells.has(hackerTile.x+','+hackerTile.y)&&sim.won&&sim.passedHackers.length>0;
+   rows.push({level:id+'-branch-key-unlocks-main-hacker',expected:'key on tee branch unlocks hacker on main route in one signal run',passed:branchUnlock,ok:branchUnlock});
+   const blocked=!noKey.won&&noKey.hits.length>0;
+   rows.push({level:id+'-hacker-blocks-without-key',expected:'without reachable key the hacker blocks the target route',passed:blocked,ok:blocked});
+  }
+  return rows;
  }
  function runCrossTests(){
   const make=(source,targetA,targetB)=>({id:'cross-test',cols:3,rows:3,tiles:[
