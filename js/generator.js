@@ -31,7 +31,8 @@ function validate(level){
  const scrambled=level.tiles.filter(t=>t.t==='straight'||t.t==='corner').filter(t=>NL_SIM.openings(t).slice().sort().join(',')!==NL_SIM.openings({...t,rot:t.sol}).slice().sort().join(',')).length;
  return {ok:solvedWon&&!startWon&&scrambled>=p.minScrambled,solvedWon,startWon,scrambled,minScrambled:p.minScrambled};
 }
-function generate(id){if(cache.has(id))return cache.get(id);profile(id);for(let attempt=0;attempt<NL_CONFIG.generator.maxAttempts;attempt++){const level=makeCandidate(id,attempt);if(level&&validate(level).ok){cache.set(id,level);return level;}}throw new Error('Unable to generate valid level '+id+' after '+NL_CONFIG.generator.maxAttempts+' attempts');}
+function cloneLevel(level){return {...level,tiles:level.tiles.map(tile=>({...tile}))};}
+function generate(id){if(cache.has(id))return cloneLevel(cache.get(id));profile(id);for(let attempt=0;attempt<NL_CONFIG.generator.maxAttempts;attempt++){const level=makeCandidate(id,attempt);if(level&&validate(level).ok){cache.set(id,level);return cloneLevel(level);}}throw new Error('Unable to generate valid level '+id+' after '+NL_CONFIG.generator.maxAttempts+' attempts');}
 function clearCache(){cache.clear();}
 window.NL_GENERATOR={profile,seedFor,generate,validate,clearCache};
 })();
