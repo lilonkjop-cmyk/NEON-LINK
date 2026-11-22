@@ -8,7 +8,7 @@ const DESIGNS={
  14:{cols:6,rows:5,path:[[0,0],[1,0],[2,0],[2,1],[3,1],[4,1],[4,2],[3,2],[2,2],[2,3],[1,3],[0,3]],teeBranches:[{at:2,path:[[3,0],[4,0],[5,0]]},{at:8,path:[[1,2],[0,2],[0,1]]}],obstacles:[[1,1],[5,1],[5,2],[3,3],[4,3],[5,3],[0,4],[1,4],[2,4]]},
  15:{cols:6,rows:4,path:[[0,3],[1,3],[2,3],[2,2],[1,2],[1,1],[2,1],[3,1],[4,1],[4,0],[5,0]],teeBranches:[{at:2,path:[[3,3],[4,3],[5,3]]},{at:6,path:[[2,0],[1,0],[0,0]]}],obstacles:[[0,2],[3,2],[5,1],[0,1],[5,2]]},
  16:{cols:6,rows:4,path:[[0,2],[1,2],[2,2],[3,2],[4,2],[5,2]],crossAt:[2],obstacles:[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[0,1],[1,1],[3,1],[4,1],[5,1],[0,3],[1,3],[3,3],[4,3]]},
- 17:{cols:6,rows:6,path:[[0,4],[1,4],[2,4],[3,4],[4,4],[4,3],[4,2],[3,2],[2,2],[1,2]],crossAt:[2],teeBranches:[{at:4,path:[[4,5],[5,5],[5,4]]}],obstacles:[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[0,2],[0,3],[1,3],[2,3],[3,3],[5,3],[5,2],[5,4],[0,5],[1,5],[2,5],[3,5]]},
+ 17:{cols:6,rows:6,path:[[0,4],[1,4],[2,4],[3,4],[4,4],[4,3],[4,2],[3,2],[2,2],[1,2]],crossAt:[2],teeBranches:[{at:4,path:[[4,5],[5,5],[5,4]]}],obstacles:[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[0,2],[0,3],[1,3],[2,3],[3,3],[5,3],[5,2],[0,5],[1,5],[2,5],[3,5]]},
  18:{cols:7,rows:6,path:[[0,5],[1,5],[2,5],[3,5],[4,5],[4,4],[4,3],[3,3],[2,3],[1,3],[1,2],[1,1],[2,1],[3,1],[4,1],[5,1],[6,1]],crossAt:[2,12],teeBranches:[{at:6,path:[[5,3],[6,3],[6,4]]}],obstacles:[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[0,1],[0,2],[2,2],[3,2],[4,2],[5,2],[6,2],[0,3],[0,4],[1,4],[2,4],[3,4],[5,4],[6,5]]},
  19:{cols:7,rows:7,path:[[0,6],[1,6],[2,6],[3,6],[4,6],[5,6],[5,5],[5,4],[4,4],[3,4],[2,4],[2,3],[2,2],[2,1],[3,1],[4,1],[5,1],[6,1]],crossAt:[2,8],teeBranches:[{at:4,path:[[4,5],[3,5],[2,5]]}],obstacles:[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[0,1],[1,1],[0,2],[1,2],[3,2],[4,2],[5,2],[6,2],[0,3],[1,3],[3,3],[4,3],[5,3],[6,3]]}
 };
@@ -69,9 +69,12 @@ function validate(level){
  const obstacles=level.tiles.filter(t=>t.t==='obstacle').length,tees=level.tiles.filter(t=>t.t==='tee').length,crosses=level.tiles.filter(t=>t.t==='cross').length;
  const occupied=level.tiles.filter(t=>t.t!=='empty').length,empty=level.tiles.length-occupied,fillRatio=occupied/level.tiles.length;
  const branchLengths=(DESIGNS[level.id].teeBranches||[]).map(b=>b.path.length);
+ const design=DESIGNS[level.id],protectedCells=new Set(design.path.map(([x,y])=>x+','+y));
+ for(const branch of design.teeBranches||[])for(const [x,y] of branch.path)protectedCells.add(x+','+y);
+ const obstacleCollisions=(design.obstacles||[]).filter(([x,y])=>protectedCells.has(x+','+y)).length;
  const maxEmpty=Math.floor(level.tiles.length*0.15);
- return {ok:done.won&&!start.won&&scrambled>=p.minScrambled&&obstacles>=p.minObstacles&&tees>=p.minTees&&crosses>=(p.minCross||0)&&empty<=maxEmpty&&branchLengths.every(n=>n>=3),
-  solvedWon:done.won,startWon:start.won,scrambled,minScrambled:p.minScrambled,obstacles,tees,crosses,occupied,empty,fillRatio,branchLengths,maxEmpty};
+ return {ok:done.won&&!start.won&&scrambled>=p.minScrambled&&obstacles>=p.minObstacles&&tees>=p.minTees&&crosses>=(p.minCross||0)&&obstacleCollisions===0&&empty<=maxEmpty&&branchLengths.every(n=>n>=3),
+  solvedWon:done.won,startWon:start.won,scrambled,minScrambled:p.minScrambled,obstacles,tees,crosses,occupied,empty,fillRatio,branchLengths,obstacleCollisions,maxEmpty};
 }
 function signature(level){
  const d=level.design||{},types=[...new Set(level.tiles.map(t=>t.t).filter(t=>t!=='empty'))].sort().join(',');
