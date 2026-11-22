@@ -31,7 +31,7 @@ function makeCandidate(id,attempt){
   const required=[incoming,outgoing];if(teeBranch!==undefined)required.push(teeBranch);
   const sol=findSolution(type,required);
   const tile={x:cur.x,y:cur.y,t:type,rot:sol,sol};
-  put(cur.x,cur.y,tile);route.push(tile);
+  put(cur.x,cur.y,tile);route.push(tiles[cur.y*d.cols+cur.x]);
  }
  for(const branch of d.branches||[]){
   const origin=at(branch.from),x=origin.x+DX[branch.dir],y=origin.y+DY[branch.dir];
