@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 const DIR={N:0,E:1,S:2,W:3}, DX=[0,1,0,-1], DY=[-1,0,1,0];
-const BASE={straight:[1,3],corner:[0,1],tee:[0,1,3]};
+const BASE={straight:[1,3],corner:[0,1],tee:[0,1,3],stub:[0]};
 function openings(tile){
  if(tile.t==='source'||tile.t==='target')return [0,1,2,3];
  if(tile.t==='empty'||tile.t==='obstacle')return [];
@@ -40,6 +40,12 @@ function simulate(level){
    traces.push({x:tile.x,y:tile.y,from:q.from,to:-1,distance:q.distance,length:.5});
    maxDistance=Math.max(maxDistance,q.distance+.5);
    edges.push({ax:q.prev.x,ay:q.prev.y,bx:q.x,by:q.y});
+   continue;
+  }
+  if(tile.t==='stub'){
+   traces.push({x:tile.x,y:tile.y,from:q.from,to:-1,distance:q.distance,length:.5});
+   maxDistance=Math.max(maxDistance,q.distance+.5);
+   dead.push({x:q.x,y:q.y,d:q.from});
    continue;
   }
   const exits=ops.filter(d=>d!==q.from);
