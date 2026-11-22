@@ -31,6 +31,18 @@ function makeTeeLevel8(){
  put(3,1,{t:'straight',rot:0,sol:0});
  return {id:8,cols,rows,world:0,tiles};
 }
+function makeStubLevel9(){
+ const cols=5,rows=3,tiles=[];
+ for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)tiles.push({x,y,t:'empty'});
+ function put(x,y,tile){const i=tiles.findIndex(t=>t.x===x&&t.y===y);tiles[i]=Object.assign({x,y},tile);}
+ put(0,1,{t:'source'});
+ put(4,1,{t:'target'});
+ put(1,1,{t:'straight',rot:0,sol:0});
+ put(2,1,{t:'tee',rot:1,sol:0});
+ put(3,1,{t:'straight',rot:0,sol:0});
+ put(2,2,{t:'stub',rot:0,sol:0});
+ return {id:9,cols,rows,world:0,tiles};
+}
 function direction(a,b){const dx=b[0]-a[0],dy=b[1]-a[1];if(dx===1)return 1;if(dx===-1)return 3;if(dy===1)return 2;return 0;}
 const levels=[
  makeLevel(1,5,1,[[0,0],[1,0],[2,0],[3,0],[4,0]],3),
@@ -40,7 +52,8 @@ const levels=[
  makeLevel(5,4,3,[[0,0],[1,0],[1,1],[2,1],[3,1],[3,2]],3),
  makeLevel(6,5,3,[[0,0],[1,0],[2,0],[2,1],[3,1],[4,1],[4,2]],4),
  makeLevel(7,5,3,[[0,0],[1,0],[2,0],[2,1],[3,1],[3,2],[4,2]],4),
- makeTeeLevel8()
+ makeTeeLevel8(),
+ makeStubLevel9()
 ];
 window.NL_LEVELS={manual:levels,get(id){return levels.find(l=>l.id===id)||levels[levels.length-1];}};
 })();
