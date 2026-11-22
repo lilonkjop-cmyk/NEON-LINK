@@ -12,7 +12,7 @@ function refresh(){state.sim=NL_SIM.simulate(state.level);if(state.sim.won&&stat
 function rotate(t){if(t.locked)return;t.rot=(t.rot+1)%4;const l=NL_RENDER.layout();NL_RENDER.ring((l?.x||0)+(t.x+.5)*(l?.tile||50),(l?.y||0)+(t.y+.5)*(l?.tile||50),performance.now());refresh();}
 function restart(){loadLevel(state.level.id);}
 function sound(){state.sound=!state.sound;NL_AUDIO.setMuted(!state.sound);NL_STORAGE.save({level:state.level.id,sound:state.sound});}
-function update(now){if(state.phase==='win'&&now-state.phaseAt>=NL_CONFIG.WIN_TRAVEL_MS){state.phase='next';state.phaseAt=now;}else if(state.phase==='next'&&now-state.phaseAt>=NL_CONFIG.NEXT_LEVEL_MS){const next=state.level.id+1;if(next>NL_CONFIG.MAX_LEVEL){state.phase='complete';state.phaseAt=now;}else{NL_STORAGE.save({level:next,sound:state.sound});loadLevel(next);}}}
+function update(now){if(state.phase==='win'&&now-state.phaseAt>=NL_CONFIG.WIN_TRAVEL_MS){state.phase='next';state.phaseAt=now;}else if(state.phase==='next'&&now-state.phaseAt>=NL_CONFIG.NEXT_LEVEL_MS){const next=state.level.id+1;if(next>NL_CONFIG.CONTENT_MAX_LEVEL){state.phase='complete';state.phaseAt=now;}else{NL_STORAGE.save({level:next,sound:state.sound});loadLevel(next);}}}
 function frame(now){
  if(document.hidden){raf=0;return;}
  if(!fpsStamp)fpsStamp=now;fpsFrames++;
@@ -21,6 +21,6 @@ function frame(now){
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;}else if(!raf){fpsStamp=performance.now();fpsFrames=0;raf=requestAnimationFrame(frame);}});
 NL_RENDER.init(canvas);NL_INPUT.bind(canvas,()=>state,{restart,sound,rotate});
-const requested=Number(query.get('level')),startLevel=Number.isInteger(requested)&&requested>=1&&requested<=NL_CONFIG.MAX_LEVEL?requested:Math.min(saved.level,NL_CONFIG.MAX_LEVEL);
+const requested=Number(query.get('level')),startLevel=Number.isInteger(requested)&&requested>=1&&requested<=NL_CONFIG.CONTENT_MAX_LEVEL?requested:Math.min(saved.level,NL_CONFIG.CONTENT_MAX_LEVEL);
 loadLevel(startLevel);NL_AUDIO.setMuted(!state.sound);fpsStamp=performance.now();raf=requestAnimationFrame(frame);
 })();
