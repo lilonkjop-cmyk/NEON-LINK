@@ -27,7 +27,7 @@
    const diversity=batch.diversity,failed=rows.filter(r=>!r.ok),elapsed=performance.now()-started;
    const allOk=failed.length===0&&diversity.ok;
    out.className=allOk?'ok':'bad';
-   out.textContent='RESULT: '+(allOk?'ALL PASSED':'FAILED')+'\nLevels checked: '+rows.length+'\nPassed: '+(rows.length-failed.length)+'\nFailed: '+failed.length+'\nDiversity: '+(diversity.ok?'PASSED':'FAILED')+'\nDuplicate neighboring levels: '+JSON.stringify(diversity.duplicateNeighbors)+'\nInvalid 5-level windows: '+JSON.stringify(diversity.windows)+'\nTap range: '+diversity.tapRange.min+'–'+diversity.tapRange.max+'\nTotal time: '+elapsed.toFixed(2)+' ms\nAverage per level: '+(elapsed/rows.length).toFixed(2)+' ms\n\nLEVELS\n'+JSON.stringify(rows,null,2)+'\n\nCROSS TESTS\n'+JSON.stringify(crossTests,null,2)+'\nDIVERSITY SIGNATURES\n'+JSON.stringify(diversity.signatures,null,2);
+   out.textContent='RESULT: '+(allOk?'ALL PASSED':'FAILED')+'\nLevels checked: '+rows.length+'\nPassed: '+(rows.length-failed.length)+'\nFailed: '+failed.length+'\nDiversity: '+(diversity.ok?'PASSED':'FAILED')+'\nDuplicate neighboring levels: '+JSON.stringify(diversity.duplicateNeighbors)+'\nInvalid 5-level windows: '+JSON.stringify(diversity.windows)+'\nTap range: '+diversity.tapRange.min+'–'+diversity.tapRange.max+'\nTotal time: '+elapsed.toFixed(2)+' ms\nAverage per level: '+(elapsed/rows.length).toFixed(2)+' ms\n\nLEVELS\n'+JSON.stringify(rows,null,2)+'\n\nCROSS TESTS\n'+JSON.stringify(crossTests,null,2)+'\n\nKEY + HACKER TESTS\n'+JSON.stringify(mechanicTests,null,2)+'\nDIVERSITY SIGNATURES\n'+JSON.stringify(diversity.signatures,null,2);
   }catch(e){out.className='bad';out.textContent='VALIDATION ERROR\n'+e.stack;}
  });
  function runKeyHackerTests(levels){
