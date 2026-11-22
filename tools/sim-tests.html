@@ -42,11 +42,11 @@ body{margin:0;padding:20px;background:#07101d;color:#d9edff;font:14px system-ui}
   {x:4,y:1,t:'target'},{x:2,y:0,t:'stub',rot:2}
  ]};
  check('Key collected before tee is carried by branches',true,NL_CORE_SIM.simulate(shared).won);
- const gate={id:903,cols:3,rows:1,tiles:[{x:0,y:0,t:'source'},{x:1,y:0,t:'gate',wire:'straight',rot:0,open:false,linkId:'A'},{x:2,y:0,t:'target'}]};
+ const gate={id:903,cols:3,rows:1,tiles:[{x:0,y:0,t:'source'},{x:1,y:0,t:'gate',wire:'straight',rot:0,open:false,linkId:'A'},{x:2,y:0,t:'target'},{x:0,y:0,t:'switch',linkId:'A'}]};
  check('Closed gate blocks signal',false,NL_CORE_SIM.simulate(gate).won);
- const opened=NL_CORE_SIM.toggleGates(gate,'A');
+ const opened=NL_CORE_SIM.toggleSwitch(gate,0,0);
  check('Switch opens linked gate',true,NL_CORE_SIM.simulate(opened).won);
- check('Switch closes linked gate again',false,NL_CORE_SIM.simulate(NL_CORE_SIM.toggleGates(opened,'A')).won);
+ check('Switch closes linked gate again',false,NL_CORE_SIM.simulate(NL_CORE_SIM.toggleSwitch(opened,0,0)).won);
  const failed=results.filter(x=>!x).length;summary.textContent=(failed?'FAILED: ':'PASSED: ')+(results.length-failed)+' / '+results.length+' tests';summary.className=failed?'fail':'pass';
 })();
 </script></html>
