@@ -1,12 +1,16 @@
 (() => {
 'use strict';
-const DX=NL_SIM.DX,DY=NL_SIM.DY,BASE={straight:[1,3],corner:[0,1],tee:[0,1,3],stub:[0]},cache=new Map();
+const DX=NL_SIM.DX,DY=NL_SIM.DY,BASE={straight:[1,3],corner:[0,1],tee:[0,1,3],cross:[0,1,2,3],stub:[0]},cache=new Map();
 const DESIGNS={
  11:{cols:5,rows:4,path:[[0,2],[1,2],[2,2],[2,1],[3,1],[4,1]],teeBranches:[{at:2,path:[[3,2],[4,2],[4,3]]}],obstacles:[[0,0],[1,0],[2,0],[3,0],[4,0],[0,1],[1,1],[0,3],[1,3]]},
  12:{cols:6,rows:4,path:[[0,2],[1,2],[2,2],[2,1],[3,1],[4,1],[4,2],[5,2]],teeBranches:[{at:2,path:[[2,3],[1,3],[0,3]]},{at:4,path:[[3,0],[4,0],[5,0]]}],obstacles:[[0,0],[1,0],[2,0],[0,1],[1,1],[5,1],[3,3],[4,3]]},
  13:{cols:6,rows:5,path:[[0,4],[1,4],[2,4],[2,3],[3,3],[4,3],[4,2],[4,1],[3,1],[2,1]],teeBranches:[{at:2,path:[[3,4],[4,4],[5,4]]},{at:5,path:[[5,3],[5,2],[5,1]]}],obstacles:[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[0,1],[1,1],[0,2],[1,2],[2,2]]},
  14:{cols:6,rows:5,path:[[0,0],[1,0],[2,0],[2,1],[3,1],[4,1],[4,2],[3,2],[2,2],[2,3],[1,3],[0,3]],teeBranches:[{at:2,path:[[3,0],[4,0],[5,0]]},{at:8,path:[[1,2],[0,2],[0,1]]}],obstacles:[[1,1],[5,1],[5,2],[3,3],[4,3],[5,3],[0,4],[1,4],[2,4]]},
- 15:{cols:6,rows:4,path:[[0,3],[1,3],[2,3],[2,2],[1,2],[1,1],[2,1],[3,1],[4,1],[4,0],[5,0]],teeBranches:[{at:2,path:[[3,3],[4,3],[5,3]]},{at:6,path:[[2,0],[1,0],[0,0]]}],obstacles:[[0,2],[3,2],[5,1],[0,1],[5,2]]}
+ 15:{cols:6,rows:4,path:[[0,3],[1,3],[2,3],[2,2],[1,2],[1,1],[2,1],[3,1],[4,1],[4,0],[5,0]],teeBranches:[{at:2,path:[[3,3],[4,3],[5,3]]},{at:6,path:[[2,0],[1,0],[0,0]]}],obstacles:[[0,2],[3,2],[5,1],[0,1],[5,2]]},
+ 16:{cols:6,rows:4,path:[[0,2],[1,2],[2,2],[3,2],[4,2],[5,2]],crossAt:[2],obstacles:[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[0,1],[1,1],[3,1],[4,1],[5,1],[0,3],[1,3],[3,3],[4,3]]},
+ 17:{cols:6,rows:6,path:[[0,4],[1,4],[2,4],[3,4],[4,4],[4,3],[4,2],[3,2],[2,2],[1,2]],crossAt:[2],teeBranches:[{at:4,path:[[4,5],[5,5],[5,4]]}],obstacles:[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[0,2],[0,3],[1,3],[2,3],[3,3],[5,3]]},
+ 18:{cols:7,rows:6,path:[[0,5],[1,5],[2,5],[3,5],[4,5],[4,4],[4,3],[3,3],[2,3],[1,3],[1,2],[1,1],[2,1],[3,1],[4,1],[5,1],[6,1]],crossAt:[2,12],teeBranches:[{at:6,path:[[5,3],[6,3],[6,4]]}],obstacles:[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[0,1],[0,2],[2,2],[3,2],[4,2],[5,2],[6,2],[0,3],[0,4],[1,4],[2,4],[3,4],[5,4],[0,5],[6,5]]},
+ 19:{cols:7,rows:7,path:[[0,6],[1,6],[2,6],[3,6],[4,6],[5,6],[5,5],[5,4],[4,4],[3,4],[2,4],[2,3],[2,2],[2,1],[3,1],[4,1],[5,1],[6,1]],crossAt:[2,8],teeBranches:[{at:4,path:[[4,5],[3,5],[2,5]]}],obstacles:[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[0,1],[1,1],[0,2],[1,2],[3,2],[4,2],[5,2],[6,2],[0,3],[1,3],[3,3],[4,3],[5,3],[6,3]]}
 };
 function profile(id){const p=NL_CONFIG.generator.profiles[id],d=DESIGNS[id];if(!p||!d)throw new Error('No profile for level '+id);return Object.assign({id,world:Math.floor((id-1)/10)},p,{cols:d.cols,rows:d.rows});}
 function seedFor(id,attempt){return (NL_RNG.hashSeed(String(id)+NL_CONFIG.generator.seedSalt)+attempt)>>>0;}
@@ -27,9 +31,10 @@ function makeCandidate(id,attempt){
  const route=[];
  for(let i=1;i<d.path.length-1;i++){
   const prev=at(i-1),cur=at(i),next=at(i+1),incoming=opposite(direction(prev,cur)),outgoing=direction(cur,next);
-  const teeBranch=teeMap.get(i),type=teeBranch===undefined?(incoming%2===outgoing%2?'straight':'corner'):'tee';
+  const teeBranch=teeMap.get(i),isCross=(d.crossAt||[]).includes(i),type=isCross?'cross':(teeBranch===undefined?(incoming%2===outgoing%2?'straight':'corner'):'tee');
   const required=[incoming,outgoing];if(teeBranch!==undefined)required.push(teeBranch);
-  const sol=findSolution(type,required);
+  if(isCross&&opposite(incoming)!==outgoing)throw new Error('Cross must be on a straight route at level '+id);
+  const sol=type==='cross'?0:findSolution(type,required);
   const tile={x:cur.x,y:cur.y,t:type,rot:sol,sol};
   put(cur.x,cur.y,tile);route.push(tiles[cur.y*d.cols+cur.x]);
  }
