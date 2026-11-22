@@ -23,13 +23,12 @@ function render(state,now){if(!canvas)return;const level=state.level,l=layout|| 
   if(t.t==='source'||t.t==='target')drawNode(t,l,t.t==='target'&&targetActivated(state,t,now));else if(t.t==='straight'||t.t==='corner')drawWire(t,l,!!(state.sim&&state.sim.visited&&state.sim.visited.has(t.x+','+t.y+','+NL_SIM.openings(t)[0]))||!!(state.sim&&state.sim.visited&&Array.from(state.sim.visited).some(v=>v.startsWith(t.x+','+t.y+','))));
  }
  if(state.phase==='win')drawWinWave(state,l,now);else drawPulses(state,l,now);
- if(state.phase==='stars'){for(let i=0;i<3;i++){const a=Math.min(1,Math.max(0,(now-state.phaseAt-i*NL_CONFIG.STAR_GAP_MS)/180));if(a>0){ctx.save();ctx.globalAlpha=a;ctx.fillStyle='#b7faff';ctx.font='34px Arial';ctx.textAlign='center';ctx.fillText('★',l.w/2+(i-1)*52,l.y-18);ctx.restore();}}}
  if(state.phase==='complete'){ctx.fillStyle='#b7faff';ctx.font='bold 42px Arial';ctx.textAlign='center';ctx.fillText('✓',l.w/2,l.h/2);}
  if(level.id===1&&state.phase==='play')drawTutorial(level,l,now);
  NL_FX.draw(ctx,now);
 }
 function targetActivated(state,t,now){
- if(state.phase==='stars'||state.phase==='next'||state.phase==='complete')return true;
+ if(state.phase==='next'||state.phase==='complete')return true;
  if(state.phase!=='win'||!state.sim||!state.sim.traces)return false;
  const elapsed=Math.max(0,now-state.phaseAt),progress=Math.min(1,elapsed/Math.max(1,NL_CONFIG.WIN_TRAVEL_MS))*Math.max(1,state.sim.maxDistance||1);
  return state.sim.traces.some(tr=>tr.x===t.x&&tr.y===t.y&&tr.to===-1&&progress>=tr.distance+tr.length);
@@ -73,7 +72,7 @@ function drawWinWave(state,l,now){
 }
 function drawPulses(state,l,now){
  const sim=state.sim;
- if(!sim||!sim.traces||!sim.traces.length||state.phase==='stars'||state.phase==='next'||state.phase==='complete')return;
+ if(!sim||!sim.traces||!sim.traces.length||state.phase==='next'||state.phase==='complete')return;
  const tiles=new Map(state.level.tiles.map(t=>[t.x+','+t.y,t]));
  const elapsed=Math.max(0,(now-(state.levelPulseStartedAt||now))/1000);
  const speed=state.phase==='win'?Math.max(1, (sim.maxDistance||1)/.85):1.15;
