@@ -48,7 +48,15 @@ function makeCandidate(id,attempt){
  for(let i=0;i<Math.min(route.length,p.minScrambled);i++)order[i].rot=wrongRotation(order[i].t,order[i].sol,rng);
  const dirs=[];for(let i=1;i<d.path.length;i++)dirs.push(direction({x:d.path[i-1][0],y:d.path[i-1][1]},{x:d.path[i][0],y:d.path[i][1]}));
  const turns=dirs.reduce((n,v,i)=>n+(i>0&&v!==dirs[i-1]?1:0),0);
- const branchCount=(d.branches||[]).length+(d.tees||[]).length;
+ for(const branch of d.teeBranches||[]){
+  const coords=[at(branch.at),...branch.path.map(v=>({x:v[0],y:v[1]}))];
+  for(let j=1;j<coords.length;j++){
+   const cur=coords[j],prev=coords[j-1],last=j===coords.length-1;
+   if(last){const dir=opposite(direction(prev,cur));put(cur.x,cur.y,{t:'stub',rot:dir,sol:dir});}
+   else{const next=coords[j+1],incoming=opposite(direction(prev,cur)),outgoing=direction(cur,next),type=incoming%2===outgoing%2?'straight':'corner',sol=findSolution(type,[incoming,outgoing]);put(cur.x,cur.y,{t:type,rot:sol,sol});}
+  }
+ }
+ const branchCount=(d.branches||[]).length+(d.teeBranches||[]).length;
  return {id,cols:d.cols,rows:d.rows,world:Math.floor((id-1)/10),seed:seedFor(id,attempt),tiles,
   design:{path:d.path.map(v=>v.slice()),routeShape:dirs.join(''),turns,sourceSide:dirs[0],targetSide:opposite(dirs[dirs.length-1]),branchCount}};
 }
