@@ -2,7 +2,7 @@
 'use strict';
 const DX=NL_SIM.DX,DY=NL_SIM.DY,BASE={straight:[1,3],corner:[0,1],tee:[0,1,3],stub:[0]},cache=new Map();
 const DESIGNS={
- 11:{cols:5,rows:3,path:[[1,1],[1,0],[2,0],[2,1],[3,1],[4,1]],branches:[{from:0,dir:3}],obstacles:[[0,0],[3,0],[4,0],[2,2]]},
+ 11:{cols:5,rows:3,path:[[0,1],[0,2],[1,2],[2,2],[3,2],[4,2],[4,1]],branches:[{from:0,dir:1}],obstacles:[[2,0],[2,1]]},
  12:{cols:5,rows:4,path:[[0,2],[1,2],[2,2],[2,1],[3,1],[4,1]],tees:[{at:2,branch:2}],obstacles:[[1,1],[3,2],[4,2]]},
  13:{cols:4,rows:5,path:[[1,0],[1,1],[2,1],[2,2],[2,3],[3,3],[3,4]],tees:[{at:3,branch:3}],obstacles:[[0,1],[3,1],[1,3],[0,3],[3,2]]},
  14:{cols:5,rows:4,path:[[0,0],[1,0],[2,0],[3,0],[3,1],[3,2],[2,2],[1,2],[1,3],[0,3]],tees:[{at:4,branch:1}],obstacles:[[2,1],[4,2],[0,2],[2,3]]},
