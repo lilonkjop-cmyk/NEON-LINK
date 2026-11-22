@@ -43,6 +43,30 @@ function makeStubLevel9(){
  put(2,2,{t:'stub',rot:0,sol:0});
  return {id:9,cols,rows,world:0,tiles};
 }
+function makeFinalLevel10(){
+ const cols=5,rows=4,tiles=[];
+ for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)tiles.push({x,y,t:'empty'});
+ function put(x,y,tile){const i=tiles.findIndex(t=>t.x===x&&t.y===y);tiles[i]=Object.assign({x,y},tile);}
+ const path=[[0,0],[1,0],[2,0],[2,1],[2,2],[3,2],[4,2],[4,1]];
+ put(0,0,{t:'source'});
+ put(4,1,{t:'target'});
+ for(let i=1;i<path.length-1;i++){
+  const p=path[i],a=path[i-1],b=path[i+1];
+  const incoming=(direction(a,p)+2)%4,outgoing=direction(p,b);
+  let type=incoming%2===outgoing%2?'straight':'corner';
+  if(i===5)type='tee';
+  const base=type==='straight'?[1,3]:(type==='corner'?[0,1]:[0,1,3]);
+  let sol=0;
+  for(let r=0;r<4;r++){
+   const test=base.map(d=>(d+r)%4);
+   if(test.includes(incoming)&&test.includes(outgoing)){sol=r;break;}
+  }
+  put(p[0],p[1],{t:type,rot:(sol+1)%4,sol});
+ }
+ // The tee's third branch points north; the stub is a fixed terminal above it.
+ put(3,1,{t:'stub',rot:2,sol:2});
+ return {id:10,cols,rows,world:0,tiles};
+}
 function direction(a,b){const dx=b[0]-a[0],dy=b[1]-a[1];if(dx===1)return 1;if(dx===-1)return 3;if(dy===1)return 2;return 0;}
 const levels=[
  makeLevel(1,5,1,[[0,0],[1,0],[2,0],[3,0],[4,0]],3),
@@ -53,7 +77,8 @@ const levels=[
  makeLevel(6,5,3,[[0,0],[1,0],[2,0],[2,1],[3,1],[4,1],[4,2]],4),
  makeLevel(7,5,3,[[0,0],[1,0],[2,0],[2,1],[3,1],[3,2],[4,2]],4),
  makeTeeLevel8(),
- makeStubLevel9()
+ makeStubLevel9(),
+ makeFinalLevel10()
 ];
 window.NL_LEVELS={manual:levels,get(id){return levels.find(l=>l.id===id)||levels[levels.length-1];}};
 })();
