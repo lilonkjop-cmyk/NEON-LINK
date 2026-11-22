@@ -19,7 +19,7 @@
    const batch=NL_GENERATOR.generateBatch(11,15);
    for(const level of batch.levels){
     const v=NL_GENERATOR.validate(level),d=level.design;
-    rows.push({level:level.id,source:'generated',seed:level.seed,field:level.cols+'x'+level.rows,sourceSide:d.sourceSide,targetSide:d.targetSide,shape:d.routeShape,turns:d.turns,branchCount:d.branchCount,obstacles:v.obstacles,tees:v.tees,scrambled:v.scrambled,solvedWon:v.solvedWon,startWon:v.startWon,ok:v.ok});
+    rows.push({level:level.id,source:'generated',seed:level.seed,field:level.cols+'x'+level.rows,sourceSide:d.sourceSide,targetSide:d.targetSide,shape:d.routeShape,turns:d.turns,branchCount:d.branchCount,obstacles:v.obstacles,tees:v.tees,scrambled:v.scrambled,occupied:v.occupied,empty:v.empty,fillPercent:Math.round(v.fillRatio*100),branchLengths:v.branchLengths,solvedWon:v.solvedWon,startWon:v.startWon,ok:v.ok});
    }
    const diversity=batch.diversity,failed=rows.filter(r=>!r.ok),elapsed=performance.now()-started;
    const allOk=failed.length===0&&diversity.ok;
