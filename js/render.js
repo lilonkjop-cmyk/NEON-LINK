@@ -12,7 +12,7 @@ function drawWire(t,l,active){const c=center(t,l),s=l.tile*.5,ops=NL_SIM.opening
  ctx.save();ctx.translate(c.x,c.y);ctx.strokeStyle=active?C.active:C.wire;ctx.lineCap='round';ctx.lineJoin='round';
  const width=Math.max(3,l.tile*.055);ctx.lineWidth=width+5;ctx.globalAlpha=.17;wirePath(t,ops,s);ctx.stroke();ctx.globalAlpha=1;ctx.lineWidth=width;wirePath(t,ops,s);ctx.stroke();
  ctx.restore();}
-function wirePath(t,ops,s){ctx.beginPath();if(t.t==='straight'){const a=ops[0],b=ops[1];ctx.moveTo(NLX(a,s),NLY(a,s));ctx.lineTo(NLX(b,s),NLY(b,s));}else if(t.t==='corner'){const a=ops[0],b=ops[1];ctx.moveTo(NLX(a,s),NLY(a,s));ctx.quadraticCurveTo(0,0,NLX(b,s),NLY(b,s));}else{for(const d of ops){ctx.moveTo(0,0);ctx.lineTo(NLX(d,s),NLY(d,s));}}}
+function wirePath(t,ops,s){ctx.beginPath();if(t.t==='straight'){const a=ops[0],b=ops[1];ctx.moveTo(NLX(a,s),NLY(a,s));ctx.lineTo(NLX(b,s),NLY(b,s));}else if(t.t==='corner'){const a=ops[0],b=ops[1];ctx.moveTo(NLX(a,s),NLY(a,s));ctx.quadraticCurveTo(0,0,NLX(b,s),NLY(b,s));}else{for(const d of ops){ctx.moveTo(0,0);ctx.lineTo(NLX(d,s),NLY(d,s));}if(t.t==='tee'){ctx.fillStyle=active?C.active:C.wire;ctx.globalAlpha=1;ctx.beginPath();ctx.arc(0,0,Math.max(2,l.tile*.045),0,Math.PI*2);ctx.fill();}}}
 function NLX(d,s){return d===1?s:d===3?-s:0;}function NLY(d,s){return d===2?s:d===0?-s:0;}
 function drawEndpointIcon(t,x,y,size,won){
  if(iconSheet.complete&&iconSheet.naturalWidth){
@@ -30,7 +30,7 @@ function render(state,now){if(!canvas)return;const level=state.level,l=layout|| 
  for(const t of level.tiles){const x=l.x+t.x*l.tile,y=l.y+t.y*l.tile;if(t.t==='empty')continue;
   if(t.t==='source'||t.t==='target'){drawEndpointIcon(t,x,y,l.tile,t.t==='target'&&targetActivated(state,t,now));continue;}
   ctx.fillStyle='rgba(5,19,35,.78)';ctx.strokeStyle=C.border;ctx.lineWidth=1.4;roundRect(x+2,y+2,l.tile-4,l.tile-4,8);ctx.fill();ctx.stroke();
-  if(t.t==='straight'||t.t==='corner')drawWire(t,l,!!(state.sim&&state.sim.visited&&state.sim.visited.has(t.x+','+t.y+','+NL_SIM.openings(t)[0]))||!!(state.sim&&state.sim.visited&&Array.from(state.sim.visited).some(v=>v.startsWith(t.x+','+t.y+','))));
+  if(t.t==='straight'||t.t==='corner'||t.t==='tee')drawWire(t,l,!!(state.sim&&state.sim.visited&&state.sim.visited.has(t.x+','+t.y+','+NL_SIM.openings(t)[0]))||!!(state.sim&&state.sim.visited&&Array.from(state.sim.visited).some(v=>v.startsWith(t.x+','+t.y+','))));
  }
  if(state.phase==='win')drawWinWave(state,l,now);else drawPulses(state,l,now);
  if(state.phase==='complete'){ctx.fillStyle='#b7faff';ctx.font='bold 42px Arial';ctx.textAlign='center';ctx.fillText('✓',l.w/2,l.h/2);}
@@ -58,7 +58,7 @@ function drawWinWave(state,l,now){
   const c=center(tile,l);
   // Completed cable glows continuously; the leading edge is a single bright wave.
   ctx.beginPath();ctx.moveTo(c.x+a.x,c.y+a.y);
-  const steps=tile.t==='corner'?18:1;
+  const steps=tile.t==='corner'?18:(tile.t==='tee'?2:1);
   for(let i=1;i<=steps*p;i++){
    const q=i/steps,u=1-q;
    const x=u*u*a.x+2*u*q*0+q*q*b.x;
@@ -66,7 +66,7 @@ function drawWinWave(state,l,now){
    ctx.lineTo(c.x+x,c.y+y);
   }
   if(p>0&&p<1){
-   const q=p,u=1-q,x=u*u*a.x+q*q*b.x,y=u*u*a.y+q*q*b.y;
+   const q=p,u=1-q,point=tile.t==='tee'?(q<=.5?{x:a.x*(1-q*2),y:a.y*(1-q*2)}:{x:b.x*((q-.5)*2),y:b.y*((q-.5)*2)}):{x:u*u*a.x+q*q*b.x,y:u*u*a.y+q*q*b.y},x=point.x,y=point.y;
    ctx.lineTo(c.x+x,c.y+y);
   }
   ctx.strokeStyle='rgba(45,255,154,.24)';ctx.lineWidth=Math.max(8,l.tile*.13);ctx.stroke();
@@ -102,7 +102,7 @@ function drawPulses(state,l,now){
  }
 }
 function tracePoint(tile,a,b,p,s){
- if(tile.t!=='corner')return {x:a.x+(b.x-a.x)*p,y:a.y+(b.y-a.y)*p};
+ if(tile.t==='tee')return p<=.5?{x:a.x*(1-p*2),y:a.y*(1-p*2)}:{x:b.x*((p-.5)*2),y:b.y*((p-.5)*2)};\n if(tile.t!=='corner')return {x:a.x+(b.x-a.x)*p,y:a.y+(b.y-a.y)*p};
  // Match the exact quadratic curve used by wirePath: endpoint -> center -> endpoint.
  const steps=24;let total=0,prev=a,distances=[0];
  for(let i=1;i<=steps;i++){
