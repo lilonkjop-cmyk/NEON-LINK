@@ -9,9 +9,9 @@ function openings(tile){
  const r=(tile.rot||0)%4;return base.map(d=>(d+r)%4);
 }
 function segmentLength(tile){
- if(tile.t==='corner')return Math.PI/2;
- if(tile.t==='source'||tile.t==='target')return .5;
- return 2;
+ if(tile.t==='corner')return Math.PI/4;
+ if(tile.t==='source'||tile.t==='target'||tile.t==='stub')return .5;
+ return 1;
 }
 function keyBit(tile){
  const id=Number.isInteger(tile.keyId)&&tile.keyId>0?tile.keyId:1;
