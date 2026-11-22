@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 const C=NL_CONFIG.colors;
-let canvas,ctx,bg=null,layout=null;const iconSheet=new Image();iconSheet.src='neon_icons.svg';
+let canvas,ctx,bg=null,layout=null;const rings=[];const iconSheet=new Image();iconSheet.src='neon_icons.svg';
 function resize(){const d=Math.min(window.devicePixelRatio||1,NL_CONFIG.DPR_MAX),w=innerWidth,h=innerHeight;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);layout=null;bg=null;}
 function makeLayout(level){const w=innerWidth,h=innerHeight,margin=36,top=74,bottom=36;const tile=Math.max(34,Math.min((w-margin*2)/level.cols,(h-top-bottom)/level.rows,118));const gw=tile*level.cols,gh=tile*level.rows;return {w,h,tile,x:(w-gw)/2,y:top+(h-top-bottom-gh)/2};}
 function background(level,l){if(bg&&bg.width===l.w&&bg.height===l.h)return bg;const b=document.createElement('canvas');b.width=Math.ceil(l.w);b.height=Math.ceil(l.h);const g=b.getContext('2d'),p=NL_CONFIG.palette[level.world%NL_CONFIG.palette.length];g.fillStyle=p.bg;g.fillRect(0,0,b.width,b.height);g.strokeStyle=p.line;g.lineWidth=1;
@@ -44,7 +44,7 @@ function render(state,now){if(!canvas)return;const level=state.level,l=layout|| 
  if(state.phase==='win')drawWinWave(state,l,now);else drawPulses(state,l,now);
  if(state.phase==='complete'){ctx.fillStyle='#b7faff';ctx.font='bold 42px Arial';ctx.textAlign='center';ctx.fillText('✓',l.w/2,l.h/2);}
  if(level.id===1&&state.phase==='play')drawTutorial(level,l,now);
- NL_FX.draw(ctx,now);
+ drawRings(ctx,now);
 }
 function targetActivated(state,t,now){
  if(state.phase==='next'||state.phase==='complete')return true;
@@ -89,6 +89,14 @@ function drawWinWave(state,l,now){
  }
  ctx.restore();
 }
+function drawRings(context,now){
+ for(let i=rings.length-1;i>=0;i--){
+  const ring=rings[i],p=(now-ring.start)/500;
+  if(p>=1){rings.splice(i,1);continue;}
+  context.save();context.globalAlpha=1-p;context.strokeStyle='#45dfff';context.lineWidth=2;
+  context.beginPath();context.arc(ring.x,ring.y,8+p*34,0,Math.PI*2);context.stroke();context.restore();
+ }
+}
 function drawPulses(state,l,now){
  const sim=state.sim;
  if(!sim||!sim.traces||!sim.traces.length||state.phase==='next'||state.phase==='complete')return;
@@ -106,8 +114,11 @@ function drawPulses(state,l,now){
   const to=tr.to<0?{x:0,y:0}:dirPoint(tr.to,l.tile*.5);
   const point=tracePoint(tile,from,to,p,l.tile*.5);
   const c=center(tile,l);
-  ctx.save();ctx.fillStyle='#eaffff';ctx.shadowColor='#19d3ff';ctx.shadowBlur=8;
-  ctx.beginPath();ctx.arc(c.x+point.x,c.y+point.y,3.4,0,Math.PI*2);ctx.fill();ctx.restore();
+  ctx.save();
+  ctx.fillStyle='#19d3ff';ctx.globalAlpha=.18;ctx.beginPath();ctx.arc(c.x+point.x,c.y+point.y,9,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=.42;ctx.beginPath();ctx.arc(c.x+point.x,c.y+point.y,6,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=1;ctx.fillStyle='#eaffff';ctx.beginPath();ctx.arc(c.x+point.x,c.y+point.y,3.4,0,Math.PI*2);ctx.fill();
+  ctx.restore();
  }
 }
 function tracePoint(tile,a,b,p,s){
@@ -130,5 +141,5 @@ function drawTutorial(level,l,now){const t=level.tiles.find(v=>(v.t==='straight'
 function drawButton(x,y,s){ctx.save();ctx.fillStyle='rgba(7,25,43,.9)';ctx.strokeStyle='#28628d';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,17,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#c8f5ff';ctx.font='20px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s,x,y);ctx.restore();}
 function drawRotate(l){ctx.save();ctx.fillStyle='#b9eaff';ctx.textAlign='center';ctx.font='16px Arial';ctx.fillText('ROTATE DEVICE',l.w/2,l.h/2+65);ctx.strokeStyle='#49d9ff';ctx.lineWidth=5;ctx.strokeRect(l.w/2-42,l.h/2-75,84,48);ctx.restore();}
 function roundRect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
-window.NL_RENDER={init(c){canvas=c;ctx=c.getContext('2d');resize();addEventListener('resize',resize);},render,layout:()=>layout||null,hit(x,y,state){const l=layout||makeLayout(state.level);if(x<48&&y<78)return {button:'restart'};if(x>l.w-52&&y<78)return {button:'sound'};if(x<l.x||y<l.y||x>=l.x+l.tile*state.level.cols||y>=l.y+l.tile*state.level.rows)return null;return {x:Math.floor((x-l.x)/l.tile),y:Math.floor((y-l.y)/l.tile)};}};
+window.NL_RENDER={ring(x,y,now){if(rings.length>8)rings.shift();rings.push({x,y,start:now});},init(c){canvas=c;ctx=c.getContext('2d');resize();addEventListener('resize',resize);},render,layout:()=>layout||null,hit(x,y,state){const l=layout||makeLayout(state.level);if(x<48&&y<78)return {button:'restart'};if(x>l.w-52&&y<78)return {button:'sound'};if(x<l.x||y<l.y||x>=l.x+l.tile*state.level.cols||y>=l.y+l.tile*state.level.rows)return null;return {x:Math.floor((x-l.x)/l.tile),y:Math.floor((y-l.y)/l.tile)};}};
 })();
