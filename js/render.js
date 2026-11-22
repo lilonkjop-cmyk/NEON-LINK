@@ -67,7 +67,7 @@ function drawWinWave(state,l,now){
   const c=center(tile,l);
   // Completed cable glows continuously; the leading edge is a single bright wave.
   ctx.beginPath();ctx.moveTo(c.x+a.x,c.y+a.y);
-  const steps=tile.t==='corner'?18:(tile.t==='tee'?2:1);
+  const steps=tile.t==='corner'||tile.t==='tee'?18:1;
   for(let i=1;i<=steps*p;i++){
    const q=i/steps,u=1-q;
    const x=u*u*a.x+2*u*q*0+q*q*b.x;
