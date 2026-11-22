@@ -2,13 +2,17 @@
 'use strict';
 window.NL_CONFIG = Object.freeze({
   MAX_LEVEL:50, DPR_MAX:2, ROTATE_MS:120, FADE_MS:150, WIN_TRAVEL_MS:850,
-  CONTENT_MAX_LEVEL:15,
+  CONTENT_MAX_LEVEL:19,
   generator:{seedSalt:'NEONLINK_v1',maxAttempts:50,profiles:{
     11:{minScrambled:3,minObstacles:2,minTees:0},
     12:{minScrambled:3,minObstacles:2,minTees:1},
     13:{minScrambled:4,minObstacles:3,minTees:1},
     14:{minScrambled:5,minObstacles:3,minTees:1},
-    15:{minScrambled:6,minObstacles:4,minTees:2}
+    15:{minScrambled:6,minObstacles:4,minTees:2},
+    16:{minScrambled:3,minObstacles:10,minTees:0,minCross:1},
+    17:{minScrambled:4,minObstacles:15,minTees:1,minCross:1},
+    18:{minScrambled:5,minObstacles:18,minTees:1,minCross:2},
+    19:{minScrambled:6,minObstacles:18,minTees:1,minCross:2}
   }},
   STAR_GAP_MS:150, NEXT_LEVEL_MS:800, IMPULSE_SPEED:0.34,
   palette:[
