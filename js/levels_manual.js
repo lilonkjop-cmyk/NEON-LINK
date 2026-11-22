@@ -27,7 +27,7 @@ function makeTeeLevel8(){
  put(0,1,{t:'source'});
  put(4,1,{t:'target'});
  put(1,1,{t:'straight',rot:0,sol:0});
- put(2,1,{t:'tee',rot:0,sol:0});
+ put(2,1,{t:'tee',rot:1,sol:0});
  put(3,1,{t:'straight',rot:0,sol:0});
  return {id:8,cols,rows,world:0,tiles};
 }
