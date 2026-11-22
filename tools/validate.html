@@ -1,1 +1,31 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEON LINK validation</title><style>body{margin:0;padding:24px;background:#06101d;color:#d6ecff;font:14px/1.5 Arial,sans-serif}h1{font-size:22px}button{padding:10px 16px;border:1px solid #35c9ff;border-radius:8px;background:#0b2940;color:#fff;font-weight:bold;cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#071a2b;border:1px solid #28628d;border-radius:8px;padding:16px}.ok{color:#2dff9a}.bad{color:#ff6a80}</style></head><body><h1>NEON LINK — level validation</h1><p>Checks manual levels 1–10 and generated levels 11–15, including solved and starting states.</p><button id="run">Run validation</button><pre id="out">Ready.</pre><script src="../js/config.js"></script><script src="../js/rng.js"></script><script src="../js/sim.js"></script><script src="../js/levels_manual.js"></script><script src="../js/generator.js"></script><script>(function(){const out=document.getElementById('out');document.getElementById('run').addEventListener('click',function(){const started=performance.now(),rows=[];try{for(const level of NL_LEVELS.manual){const solved={...level,tiles:level.tiles.map(t=>({...t,rot:Number.isInteger(t.sol)?t.sol:t.rot}))},startWon=NL_SIM.simulate(level).won,solvedWon=NL_SIM.simulate(solved).won,missing=level.tiles.filter(t=>['straight','corner','tee','stub'].includes(t.t)&&!Number.isInteger(t.sol)).length;rows.push({level:level.id,source:'manual',solvedWon,startWon,missingSol:missing,ok:solvedWon&&!startWon&&!missing});}for(let id=11;id<=15;id++){const level=NL_GENERATOR.generate(id),v=NL_GENERATOR.validate(level);rows.push({level:id,source:'generated',seed:level.seed,cols:level.cols,rows:level.rows,tiles:level.tiles.filter(t=>t.t!=='empty').length,solvedWon:v.solvedWon,startWon:v.startWon,scrambled:v.scrambled,ok:v.ok});}const failed=rows.filter(r=>!r.ok),elapsed=performance.now()-started;out.className=failed.length?'bad':'ok';out.textContent='RESULT: '+(failed.length?'FAILED':'ALL PASSED')+'\nLevels checked: '+rows.length+'\nPassed: '+(rows.length-failed.length)+'\nFailed: '+failed.length+'\nTotal time: '+elapsed.toFixed(2)+' ms\nAverage per level: '+(elapsed/rows.length).toFixed(2)+' ms\n\n'+JSON.stringify(rows,null,2);}catch(e){out.className='bad';out.textContent='VALIDATION ERROR\n'+e.stack;}});})();</script></body></html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEON LINK validation</title>
+<style>body{margin:0;padding:24px;background:#06101d;color:#d6ecff;font:14px/1.5 Arial,sans-serif}h1{font-size:22px}button{padding:10px 16px;border:1px solid #35c9ff;border-radius:8px;background:#0b2940;color:#fff;font-weight:bold;cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#071a2b;border:1px solid #28628d;border-radius:8px;padding:16px}.ok{color:#2dff9a}.bad{color:#ff6a80}</style></head>
+<body><h1>NEON LINK — level validation</h1><p>Checks manual levels 1–10 and generated levels 11–15, including solution, start state, obstacles, real tee branches and neighboring-level variety.</p>
+<button id="run">Run validation</button><pre id="out">Ready.</pre>
+<script src="../js/config.js"></script><script src="../js/rng.js"></script><script src="../js/sim.js"></script><script src="../js/levels_manual.js"></script><script src="../js/generator.js"></script>
+<script>
+(function(){
+ const out=document.getElementById('out');
+ document.getElementById('run').addEventListener('click',function(){
+  const started=performance.now(),rows=[];
+  try{
+   for(const level of NL_LEVELS.manual){
+    const solved={...level,tiles:level.tiles.map(t=>({...t,rot:Number.isInteger(t.sol)?t.sol:t.rot}))};
+    const startWon=NL_SIM.simulate(level).won,solvedWon=NL_SIM.simulate(solved).won;
+    const missing=level.tiles.filter(t=>['straight','corner','tee','stub'].includes(t.t)&&!Number.isInteger(t.sol)).length;
+    rows.push({level:level.id,source:'manual',solvedWon,startWon,missingSol:missing,ok:solvedWon&&!startWon&&!missing});
+   }
+   const batch=NL_GENERATOR.generateBatch(11,15);
+   for(const level of batch.levels){
+    const v=NL_GENERATOR.validate(level),d=level.design;
+    rows.push({level:level.id,source:'generated',seed:level.seed,field:level.cols+'x'+level.rows,sourceSide:d.sourceSide,targetSide:d.targetSide,shape:d.routeShape,turns:d.turns,branchCount:d.branchCount,obstacles:v.obstacles,tees:v.tees,scrambled:v.scrambled,solvedWon:v.solvedWon,startWon:v.startWon,ok:v.ok});
+   }
+   const diversity=batch.diversity,failed=rows.filter(r=>!r.ok),elapsed=performance.now()-started;
+   const allOk=failed.length===0&&diversity.ok;
+   out.className=allOk?'ok':'bad';
+   out.textContent='RESULT: '+(allOk?'ALL PASSED':'FAILED')+'\nLevels checked: '+rows.length+'\nPassed: '+(rows.length-failed.length)+'\nFailed: '+failed.length+'\nDiversity: '+(diversity.ok?'PASSED':'FAILED')+'\nDuplicate neighboring levels: '+JSON.stringify(diversity.duplicateNeighbors)+'\nInvalid 5-level windows: '+JSON.stringify(diversity.windows)+'\nTap range: '+diversity.tapRange.min+'–'+diversity.tapRange.max+'\nTotal time: '+elapsed.toFixed(2)+' ms\nAverage per level: '+(elapsed/rows.length).toFixed(2)+' ms\n\nLEVELS\n'+JSON.stringify(rows,null,2)+'\n\nDIVERSITY SIGNATURES\n'+JSON.stringify(diversity.signatures,null,2);
+  }catch(e){out.className='bad';out.textContent='VALIDATION ERROR\n'+e.stack;}
+ });
+})();
+</script></body></html>
