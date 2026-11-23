@@ -39,6 +39,59 @@ function getProfile(levelId){
   return JSON.parse(JSON.stringify(p));
 }
 
+function routeTopology(level, solved){
+  const tiles=level.tiles||[];
+  const source=tiles.find(t=>t.t==='source');
+  const targets=tiles.filter(t=>t.t==='target');
+  if(!source||!targets.length)return {targetDistances:[],sharedEdges:0,independentRoutes:0,branchDepth:0,targetSpacing:0};
+  const key=(x,y)=>x+','+y;
+  const graph=new Map();
+  function addEdge(a,b){
+    if(!graph.has(a))graph.set(a,new Set());
+    if(!graph.has(b))graph.set(b,new Set());
+    graph.get(a).add(b);graph.get(b).add(a);
+  }
+  for(const edge of solved.edges||[])addEdge(key(edge.ax,edge.ay),key(edge.bx,edge.by));
+  // The simulator records the source's outgoing trace separately from its edge list.
+  for(const trace of solved.traces||[]){
+    if(trace.x!==source.x||trace.y!==source.y||!Number.isInteger(trace.to)||trace.to<0)continue;
+    const dx=[0,1,0,-1][trace.to],dy=[-1,0,1,0][trace.to];
+    addEdge(key(source.x,source.y),key(source.x+dx,source.y+dy));
+  }
+  const start=key(source.x,source.y);
+  function pathTo(target){
+    const goal=key(target.x,target.y),parent=new Map([[start,null]]),queue=[start];
+    for(let h=0;h<queue.length&&!parent.has(goal);h++){
+      const v=queue[h];
+      for(const n of graph.get(v)||[])if(!parent.has(n)){parent.set(n,v);queue.push(n);}
+    }
+    if(!parent.has(goal))return [];
+    const path=[];for(let v=goal;v!==null;v=parent.get(v))path.push(v);
+    return path.reverse();
+  }
+  const paths=targets.map(pathTo),edgeSet=path=>new Set(path.slice(1).map((v,i)=>[path[i],v].sort().join('|')));
+  const sets=paths.map(edgeSet);
+  let shared=0;
+  if(sets.length>1)for(const e of sets[0])if(sets.slice(1).every(s=>s.has(e)))shared++;
+  const distances=paths.map(p=>Math.max(0,p.length-1));
+  const positions=targets.map(t=>({x:t.x,y:t.y}));
+  let spacing=0;
+  for(let i=0;i<positions.length;i++)for(let j=i+1;j<positions.length;j++)
+    spacing=Math.max(spacing,Math.abs(positions[i].x-positions[j].x)+Math.abs(positions[i].y-positions[j].y));
+  const first=paths[0]||[];
+  let branchDepth=0;
+  if(paths.length>1&&shared>0){
+    const common=new Set(first);
+    for(const p of paths.slice(1))for(const v of [...common])if(!p.includes(v))common.delete(v);
+    branchDepth=Math.max(0,common.size-1);
+  }
+  return {targetDistances:distances,sharedEdges:shared,independentRoutes:shared===0&&paths.length>1?paths.length:1,branchDepth,targetSpacing:spacing};
+}
+function clockwiseTurns(tile){
+  if(!Number.isInteger(tile.rot)||!Number.isInteger(tile.sol))return 0;
+  const period=tile.t==='straight'?2:tile.t==='cross'?1:4;
+  return ((tile.sol-tile.rot)%period+period)%period;
+}
 function analyze(level){
   if(!level||!Array.isArray(level.tiles))throw new Error('Для оценки нужен корректный уровень с массивом tiles.');
   const sim=window.NL_CORE_SIM;
@@ -57,6 +110,9 @@ function analyze(level){
   const crossingCells=new Set((d.falseCrossings||[]).flatMap(x=>(x.cells||[]).map(coord)));
   const decorativeStubs=level.tiles.filter(t=>t.t==='stub'&&!branchLeaves.has(coord(t))&&!crossingCells.has(coord(t))).length;
   const routeLength=Number(solved.maxDistance)||0;
+  const topology=routeTopology(level,solved);
+  const turns=rotatable.reduce((n,t)=>n+clockwiseTurns(t),0);
+  const tilesNeedingTurns=rotatable.filter(t=>clockwiseTurns(t)>0).length;
   const cycles=Number(d.cycleCount??(d.cycles||[]).length)||0;
   const crossings=(d.falseCrossings||[]).length;
   const tees=Number(d.teeCount??level.tiles.filter(t=>t.t==='tee').length)||0;
@@ -73,6 +129,10 @@ function analyze(level){
     junctions:clamp(tees*1.1+crosses*.6,0,10),
     obstacles:clamp(walls*1.5,0,4),
     recipients:targets>1?4:0,
+    targetSeparation:clamp((topology.targetSpacing-2)*.2,0,1.5),
+    routeIndependence:topology.independentRoutes>1?1:0,
+    sharedRoute:clamp(topology.sharedEdges*.1,0,1),
+    requiredTurns:clamp(turns*.1,0,3),
     board:clamp((area-20)*.25,0,4)
   };
   const rawScore=Object.values(components).reduce((a,b)=>a+b,0);
@@ -94,7 +154,7 @@ function analyze(level){
   return {
     score,fit,profileRange:profile?{min:profile.targetMin,max:profile.targetMax}:null,
     solved:!!solved.won,startSolved:!!start.won,
-    metrics:{routeLength:round(routeLength),routeTiles:routeCoords.size,rotatableTiles:rotatable.length,scrambledTiles:scrambled,cycles,falseBranches:branchPaths.length,falseBranchLengthTotal:branchLengthTotal,falseCrossings:crossings,tees,crosses,recipients:targets,walls,decorativeStubs,boardArea:area},
+    metrics:{routeLength:round(routeLength),routeTiles:routeCoords.size,rotatableTiles:rotatable.length,scrambledTiles:scrambled,requiredQuarterTurns:turns,tilesNeedingTurns,targetDistances:topology.targetDistances,sharedRouteEdges:topology.sharedEdges,independentRoutes:topology.independentRoutes,branchDepth:topology.branchDepth,targetSpacing:topology.targetSpacing,cycles,falseBranches:branchPaths.length,falseBranchLengthTotal:branchLengthTotal,falseCrossings:crossings,tees,crosses,recipients:targets,walls,decorativeStubs,boardArea:area},
     components:Object.fromEntries(Object.entries(components).map(([k,v])=>[k,round(v)])),
     warnings
   };
