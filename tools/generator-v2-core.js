@@ -25,6 +25,7 @@ if(!chosen)throw Error('Не удалось построить основу. У�
 const {adj,p,decoys,term}=chosen,active=p.active;
 // Add genuine graph edges between already active neighbouring cells. These create loops and alternate routes.
 const cycleEdges=[];for(let k=0;k<s.cycleCount;k++){const candidates=[];for(const a of p.nodes){if(term.has(a)||adj[a].length>=4)continue;for(const {i:b} of neighbors(a,c,h)){if(!active[b]||term.has(b)||adj[b].length>=4||adj[a].includes(b))continue;if(a<b)candidates.push([a,b]);}}if(!candidates.length)break;const [a,b]=shuffle(candidates,r)[0];adj[a].push(b);adj[b].push(a);cycleEdges.push([a,b]);}
+if(cycleEdges.length!==s.cycleCount)throw Error('Не удалось добавить заданное число циклов. Увеличь поле или уменьши число циклов.');
 const tiles=Array.from({length:n},(_,i)=>({...xy(i,c),t:'empty'})),put=(i,o)=>{const q=xy(i,c);tiles[i]={...q,...o};};
 const sourceNb=adj[source].find(i=>active[i]);const sd=direction(source,sourceNb,c);put(source,{t:'source',endpointShape:'single',rot:sd,sol:sd});
 for(const t of targets){const nb=adj[t].find(i=>active[i]),d=direction(t,nb,c);put(t,{t:'target',endpointShape:'single',rot:d,sol:d});}
