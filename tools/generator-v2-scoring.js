@@ -46,11 +46,17 @@ function routeTopology(level, solved){
   if(!source||!targets.length)return {targetDistances:[],sharedEdges:0,independentRoutes:0,branchDepth:0,targetSpacing:0};
   const key=(x,y)=>x+','+y;
   const graph=new Map();
-  for(const edge of solved.edges||[]){
-    const a=key(edge.ax,edge.ay),b=key(edge.bx,edge.by);
+  function addEdge(a,b){
     if(!graph.has(a))graph.set(a,new Set());
     if(!graph.has(b))graph.set(b,new Set());
     graph.get(a).add(b);graph.get(b).add(a);
+  }
+  for(const edge of solved.edges||[])addEdge(key(edge.ax,edge.ay),key(edge.bx,edge.by));
+  // The simulator records the source's outgoing trace separately from its edge list.
+  for(const trace of solved.traces||[]){
+    if(trace.x!==source.x||trace.y!==source.y||!Number.isInteger(trace.to)||trace.to<0)continue;
+    const dx=[0,1,0,-1][trace.to],dy=[-1,0,1,0][trace.to];
+    addEdge(key(source.x,source.y),key(source.x+dx,source.y+dy));
   }
   const start=key(source.x,source.y);
   function pathTo(target){
@@ -123,10 +129,10 @@ function analyze(level){
     junctions:clamp(tees*1.1+crosses*.6,0,10),
     obstacles:clamp(walls*1.5,0,4),
     recipients:targets>1?4:0,
-    targetSeparation:clamp((topology.targetSpacing-2)*.7,0,5),
-    routeIndependence:topology.independentRoutes>1?3:0,
-    sharedRoute:clamp(topology.sharedEdges*.45,0,4),
-    requiredTurns:clamp(turns*.65,0,8),
+    targetSeparation:clamp((topology.targetSpacing-2)*.4,0,3),
+    routeIndependence:topology.independentRoutes>1?1:0,
+    sharedRoute:clamp(topology.sharedEdges*.2,0,2),
+    requiredTurns:clamp(turns*.3,0,7),
     board:clamp((area-20)*.25,0,4)
   };
   const rawScore=Object.values(components).reduce((a,b)=>a+b,0);
