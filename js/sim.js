@@ -2,11 +2,17 @@
 'use strict';
 const DIR={N:0,E:1,S:2,W:3}, DX=[0,1,0,-1], DY=[-1,0,1,0];
 const BASE={straight:[1,3],corner:[0,1],tee:[0,1,3],cross:[0,1,2,3],stub:[0]};
+const ENDPOINT_BASE={single:[0],tee:[0,1,3],cross:[0,1,2,3]};
 function openings(tile){
- if(tile.t==='source'||tile.t==='target')return [0,1,2,3];
+ if(tile.t==='source'||tile.t==='target'){
+  const base=ENDPOINT_BASE[tile.endpointShape];
+  if(!base)return [0,1,2,3];
+  const r=((Number.isInteger(tile.rot)?tile.rot:0)%4+4)%4;
+  return base.map(d=>(d+r)%4);
+ }
  if(tile.t==='empty'||tile.t==='obstacle')return [];
  const base=BASE[tile.t];if(!base)return [];
- const r=(tile.rot||0)%4;return base.map(d=>(d+r)%4);
+ const r=((Number.isInteger(tile.rot)?tile.rot:0)%4+4)%4;return base.map(d=>(d+r)%4);
 }
 function segmentLength(tile){
  if(tile.t==='corner')return Math.PI/4;
@@ -62,6 +68,19 @@ function simulate(level){
     traces.push({x:tile.x,y:tile.y,from:q.from,to:-1,distance:q.distance,length:.5});
     maxDistance=Math.max(maxDistance,q.distance+.5);
     edges.push({ax:q.prev.x,ay:q.prev.y,bx:q.x,by:q.y});
+    const shape=tile.endpointShape;
+    if(shape==='tee'||shape==='cross'){
+     const exits=shape==='cross'?[(q.from+2)%4]:ops.filter(d=>d!==q.from);
+     for(const d of exits){
+      const nx=q.x+DX[d],ny=q.y+DY[d],n=map.get(key(nx,ny));
+      traces.push({x:tile.x,y:tile.y,from:-1,to:d,distance:q.distance+.5,length:.5});
+      maxDistance=Math.max(maxDistance,q.distance+1);
+      if(n&&openings(n).includes((d+2)%4)){
+       edges.push({ax:q.x,ay:q.y,bx:nx,by:ny});
+       queue.push({x:nx,y:ny,from:(d+2)%4,prev:tile,distance:q.distance+1});
+      }else dead.push({x:q.x,y:q.y,d});
+     }
+    }
     continue;
    }
    if(tile.t==='stub'){
