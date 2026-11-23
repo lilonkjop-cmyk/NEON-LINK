@@ -24,11 +24,12 @@ function chooseTargets(c,r,source,count,layout,rng){
   const type=shared?'same-side':opposite?'opposite':adjacent?'adjacent':'mixed';
   pairs.push({targets:[A,B],type,spacing});
  }
- const available=['same-side','adjacent','opposite','spread'].filter(type=>pairs.some(p=>type==='spread'?p.spacing>=Math.max(3,Math.floor((c+r)/3)):p.type===type));
+ const available=['adjacent','opposite','spread'].filter(type=>pairs.some(p=>type==='spread'?p.spacing>=Math.max(3,Math.floor((c+r)/3)):p.type===type));
  let selected=layout&&layout!=='varied'&&layout!=='random'?layout:null;
- if(!selected||!available.includes(selected))selected=available.length?available[Math.floor(rng()*available.length)]:'any';
+ if(!selected||!available.includes(selected))selected=available.length?available[Math.floor(rng()*available.length)]:'adjacent';
  let pool=pairs.filter(p=>selected==='spread'?p.spacing>=Math.max(3,Math.floor((c+r)/3)):selected==='any'?true:p.type===selected);
- if(!pool.length)pool=pairs;
+ if(!pool.length)pool=pairs.filter(p=>p.type!=='same-side');
+ if(!pool.length)throw Error('Не удалось разместить получателей на разных сторонах поля.');
  // Prefer a broad range of distances without forcing every pair to be far apart.
  const best=pool.filter(p=>p.spacing>=Math.max(2,Math.floor((c+r)/5)));
  if(best.length&&rng()<.65)pool=best;
