@@ -20,7 +20,7 @@ const PROFILES = {
   14: {
     levelId:14, label:'Несколько решений на поле', goal:'Увеличить длину ложных веток и число циклов.',
     targetMin:57, targetMax:70,
-    settings:{cols:7,rows:5,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:4,wallCount:1,falseBranchCount:2,falseBranchLength:3,cycleCount:2,falseCrossingCount:1,scramblePercent:50}
+    settings:{cols:7,rows:6,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:4,wallCount:1,falseBranchCount:2,falseBranchLength:3,cycleCount:2,falseCrossingCount:1,scramblePercent:50}
   },
   15: {
     levelId:15, label:'Финал пятёрки', goal:'Усложнить схему вторым независимым пересечением и немного большим полем.',
