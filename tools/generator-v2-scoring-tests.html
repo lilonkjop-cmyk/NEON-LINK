@@ -10,7 +10,7 @@ function check(name,expected,actual){const ok=expected===actual;results.push(ok)
 const ids=NL_GENERATOR_V2_SCORING.profileIds,profiles=ids.map(id=>NL_GENERATOR_V2_SCORING.getProfile(id));
 check('Profiles cover levels 11–15','11,12,13,14,15',ids.join(','));
 check('Every profile keeps two recipients',true,profiles.every(p=>p.settings.targetCount===2));
-check('Board size never shrinks',true,profiles.every((p,i)=>i===0||p.settings.cols*p.settings.rows>=profiles[i-1].settings.cols*p.settings.rows));
+check('Board size never shrinks',true,profiles.every((p,i)=>i===0||p.settings.cols*p.settings.rows>=profiles[i-1].settings.cols*profiles[i-1].settings.rows));
 check('Mechanics progress without going backwards',true,profiles.every((p,i)=>i===0||(
 p.settings.cycleCount>=profiles[i-1].settings.cycleCount&&
 p.settings.falseBranchCount>=profiles[i-1].settings.falseBranchCount&&
