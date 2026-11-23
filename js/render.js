@@ -64,6 +64,14 @@ function drawOverlay(t,l){
  }
  ctx.restore();
 }
+function drawEndpointPorts(t,x,y,size){
+ if(!t.endpointShape)return;
+ const ops=NL_SIM.openings(t);if(!ops.length)return;
+ const cx=x+size/2,cy=y+size/2,inner=size*.29,outer=size*.5;
+ ctx.save();ctx.lineCap='round';ctx.strokeStyle=C.wire;ctx.globalAlpha=.95;ctx.lineWidth=Math.max(3,size*.055);
+ ctx.beginPath();for(const d of ops){const a=dirPoint(d,inner),b=dirPoint(d,outer);ctx.moveTo(cx+a.x,cy+a.y);ctx.lineTo(cx+b.x,cy+b.y);}ctx.stroke();
+ ctx.globalAlpha=.22;ctx.strokeStyle=C.active;ctx.lineWidth=Math.max(7,size*.12);ctx.stroke();ctx.restore();
+}
 function drawEndpointIcon(t,x,y,size,won){
  if(iconSheet.complete&&iconSheet.naturalWidth){
   const sx=t.t==='source'?80:(won?240:400),sy=t.t==='source'?60:(won?372:60);
@@ -78,7 +86,7 @@ function render(state,now){if(!canvas)return;const level=state.level,l=ensureLay
  drawButton(26,52,'↻');drawButton(l.w-26,52,state.sound?'◖':'◗');
  if(l.w<l.h){drawRotate(l);return;}
  for(const t of level.tiles){const x=l.x+t.x*l.tile,y=l.y+t.y*l.tile;if(t.t==='empty')continue;
-  if(t.t==='source'||t.t==='target'){drawEndpointIcon(t,x,y,l.tile,t.t==='target'&&targetActivated(state,t,now));continue;}
+  if(t.t==='source'||t.t==='target'){drawEndpointPorts(t,x,y,l.tile);drawEndpointIcon(t,x,y,l.tile,t.t==='target'&&targetActivated(state,t,now));continue;}
   ctx.fillStyle='rgba(5,19,35,.78)';ctx.strokeStyle=C.border;ctx.lineWidth=1.4;roundRect(x+2,y+2,l.tile-4,l.tile-4,8);ctx.fill();ctx.stroke();
   if(t.t==='straight'||t.t==='corner'||t.t==='tee'||t.t==='cross'||t.t==='stub')drawWire(t,l,!!(state.sim&&state.sim.visited&&Array.from(state.sim.visited).some(v=>v.startsWith(t.x+','+t.y+','))));
   if(t.over==='key'||t.over==='hacker')drawOverlay(t,l);
