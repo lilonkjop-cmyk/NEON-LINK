@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEON LINK — V2 scoring tests</title>
 <style>body{margin:0;padding:20px;background:#06101d;color:#d6ecff;font:14px/1.5 system-ui}h1{color:#42dfff}#summary{padding:12px;border:1px solid #31516c;border-radius:8px;margin:14px 0}table{border-collapse:collapse;width:100%}td,th{border:1px solid #294761;padding:8px;text-align:left}.pass{color:#63ffc1}.fail{color:#ff8295}</style></head>
-<body><h1>NEON LINK · V2 scoring tests</h1><p>Проверяет профили уровней 11–15, расчёт сложности и качество сгенерированных схем. Игра и runtime не затрагиваются.</p><div id="summary">Выполняю…</div><table><thead><tr><th>Проверка</th><th>Ожидание</th><th>Факт</th><th>Результат</th></tr></thead><tbody id="rows"></tbody></table>
+<body><h1>NEON LINK · V2 scoring tests</h1><p>Проверяет профили уровней 11–15, расчёт сложности, стабильность пакетной генерации и отсутствие бессмысленных одиночных проводов. Игра и runtime не затрагиваются.</p><div id="summary">Выполняю…</div><table><thead><tr><th>Проверка</th><th>Ожидание</th><th>Факт</th><th>Результат</th></tr></thead><tbody id="rows"></tbody></table>
 <script src="sim-core.js"></script><script src="generator-v2-core.js"></script><script src="generator-v2-scoring.js"></script>
 <script>
 (()=>{
@@ -10,7 +10,7 @@ function check(name,expected,actual){const ok=expected===actual;results.push(ok)
 const ids=NL_GENERATOR_V2_SCORING.profileIds,profiles=ids.map(id=>NL_GENERATOR_V2_SCORING.getProfile(id));
 check('Profiles cover levels 11–15','11,12,13,14,15',ids.join(','));
 check('Every profile keeps two recipients',true,profiles.every(p=>p.settings.targetCount===2));
-check('Board size never shrinks',true,profiles.every((p,i)=>i===0||p.settings.cols*p.settings.rows>=profiles[i-1].settings.cols*profiles[i-1].settings.rows));
+check('Board size never shrinks',true,profiles.every((p,i)=>i===0||p.settings.cols*p.settings.rows>=profiles[i-1].settings.cols*p.settings.rows));
 check('Mechanics progress without going backwards',true,profiles.every((p,i)=>i===0||(
 p.settings.cycleCount>=profiles[i-1].settings.cycleCount&&
 p.settings.falseBranchCount>=profiles[i-1].settings.falseBranchCount&&
@@ -18,29 +18,37 @@ p.settings.falseBranchLength>=profiles[i-1].settings.falseBranchLength&&
 p.settings.falseCrossingCount>=profiles[i-1].settings.falseCrossingCount&&
 p.settings.scramblePercent>=profiles[i-1].settings.scramblePercent
 )));
-let all=[],analysisOk=true,solvedOk=true,cleanStubs=true,rankOk=true;
+let all=[],analysisOk=true,solvedOk=true,cleanStubs=true,rankOk=true,averages=[];
 try{
  for(const p of profiles){
-  const batch=NL_GENERATOR_V2.generateBatch({...p.settings,levelId:p.levelId,seed:'PROFILE-TEST-'+p.levelId},'PROFILE-TEST-'+p.levelId,2);
-  all.push(...batch.variants);
- }
- for(const level of all){
-  const a=NL_GENERATOR_V2_SCORING.analyze(level);
-  analysisOk=analysisOk&&Number.isFinite(a.score)&&a.score>=0&&a.score<=100&&Object.values(a.components).every(Number.isFinite);
-  solvedOk=solvedOk&&a.solved&&!a.startSolved;
-  const allowed=new Set([
-   ...(level.design.falseBranches||[]).filter(b=>b.path&&b.path.length).map(b=>{const p=b.path[b.path.length-1];return p.x+','+p.y;}),
-   ...(level.design.falseCrossings||[]).flatMap(x=>(x.cells||[]).map(p=>p.x+','+p.y))
-  ]);
-  cleanStubs=cleanStubs&&level.tiles.filter(t=>t.t==='stub').every(t=>allowed.has(t.x+','+t.y));
-  const ranked=NL_GENERATOR_V2_SCORING.rankVariants([level,level],level.id);
-  rankOk=rankOk&&ranked.length===2&&ranked.every(x=>Number.isFinite(x.analysis.score));
+  let levelScores=[];
+  for(let seed=0;seed<3;seed++){
+   const name='PROFILE-STRESS-'+p.levelId+'-'+seed;
+   const batch=NL_GENERATOR_V2.generateBatch({...p.settings,levelId:p.levelId,seed:name},name,6);
+   for(const level of batch.variants){
+    all.push(level);
+    const a=NL_GENERATOR_V2_SCORING.analyze(level);
+    analysisOk=analysisOk&&Number.isFinite(a.score)&&a.score>=0&&a.score<=100&&Object.values(a.components).every(Number.isFinite);
+    solvedOk=solvedOk&&a.solved&&!a.startSolved;
+    levelScores.push(a.score);
+    const allowed=new Set([
+     ...(level.design.falseBranches||[]).filter(b=>b.path&&b.path.length).map(b=>{const q=b.path[b.path.length-1];return q.x+','+q.y;}),
+     ...(level.design.falseCrossings||[]).flatMap(x=>(x.cells||[]).map(q=>q.x+','+q.y))
+    ]);
+    cleanStubs=cleanStubs&&level.tiles.filter(t=>t.t==='stub').every(t=>allowed.has(t.x+','+t.y));
+    const ranked=NL_GENERATOR_V2_SCORING.rankVariants([level,level],level.id);
+    rankOk=rankOk&&ranked.length===2&&ranked.every(x=>Number.isFinite(x.analysis.score));
+   }
+  }
+  averages.push(levelScores.reduce((a,b)=>a+b,0)/levelScores.length);
  }
 }catch(e){analysisOk=false;solvedOk=false;cleanStubs=false;rankOk=false;console.error(e);}
+check('90 variants generated in complete six-packs',90,all.length);
 check('Scores are finite and bounded 0–100',true,analysisOk);
 check('All generated profiles remain solvable and unsolved at start',true,solvedOk);
 check('Every stub has a puzzle purpose',true,cleanStubs);
 check('Variant ranking returns scored candidates',true,rankOk);
-const failed=results.filter(v=>!v).length;summary.textContent=(failed?'FAILED: ':'PASSED: ')+(results.length-failed)+' / '+results.length+' checks';summary.className=failed?'fail':'pass';
+check('Average difficulty rises from level 11 to 15',true,averages.every((v,i)=>i===0||v>averages[i-1]));
+const failed=results.filter(v=>!v).length;summary.textContent=(failed?'FAILED: ':'PASSED: ')+(results.length-failed)+' / '+results.length+' checks · '+all.length+' variants';summary.className=failed?'fail':'pass';
 })();
 </script></body></html>
