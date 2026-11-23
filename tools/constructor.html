@@ -51,7 +51,9 @@ canvas{display:block;width:100%;height:auto;background:#040b14;border:1px solid 
  <div class="field"><label for="sourcePosition">Позиция на стороне</label><input id="sourcePosition" type="number" min="1" placeholder="Авто"></div>
 </div>
 <p class="hint">«Случайно» выбирает любую из четырёх сторон и случайную клетку на ней. Если выбрать конкретную сторону, позиция задаётся числом от 1: слева направо для верхней/нижней стороны, сверху вниз для левой/правой.</p>
-<div class="section-label">Два получателя</div>
+<div class="section-label">Получатели</div>
+<div class="checkrow"><input id="secondTargetEnabled" type="checkbox"><label for="secondTargetEnabled">Добавить второго получателя</label></div>
+<p class="hint">Первый получатель присутствует всегда. Второй добавляется только по этой галочке.</p>
 <div class="form-grid">
  <div class="field"><label for="targetSide1">Получатель 1 — сторона</label><select id="targetSide1"><option value="right">Справа</option><option value="left">Слева</option><option value="top">Сверху</option><option value="bottom">Снизу</option><option value="random">Случайно</option></select></div>
  <div class="field"><label for="targetPos1">Позиция на стороне</label><input id="targetPos1" type="number" min="1" placeholder="Авто"></div>
@@ -102,10 +104,10 @@ function num(id){return Number($(id).value);}
 function optionalNumber(id){const v=$(id).value.trim();return v===''?null:Number(v);}
 function readSettings(){
  const levelId=num('levelId');
- return {levelId,cols:num('cols'),rows:num('rows'),targetCount:2,
+ return {levelId,cols:num('cols'),rows:num('rows'),targetCount:$("secondTargetEnabled").checked?2:1,
   sourceSide:$('sourceSide').value,sourcePosition:optionalNumber('sourcePosition')===null?null:optionalNumber('sourcePosition')-1,
-  targetSides:[$('targetSide1').value,$('targetSide2').value],
-  targetPositions:['targetPos1','targetPos2'].map(id=>optionalNumber(id)===null?null:optionalNumber(id)-1),
+  targetSides:[$('targetSide1').value,$('targetSide2').value].slice(0,$('secondTargetEnabled').checked?2:1),
+  targetPositions:['targetPos1','targetPos2'].slice(0,$('secondTargetEnabled').checked?2:1).map(id=>optionalNumber(id)===null?null:optionalNumber(id)-1),
   emptyCount:num('emptyCount'),wallCount:num('wallCount'),teeCount:num('teeCount'),crossCount:num('crossCount'),
   falseBranchCount:num('falseBranchCount'),falseBranchLength:num('falseBranchLength'),
   scramblePercent:num('scramblePercent'),seed:$('seed').value};
@@ -116,7 +118,8 @@ function syncUnlocks(){
  if(level<12)walls.value=0;else if(Number(walls.value)===0)walls.value=2;
  if(level<14)cross.value=0;
  $('scrambleValue').textContent=num('scramblePercent')+'%';
- [['sourceSide','sourcePosition'],['targetSide1','targetPos1'],['targetSide2','targetPos2']].forEach(([sideId,posId])=>{const side=$(sideId).value,pos=$(posId);pos.disabled=side==='random';pos.placeholder=side==='random'?'Авто':'Авто';});
+ [['sourceSide','sourcePosition'],['targetSide1','targetPos1'],['targetSide2','targetPos2']].forEach(([sideId,posId])=>{const side=$(sideId).value,pos=$(posId);pos.disabled=side==='random';pos.placeholder='Авто';});
+ $('targetSide2').disabled=!$('secondTargetEnabled').checked;$('targetPos2').disabled=!$('secondTargetEnabled').checked||$('targetSide2').value==='random';
 }
 function setStatus(message,type=''){const s=$('status');s.textContent=message;s.className=type;}
 function tileMap(level){return new Map(level.tiles.map(t=>[t.x+','+t.y,t]));}
@@ -209,7 +212,7 @@ function saveSelected(){
 $('generate').addEventListener('click',generate);
 $('newSeed').addEventListener('click',()=>{$('seed').value='NL-'+Date.now().toString(36).toUpperCase()+'-'+Math.floor(Math.random()*9999);});
 $('levelId').addEventListener('change',syncUnlocks);
- ['sourceSide','targetSide1','targetSide2'].forEach(id=>$(id).addEventListener('change',syncUnlocks));
+ ['sourceSide','targetSide1','targetSide2','secondTargetEnabled'].forEach(id=>$(id).addEventListener('change',syncUnlocks));
 $('scramblePercent').addEventListener('input',()=>{$('scrambleValue').textContent=num('scramblePercent')+'%';});
 $('showSolution').addEventListener('click',()=>{if(!playLevel)return;solutionShown=!solutionShown;$('showSolution').textContent=solutionShown?'Вернуться к игре':'Показать решение';drawPlay();});
 $('saveLevel').addEventListener('click',saveSelected);
