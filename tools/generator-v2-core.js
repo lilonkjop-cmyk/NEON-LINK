@@ -59,7 +59,11 @@ for(let b=0;b<s.falseBranchCount;b++){
   const lengthBonus=Math.min(path.length-1,s.falseBranchLength+3)*1.15;
   const separationBonus=Math.min(nearest,6)*.75;
   const overlapPenalty=prior*2.5;
-  const score=lengthBonus+separationBonus-overlapPenalty;
+  const attachDirs=adj[attach].map(next=>direction(attach,next,c)).sort((a,b)=>a-b);
+  const preservesStraightCrossing=attachDirs.length===2&&((attachDirs[0]===DIR.N&&attachDirs[1]===DIR.S)||(attachDirs[0]===DIR.E&&attachDirs[1]===DIR.W));
+  // Keep some straight-through cells available for the separate overpass mechanic.
+  const crossingPenalty=preservesStraightCrossing?5:0;
+  const score=lengthBonus+separationBonus-overlapPenalty-crossingPenalty;
   candidates.push({leaf:i,path,score});
  }
  if(!candidates.length){ok=false;break;}
