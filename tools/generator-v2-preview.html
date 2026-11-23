@@ -28,7 +28,7 @@ svg.board{display:block;width:100%;height:auto;max-height:360px}
 <h1>NEON LINK · GRAPH GENERATOR V2</h1>
 <p class="intro">Визуальный просмотр шести головоломок. Это отдельный инструмент: он не меняет игру, уровни или старый конструктор.</p>
 <div class="toolbar">
-<label for="seed">Seed набора</label><input id="seed" value="NEON-V2-PREVIEW-01" maxlength="60">
+<label for="profile">Профиль уровня</label><select id="profile" style="background:#061321;border:1px solid var(--line);border-radius:8px;padding:9px 10px;color:var(--text)"><option value="11">Уровень 11</option><option value="12">Уровень 12</option><option value="13">Уровень 13</option><option value="14">Уровень 14</option><option value="15">Уровень 15</option></select><label for="seed">Seed набора</label><input id="seed" value="NEON-V2-PREVIEW-01" maxlength="60">
 <button id="generate">Сгенерировать 6 вариантов</button>
 <span class="status" id="status">Готов к генерации</span>
 </div>
@@ -44,7 +44,7 @@ svg.board{display:block;width:100%;height:auto;max-height:360px}
 <p><a href="generator-v2-tests.html" style="color:#56dfff">Открыть технические тесты V2 →</a></p>
 </main>
 <script src="sim-core.js"></script>
-<script src="generator-v2-core.js"></script>
+<script src="generator-v2-core.js"></script><script src="generator-v2-scoring.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -91,13 +91,14 @@ function renderBoard(level,solved){
  out+='</svg>';return out;
 }
 function card(level,index){
+ const analysis=NL_GENERATOR_V2_SCORING.analyze(level);
  const solvedState={...level,tiles:level.tiles.map(t=>({...t,rot:Number.isInteger(t.sol)?t.sol:t.rot}))};
  const solvedOk=NL_CORE_SIM.simulate(solvedState).won;
  const el=document.createElement('article');el.className='card';
  el.innerHTML='<div class="cardhead"><h2>Вариант '+(index+1)+'</h2><span class="seed">seed: '+level.seed+'</span></div>'+
  '<div class="boardwrap">'+renderBoard(level,false)+'</div>'+
- '<div class="meta"><span class="pill">'+level.cols+' × '+level.rows+'</span><span class="pill">циклы: '+level.design.cycleCount+'</span><span class="pill">ложные ветки: '+level.design.falseBranches.length+'</span><span class="pill">пересечения: '+level.design.falseCrossings.length+'</span><span class="pill">тройники: '+level.design.teeCount+'</span><span class="pill">крестовины: '+level.design.crossCount+'</span></div>'+
- '<div class="cardfoot"><small class="check">'+(solvedOk?'✓ Решение подтверждено симулятором':'⚠ Решение не подтверждено')+'</small><button class="mode">Показать решение</button></div>';
+ '<div class="meta"><span class="pill">Сложность: '+analysis.score+'/100 · '+analysis.fit+'</span><span class="pill">'+level.cols+' × '+level.rows+'</span><span class="pill">циклы: '+level.design.cycleCount+'</span><span class="pill">ложные ветки: '+level.design.falseBranches.length+'</span><span class="pill">пересечения: '+level.design.falseCrossings.length+'</span><span class="pill">тройники: '+level.design.teeCount+'</span><span class="pill">крестовины: '+level.design.crossCount+'</span></div>'+
+ '<div class="cardfoot"><small class="check">'+(solvedOk?'✓ Решение подтверждено симулятором':'⚠ Решение не подтверждено')+(analysis.warnings.length?'<br>⚠ '+analysis.warnings.join(' '):'')+'</small><button class="mode">Показать решение</button></div>';
  let solved=false;const board=el.querySelector('.boardwrap'),btn=el.querySelector('button');
  btn.addEventListener('click',()=>{solved=!solved;board.innerHTML=renderBoard(level,solved);btn.textContent=solved?'Показать старт':'Показать решение';});
  return el;
@@ -106,14 +107,16 @@ function generate(){
  $('generate').disabled=true;error.style.display='none';cards.innerHTML='';status.textContent='Генерирую…';
  try{
   const seed=$('seed').value.trim()||'NEON-V2-PREVIEW';
-  const settings={levelId:16,cols:8,rows:6,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:2,wallCount:1,falseBranchCount:2,falseBranchLength:3,cycleCount:2,falseCrossingCount:2,scramblePercent:60,seed};
+  const levelId=Number($('profile').value),profile=NL_GENERATOR_V2_SCORING.getProfile(levelId);
+  const settings={...profile.settings,levelId,seed};
   const batch=NL_GENERATOR_V2.generateBatch(settings,seed,6);variants=batch.variants;
   variants.forEach((v,i)=>cards.appendChild(card(v,i)));
-  status.textContent='Готово: 6 из 6 вариантов';
+  status.textContent='Уровень '+levelId+': 6 из 6 вариантов · цель '+profile.targetMin+'–'+profile.targetMax+'/100';
  }catch(e){error.textContent='Не удалось сгенерировать набор.\n'+(e&&e.message?e.message:String(e));error.style.display='block';status.textContent='Ошибка генерации';}
  finally{$('generate').disabled=false;}
 }
 $('generate').addEventListener('click',generate);
+$('profile').addEventListener('change',generate);
 generate();
 })();
 </script>
