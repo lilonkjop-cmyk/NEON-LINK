@@ -18,7 +18,12 @@ try{
  check('All solutions reach every recipient',true,generated.every(v=>{const solved={...v,tiles:v.tiles.map(t=>({...t,rot:t.sol??t.rot}))};return NL_CORE_SIM.simulate(solved).won;}));
  check('Every starting layout is unsolved',true,generated.every(v=>!NL_CORE_SIM.simulate(v).won));
  check('Requested false branches are retained',true,generated.every(v=>v.design.falseBranches.length===2&&v.design.falseBranches.every(b=>b.length>=3)));
+ check('False branches attach at distinct junctions',true,generated.every(v=>{const a=v.design.falseBranches.map(b=>b.path[b.path.length-1]);return new Set(a.map(p=>p.x+','+p.y)).size===a.length;}));
+ check('False branch corridors do not overlap each other',true,generated.every(v=>v.design.falseBranches.every((a,i)=>v.design.falseBranches.slice(i+1).every(b=>!a.path.slice(0,-1).some(p=>b.path.slice(0,-1).some(q=>p.x===q.x&&p.y===q.y))))));
  check('Generated variants have distinct seeds',true,new Set(generated.map(v=>v.seed)).size===generated.length);
+ check('Recipient positions use varied boundary layouts',true,new Set(generated.map(v=>v.design.targetLayout)).size>=2);
+ check('Both recipients occupy unique boundary cells',true,generated.every(v=>v.design.targets.length===2&&new Set(v.design.targets.map(p=>p.x+','+p.y)).size===2&&v.design.targets.every(p=>p.x===0||p.y===0||p.x===v.cols-1||p.y===v.rows-1)));
+ check('False crossings are not crowded together',true,generated.every(v=>v.design.falseCrossings.every((a,i)=>v.design.falseCrossings.slice(i+1).every(b=>Math.abs(a.center.x-b.center.x)+Math.abs(a.center.y-b.center.y)>=3))));
 }catch(e){check('Generator execution', 'no exception',e.message);}
 const failed=results.filter(v=>!v).length;summary.textContent=(failed?'FAILED: ':'PASSED: ')+(results.length-failed)+' / '+results.length+' checks';summary.className=failed?'fail':'pass';
 })();
