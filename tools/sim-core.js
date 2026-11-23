@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 const DIR={N:0,E:1,S:2,W:3},DX=[0,1,0,-1],DY=[-1,0,1,0];
-const BASE={straight:[1,3],corner:[0,1],tee:[0,1,3],cross:[0,1,2,3],stub:[0]};
+const BASE={straight:[1,3],corner:[0,1],tee:[0,1,3],cross:[0,1,2,3],stub:[0],portal:[0]};
 function wireType(tile){return tile.t==='gate'?(tile.wire||'straight'):tile.t;}
 function openings(tile){
  if(!tile)return [];
@@ -13,21 +13,44 @@ function openings(tile){
 }
 function bit(tile){const id=Number.isInteger(tile.keyId)&&tile.keyId>0?tile.keyId:1;return (1<<(id-1))>>>0;}
 function simulate(level){
- const map=new Map(),coord=(x,y)=>x+','+y;
- for(const tile of level.tiles||[])map.set(coord(tile.x,tile.y),tile);
- const source=(level.tiles||[]).find(t=>t.t==='source');
- const targets=(level.tiles||[]).filter(t=>t.t==='target');
- const queue=[],visited=new Set(),edges=[],traces=[],reached=new Set(),rejectedTargets=[],dead=[],hits=[],passedHackers=[];
- let maxDistance=0;
- if(!source)return {won:false,edges,traces,reached,rejectedTargets,dead,hits,passedHackers,visited,maxDistance,collectedKeys:0};
+ const tiles=level.tiles||[],map=new Map(),coord=(x,y)=>x+','+y;
+ for(const tile of tiles)map.set(coord(tile.x,tile.y),tile);
+ const source=tiles.find(t=>t.t==='source');
+ const targets=tiles.filter(t=>t.t==='target');
+ const portalGroups=new Map(),errors=[];
+ for(const tile of tiles){
+  if(tile.t!=='portal')continue;
+  if(tile.portalId===undefined||tile.portalId===null||tile.portalId===''){
+   errors.push({type:'portal-id-missing',x:tile.x,y:tile.y});
+   continue;
+  }
+  const id=String(tile.portalId);
+  if(!portalGroups.has(id))portalGroups.set(id,[]);
+  portalGroups.get(id).push(tile);
+ }
+ const portalPairs=new Map();
+ for(const [id,pair] of portalGroups){
+  if(pair.length!==2){
+   errors.push({type:'portal-pair-count',portalId:id,count:pair.length,tiles:pair.map(t=>({x:t.x,y:t.y}))});
+  }else{
+   portalPairs.set(coord(pair[0].x,pair[0].y),pair[1]);
+   portalPairs.set(coord(pair[1].x,pair[1].y),pair[0]);
+  }
+ }
+ const queue=[],visited=new Set(),edges=[],traces=[],reached=new Set(),rejectedTargets=[],dead=[],hits=[],passedHackers=[],portalTransitions=[];
+ let maxDistance=0,collectedKeys=0;
+ const result=()=>({
+  won:!!source&&targets.length>0&&targets.every(t=>reached.has(coord(t.x,t.y)))&&errors.length===0,
+  edges,traces,reached,rejectedTargets,dead,hits,passedHackers,portalTransitions,errors,visited,maxDistance,collectedKeys
+ });
+ if(!source){errors.push({type:'source-missing'});return result();}
  for(const d of openings(source)){
   const nx=source.x+DX[d],ny=source.y+DY[d],next=map.get(coord(nx,ny));
   if(next&&openings(next).includes((d+2)%4)){
    queue.push({x:nx,y:ny,from:(d+2)%4,keys:0,infected:false,prev:source,distance:.5});
    traces.push({x:source.x,y:source.y,from:-1,to:d,distance:0,length:.5,keys:0,infected:false});
-  }else dead.push({x:source.x,y:source.y,d,reason:'open-end'});
+  }else if(next)dead.push({x:source.x,y:source.y,d,reason:'open-end'});
  }
- let collectedKeys=0;
  while(queue.length){
   const q=queue.shift(),tile=map.get(coord(q.x,q.y));if(!tile)continue;
   const stateKey=[q.x,q.y,q.from,q.keys,q.infected?1:0].join(',');
@@ -63,10 +86,36 @@ function simulate(level){
    edges.push({ax:q.prev.x,ay:q.prev.y,bx:q.x,by:q.y,keys,infected});
    continue;
   }
+  if(tile.t==='portal'){
+   const mate=portalPairs.get(coord(tile.x,tile.y));
+   if(!mate){
+    dead.push({x:q.x,y:q.y,d:q.from,reason:'invalid-portal-pair',portalId:tile.portalId,keys,infected});
+    continue;
+   }
+   const mateOps=openings(mate);
+   if(mateOps.length!==1){
+    dead.push({x:mate.x,y:mate.y,d:-1,reason:'invalid-portal-opening',portalId:tile.portalId,keys,infected});
+    continue;
+   }
+   const exitDir=mateOps[0],nx=mate.x+DX[exitDir],ny=mate.y+DY[exitDir],next=map.get(coord(nx,ny));
+   const nextDistance=q.distance+1;
+   traces.push({x:tile.x,y:tile.y,from:q.from,to:-1,distance:q.distance,length:.5,keys,infected,portalId:tile.portalId});
+   traces.push({x:mate.x,y:mate.y,from:-1,to:exitDir,distance:q.distance+.5,length:.5,keys,infected,portalId:tile.portalId});
+   portalTransitions.push({from:{x:tile.x,y:tile.y},to:{x:mate.x,y:mate.y},exit:{x:nx,y:ny},portalId:tile.portalId,keys,infected});
+   maxDistance=Math.max(maxDistance,nextDistance);
+   edges.push({ax:q.prev.x,ay:q.prev.y,bx:q.x,by:q.y,keys,infected});
+   if(next&&openings(next).includes((exitDir+2)%4)){
+    edges.push({ax:mate.x,ay:mate.y,bx:nx,by:ny,keys,infected});
+    queue.push({x:nx,y:ny,from:(exitDir+2)%4,keys,infected,prev:mate,distance:nextDistance});
+   }else{
+    dead.push({x:mate.x,y:mate.y,d:exitDir,reason:'portal-exit-open-end',keys,infected});
+   }
+   continue;
+  }
   // Crosses are two independent straight channels; tee branches copy state.
   const exits=tile.t==='cross'?[(q.from+2)%4]:ops.filter(d=>d!==q.from);
   for(const d of exits){
-   const nx=q.x+DX[d],ny=q.y+DY[d],next=map.get(coord(nx,ny)),length=tile.t==='corner'?Math.PI/4:(tile.t==='source'||tile.t==='target'?0.5:1);
+   const nx=q.x+DX[d],ny=q.y+DY[d],next=map.get(coord(nx,ny)),length=tile.t==='corner'?Math.PI/4:1;
    traces.push({x:tile.x,y:tile.y,from:q.from,to:d,distance:q.distance,length,keys,infected});
    const nextDistance=q.distance+length;
    maxDistance=Math.max(maxDistance,nextDistance);
@@ -75,9 +124,8 @@ function simulate(level){
     queue.push({x:nx,y:ny,from:(d+2)%4,keys,infected,prev:tile,distance:nextDistance});
    }else dead.push({x:q.x,y:q.y,d,reason:'open-end',keys,infected});
   }
-  if(tile.t==='gate'&&tile.open!==false){} // open gate behaves as its wire type.
  }
- return {won:targets.length>0&&targets.every(t=>reached.has(coord(t.x,t.y))),edges,traces,reached,rejectedTargets,dead,hits,passedHackers,visited,maxDistance,collectedKeys};
+ return result();
 }
 function toggleGates(level,linkId){
  const tiles=(level.tiles||[]).map(t=>({...t}));
