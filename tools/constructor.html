@@ -71,7 +71,7 @@ canvas{display:block;width:100%;height:auto;background:#040b14;border:1px solid 
  <div class="field"><label for="falseBranchLength">Длина ложной ветки (плиток)</label><input id="falseBranchLength" type="number" min="3" value="3"></div>
  <div class="field full"><label for="scramblePercent">Разобранность старта: <output id="scrambleValue">55%</output></label><input id="scramblePercent" type="range" min="1" max="100" value="55"></div>
 </div>
-<p class="hint">В первой версии генератор строит дерево с двумя получателями: для него число тройников должно быть равно числу ложных веток + 1. Позже расширим топологию.</p>
+<p class="hint">Для одного получателя: тройников = ложных веток. Для двух получателей: тройников = ложных веток + 1. Это связано с устройством дерева соединений.</p>
 <hr>
 <div class="section-label">Seed / повторяемость</div>
 <div class="form-grid">
@@ -185,7 +185,7 @@ function drawPlay(){
  if(!playLevel)return;
  const canvas=$('playCanvas');drawBoard(canvas,playLevel,solutionShown,true);
  const result=currentResult();playWon=result.won;
- $('playStatus').textContent=solutionShown?'Показано решение. Вернись к перемешанному полю кнопкой ниже.':playWon?'ОТЛИЧНО! Оба получателя подключены.':'Подключено получателей: '+result.reached.size+' / 2 · поворачивай плитки и ищи путь.';
+ $('playStatus').textContent=solutionShown?'Показано решение. Вернись к перемешанному полю кнопкой ниже.':playWon?'ОТЛИЧНО! Все получатели подключены.':'Подключено получателей: '+result.reached.size+' / '+playLevel.tiles.filter(t=>t.t==='target').length+' · поворачивай плитки и ищи путь.';
  $('playStatus').style.color=playWon?'#56f2b0':'#92b1c9';
 }
 function rotateAt(clientX,clientY){
