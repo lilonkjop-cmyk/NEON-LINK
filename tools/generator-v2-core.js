@@ -60,7 +60,7 @@ for(let b=0;b<s.falseBranchCount;b++){
   const separationBonus=Math.min(nearest,6)*.75;
   const overlapPenalty=prior*2.5;
   const score=lengthBonus+separationBonus-overlapPenalty;
-  candidates.push({leaf,path,score});
+  candidates.push({leaf:i,path,score});
  }
  if(!candidates.length){ok=false;break;}
  candidates.sort((a,b)=>b.score-a.score);
