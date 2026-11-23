@@ -14,7 +14,7 @@ body{margin:0;padding:20px;background:#07101d;color:#d9edff;font:14px system-ui}
  const rows=document.querySelector('#rows'),summary=document.querySelector('#summary'),results=[];
  function check(name,expected,actual){const ok=expected===actual;results.push(ok);const tr=document.createElement('tr');for(const v of [name,String(expected),String(actual),ok?'PASS':'FAIL']){const td=document.createElement('td');td.textContent=v;if(v==='PASS')td.className='pass';if(v==='FAIL')td.className='fail';tr.appendChild(td)}rows.appendChild(tr)}
  const clone=l=>({...l,tiles:l.tiles.map(t=>({...t,rot:Number.isInteger(t.sol)?t.sol:t.rot}))});
- // Regression: both the authored starting positions and their solved layouts must retain legacy outcomes.
+ // Regression: authored levels 1–10 must retain their legacy outcomes.
  for(const level of window.NL_LEVELS.manual){
   for(const [label,variant] of [['current',level],['solved',clone(level)]]){
    const old=NL_LEGACY_SIM.simulate(variant),fresh=NL_CORE_SIM.simulate(variant);
@@ -22,20 +22,17 @@ body{margin:0;padding:20px;background:#07101d;color:#d9edff;font:14px system-ui}
    check('Level '+level.id+' / '+label+' reached targets',old.reached.size,fresh.reached.size);
   }
  }
- const line=(overrides={})=>({id:900,cols:5,rows:1,tiles:Array.from({length:5},(_,x)=>({x,y:0,t:x===0?'source':x===4?'target':'straight',rot:0,...(overrides[x]||{})}))});
+ const line=(overrides={})=>({id:900,cols:7,rows:1,tiles:Array.from({length:7},(_,x)=>({x,y:0,t:x===0?'source':x===6?'target':'straight',rot:0,...(overrides[x]||{})}))});
  let l=line({2:{over:'virus'},3:{over:'antivirus'}});check('Virus → antivirus → target',true,NL_CORE_SIM.simulate(l).won);
  l=line({2:{over:'antivirus'},3:{over:'virus'}});check('Antivirus → virus → target',false,NL_CORE_SIM.simulate(l).won);
  l=line({2:{over:'virus'}});check('Virus → target is rejected',1,NL_CORE_SIM.simulate(l).rejectedTargets.length);
  // A key on one tee branch must not leak into the other branch.
  const branch={id:901,cols:4,rows:2,tiles:[
-  {x:0,y:1,t:'source'},
-  {x:1,y:1,t:'tee',rot:0},
+  {x:0,y:1,t:'source'},{x:1,y:1,t:'tee',rot:0},
   {x:1,y:0,t:'stub',rot:2,over:'key',keyId:1},
-  {x:2,y:1,t:'straight',rot:0,over:'hacker',keyId:1},
-  {x:3,y:1,t:'target'}
+  {x:2,y:1,t:'straight',rot:0,over:'hacker',keyId:1},{x:3,y:1,t:'target'}
  ]};
  check('Key on sibling branch does not unlock hacker',false,NL_CORE_SIM.simulate(branch).won);
- // A key collected before a split is copied to both outgoing branches.
  const shared={id:902,cols:5,rows:2,tiles:[
   {x:0,y:1,t:'source'},{x:1,y:1,t:'straight',rot:0,over:'key',keyId:1},
   {x:2,y:1,t:'tee',rot:0},{x:3,y:1,t:'straight',rot:0,over:'hacker',keyId:1},
@@ -47,6 +44,119 @@ body{margin:0;padding:20px;background:#07101d;color:#d9edff;font:14px system-ui}
  const opened=NL_CORE_SIM.toggleSwitch(gate,0,0);
  check('Switch opens linked gate',true,NL_CORE_SIM.simulate(opened).won);
  check('Switch closes linked gate again',false,NL_CORE_SIM.simulate(NL_CORE_SIM.toggleSwitch(opened,0,0)).won);
+
+ // Portal pair: A faces west to accept the incoming signal; B faces east to release it.
+ const portalLine=(extraA={},extraB={},between={})=>({id:910,cols:7,rows:1,tiles:[
+  {x:0,y:0,t:'source'},{x:1,y:0,t:'straight',rot:0},
+  {x:2,y:0,t:'portal',portalId:1,rot:3,...extraA},
+  {x:3,y:0,t:'empty'},
+  {x:4,y:0,t:'empty'},
+  {x:5,y:0,t:'portal',portalId:1,rot:1,...extraB},
+  {x:6,y:0,t:'target',...between}
+ ]});
+ let portal=NL_CORE_SIM.simulate(portalLine());
+ check('Portal pair connects source to remote target',true,portal.won);
+ check('Portal transition is recorded',1,portal.portalTransitions.length);
+ check('Portal transition keeps pair id',1,portal.portalTransitions[0]?.portalId);
+
+ // The pair is bidirectional: reverse source/target and reverse both portal openings.
+ const reverse={id:911,cols:7,rows:1,tiles:[
+  {x:0,y:0,t:'target'},{x:1,y:0,t:'portal',portalId:'R',rot:3},
+  {x:2,y:0,t:'empty'},{x:3,y:0,t:'empty'},
+  {x:4,y:0,t:'portal',portalId:'R',rot:1},
+  {x:5,y:0,t:'straight',rot:0},{x:6,y:0,t:'source'}
+ ]};
+ check('Portal pair works in reverse direction',true,NL_CORE_SIM.simulate(reverse).won);
+
+ // State is preserved through the teleport: a key reaches the remote hacker.
+ portal=NL_CORE_SIM.simulate(portalLine({},{},{over:'hacker',keyId:1}).tiles
+  ? {id:912,cols:7,rows:1,tiles:[
+   {x:0,y:0,t:'source'},{x:1,y:0,t:'straight',rot:0,over:'key',keyId:1},
+   {x:2,y:0,t:'portal',portalId:2,rot:3},{x:3,y:0,t:'empty'},
+   {x:4,y:0,t:'empty'},{x:5,y:0,t:'portal',portalId:2,rot:1},
+   {x:6,y:0,t:'target',over:'hacker',keyId:1}
+  ]}:null);
+ check('Key survives portal transition and opens remote hacker',true,portal.won);
+ check('Portal transition carries key mask',1,portal.portalTransitions[0]?.keys);
+
+ const infected={id:913,cols:7,rows:1,tiles:[
+  {x:0,y:0,t:'source'},{x:1,y:0,t:'straight',rot:0,over:'virus'},
+  {x:2,y:0,t:'portal',portalId:3,rot:3},{x:3,y:0,t:'empty'},
+  {x:4,y:0,t:'empty'},{x:5,y:0,t:'portal',portalId:3,rot:1},
+  {x:6,y:0,t:'target'}
+ ]};
+ const infectedResult=NL_CORE_SIM.simulate(infected);
+ check('Infection survives portal and is rejected by target',1,infectedResult.rejectedTargets.length);
+ check('Portal transition preserves infected state',true,infectedResult.portalTransitions[0]?.infected);
+
+ const cleaned={...infected,tiles:infected.tiles.map(t=>t.x===6?{...t,over:'antivirus'}:t)};
+ check('Antivirus after portal clears infection',true,NL_CORE_SIM.simulate(cleaned).won);
+
+ // A portal exit into a wall or outside the board is a dead end, not a win.
+ const wallExit={id:914,cols:7,rows:1,tiles:[
+  {x:0,y:0,t:'source'},{x:1,y:0,t:'straight',rot:0},
+  {x:2,y:0,t:'portal',portalId:4,rot:3},{x:3,y:0,t:'empty'},
+  {x:4,y:0,t:'empty'},{x:5,y:0,t:'portal',portalId:4,rot:1},
+  {x:6,y:0,t:'obstacle'}
+ ]};
+ const wallResult=NL_CORE_SIM.simulate(wallExit);
+ check('Portal exit into wall does not connect',false,wallResult.won);
+ check('Portal exit into wall is reported',true,wallResult.dead.some(d=>d.reason==='portal-exit-open-end'));
+
+ const edgeExit={id:915,cols:6,rows:1,tiles:[
+  {x:0,y:0,t:'source'},{x:1,y:0,t:'straight',rot:0},
+  {x:2,y:0,t:'portal',portalId:5,rot:3},
+  {x:5,y:0,t:'portal',portalId:5,rot:1}
+ ]};
+ const edgeResult=NL_CORE_SIM.simulate(edgeExit);
+ check('Portal exit beyond field is not a win',false,edgeResult.won);
+ check('Portal exit beyond field is reported',true,edgeResult.dead.some(d=>d.reason==='portal-exit-open-end'));
+
+ const mismatch={id:916,cols:7,rows:1,tiles:[
+  {x:0,y:0,t:'source'},{x:1,y:0,t:'straight',rot:0},
+  {x:2,y:0,t:'portal',portalId:6,rot:3},
+  {x:5,y:0,t:'portal',portalId:6,rot:1},
+  {x:6,y:0,t:'straight',rot:1}
+ ]};
+ const mismatchResult=NL_CORE_SIM.simulate(mismatch);
+ check('Incompatible portal exit opening blocks signal',false,mismatchResult.won);
+ check('Incompatible portal exit is reported',true,mismatchResult.dead.some(d=>d.reason==='portal-exit-open-end'));
+
+ const missing={id:917,cols:3,rows:1,tiles:[
+  {x:0,y:0,t:'source'},{x:1,y:0,t:'portal',portalId:'missing',rot:3},
+  {x:2,y:0,t:'target'}
+ ]};
+ const missingResult=NL_CORE_SIM.simulate(missing);
+ check('Missing portal mate is a configuration error',true,missingResult.errors.some(e=>e.type==='portal-pair-count'));
+ check('Signal cannot pass unpaired portal',true,missingResult.dead.some(d=>d.reason==='invalid-portal-pair'));
+
+ const extra={id:918,cols:4,rows:1,tiles:[
+  {x:0,y:0,t:'source'},{x:1,y:0,t:'portal',portalId:7,rot:3},
+  {x:2,y:0,t:'portal',portalId:7,rot:1},{x:3,y:0,t:'portal',portalId:7,rot:1}
+ ]};
+ check('Three portals with one id are rejected',true,NL_CORE_SIM.simulate(extra).errors.some(e=>e.type==='portal-pair-count'));
+
+ const noId={id:919,cols:2,rows:1,tiles:[{x:0,y:0,t:'source'},{x:1,y:0,t:'portal',rot:3}]};
+ check('Portal without portalId is rejected',true,NL_CORE_SIM.simulate(noId).errors.some(e=>e.type==='portal-id-missing'));
+
+ // A closed route returns through a portal to the exact same visited state.
+ const portalLoop={id:920,cols:5,rows:4,tiles:[
+  {x:0,y:1,t:'source'},
+  {x:1,y:1,t:'portal',portalId:'loop',rot:3},
+  {x:3,y:1,t:'portal',portalId:'loop',rot:1},
+  {x:4,y:1,t:'corner',rot:2},
+  {x:4,y:2,t:'straight',rot:1},
+  {x:4,y:3,t:'corner',rot:3},
+  {x:3,y:3,t:'straight',rot:0},
+  {x:2,y:3,t:'corner',rot:0},
+  {x:2,y:2,t:'straight',rot:1},
+  {x:1,y:2,t:'straight',rot:0},
+  {x:0,y:2,t:'corner',rot:0}
+ ]};
+ const loopResult=NL_CORE_SIM.simulate(portalLoop);
+ check('Cycle through portal terminates with visited-state protection',true,loopResult.visited.size<100);
+ check('Cycle through portal records transition',true,loopResult.portalTransitions.length>0);
+
  const failed=results.filter(x=>!x).length;summary.textContent=(failed?'FAILED: ':'PASSED: ')+(results.length-failed)+' / '+results.length+' tests';summary.className=failed?'fail':'pass';
 })();
 </script></html>
