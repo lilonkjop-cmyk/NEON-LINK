@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEON LINK — Generator V2 tests</title>
+<style>body{margin:0;padding:20px;background:#06101d;color:#d6ecff;font:14px/1.5 system-ui}h1{color:#42dfff}#summary{padding:12px;border:1px solid #31516c;border-radius:8px;margin:14px 0}table{border-collapse:collapse;width:100%}td,th{border:1px solid #294761;padding:8px;text-align:left}.pass{color:#63ffc1}.fail{color:#ff8295}</style></head>
+<body><h1>NEON LINK · Graph Generator V2 tests</h1><p>Проверяет графовые циклы, ложные ветки, независимые пересечения-дороги и решаемость через текущий симулятор. Игра не подключается к генератору.</p><div id="summary">Выполняю…</div><table><thead><tr><th>Проверка</th><th>Ожидание</th><th>Факт</th><th>Результат</th></tr></thead><tbody id="rows"></tbody></table>
+<script src="sim-core.js"></script><script src="generator-v2-core.js"></script>
+<script>
+(()=>{const rows=document.querySelector('#rows'),summary=document.querySelector('#summary'),results=[];
+function check(name,expected,actual){const ok=expected===actual;results.push(ok);const tr=document.createElement('tr');for(const v of [name,String(expected),String(actual),ok?'PASS':'FAIL']){const td=document.createElement('td');td.textContent=v;if(v==='PASS')td.className='pass';if(v==='FAIL')td.className='fail';tr.appendChild(td)}rows.appendChild(tr);}
+const settings={levelId:16,cols:8,rows:6,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:2,wallCount:1,falseBranchCount:2,falseBranchLength:3,cycleCount:2,falseCrossingCount:2,scramblePercent:60,seed:'V2-TEST'};
+let generated=[];
+try{
+ for(let i=0;i<5;i++){const batch=NL_GENERATOR_V2.generateBatch({...settings,seed:'V2-TEST-'+i},'V2-TEST-'+i,3);generated.push(...batch.variants);}
+ check('Generated at least one batch',true,generated.length>0);
+ check('Every variant has exactly two cycles',true,generated.every(v=>v.design.cycleCount===2));
+ check('Every variant has exactly two isolated road crossings',true,generated.every(v=>v.design.falseCrossings.length===2));
+ check('Crossing tiles are real cross pieces',true,generated.every(v=>v.design.falseCrossings.every(x=>v.tiles.some(t=>t.x===x.center.x&&t.y===x.center.y&&t.t==='cross'))));
+ check('Crossing roads use two perpendicular stubs',true,generated.every(v=>v.design.falseCrossings.every(x=>x.cells.length===2&&x.cells.every(p=>v.tiles.some(t=>t.x===p.x&&t.y===p.y&&t.t==='stub')))));
+ check('All solutions reach every recipient',true,generated.every(v=>{const solved={...v,tiles:v.tiles.map(t=>({...t,rot:t.sol??t.rot}))};return NL_CORE_SIM.simulate(solved).won;}));
+ check('Every starting layout is unsolved',true,generated.every(v=>!NL_CORE_SIM.simulate(v).won));
+ check('Requested false branches are retained',true,generated.every(v=>v.design.falseBranches.length===2&&v.design.falseBranches.every(b=>b.length>=3)));
+ check('Generated variants have distinct seeds',true,new Set(generated.map(v=>v.seed)).size===generated.length);
+}catch(e){check('Generator execution', 'no exception',e.message);}
+const failed=results.filter(v=>!v).length;summary.textContent=(failed?'FAILED: ':'PASSED: ')+(results.length-failed)+' / '+results.length+' checks';summary.className=failed?'fail':'pass';
+})();
+</script></body></html>
