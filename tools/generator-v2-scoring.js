@@ -1,0 +1,110 @@
+(() => {
+'use strict';
+
+const PROFILES = {
+  11: {
+    levelId:11, label:'Первый графовый уровень', goal:'Освоиться с двумя получателями и одной короткой ложной веткой.',
+    targetMin:20, targetMax:34,
+    settings:{cols:5,rows:4,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:2,wallCount:0,falseBranchCount:1,falseBranchLength:2,cycleCount:0,falseCrossingCount:0,scramblePercent:30}
+  },
+  12: {
+    levelId:12, label:'Первый цикл', goal:'Познакомиться с обходным маршрутом и одной стеной.',
+    targetMin:27, targetMax:41,
+    settings:{cols:5,rows:4,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:2,wallCount:1,falseBranchCount:1,falseBranchLength:2,cycleCount:1,falseCrossingCount:0,scramblePercent:38}
+  },
+  13: {
+    levelId:13, label:'Переплетение дорог', goal:'Добавить вторую ложную ветку и первое независимое пересечение.',
+    targetMin:35, targetMax:50,
+    settings:{cols:5,rows:5,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:3,wallCount:1,falseBranchCount:2,falseBranchLength:2,cycleCount:1,falseCrossingCount:1,scramblePercent:45}
+  },
+  14: {
+    levelId:14, label:'Несколько решений на поле', goal:'Увеличить длину ложных веток и число циклов.',
+    targetMin:43, targetMax:59,
+    settings:{cols:5,rows:5,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:3,wallCount:1,falseBranchCount:2,falseBranchLength:3,cycleCount:2,falseCrossingCount:1,scramblePercent:52}
+  },
+  15: {
+    levelId:15, label:'Финал пятёрки', goal:'Усложнить схему вторым независимым пересечением и немного большим полем.',
+    targetMin:53, targetMax:70,
+    settings:{cols:6,rows:5,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:4,wallCount:2,falseBranchCount:2,falseBranchLength:3,cycleCount:2,falseCrossingCount:2,scramblePercent:60}
+  }
+};
+
+const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+const round=v=>Math.round(v*10)/10;
+const coord=p=>p.x+','+p.y;
+
+function getProfile(levelId){
+  const p=PROFILES[Number(levelId)];
+  if(!p)throw new Error('Профиль V2 доступен только для уровней 11–15.');
+  return JSON.parse(JSON.stringify(p));
+}
+
+function analyze(level){
+  if(!level||!Array.isArray(level.tiles))throw new Error('Для оценки нужен корректный уровень с массивом tiles.');
+  const sim=window.NL_CORE_SIM;
+  if(!sim||typeof sim.simulate!=='function')throw new Error('Не подключён инструментальный симулятор.');
+  const solvedLevel={...level,tiles:level.tiles.map(t=>({...t,rot:Number.isInteger(t.sol)?t.sol:t.rot}))};
+  const solved=sim.simulate(solvedLevel);
+  const start=sim.simulate(level);
+  const d=level.design||{};
+  const targets=level.tiles.filter(t=>t.t==='target').length;
+  const rotatable=level.tiles.filter(t=>['straight','corner','tee'].includes(t.t));
+  const scrambled=rotatable.filter(t=>Number.isInteger(t.sol)&&Number.isInteger(t.rot)&&t.rot!==t.sol).length;
+  const routeCoords=new Set((solved.traces||[]).map(t=>coord(t)));
+  const branchPaths=Array.isArray(d.falseBranches)?d.falseBranches:[];
+  const branchLengthTotal=branchPaths.reduce((n,b)=>n+(Number(b.length)||0),0);
+  const branchLeaves=new Set(branchPaths.filter(b=>Array.isArray(b.path)&&b.path.length).map(b=>coord(b.path[b.path.length-1])));
+  const crossingCells=new Set((d.falseCrossings||[]).flatMap(x=>(x.cells||[]).map(coord)));
+  const decorativeStubs=level.tiles.filter(t=>t.t==='stub'&&!branchLeaves.has(coord(t))&&!crossingCells.has(coord(t))).length;
+  const routeLength=Number(solved.maxDistance)||0;
+  const cycles=Number(d.cycleCount??(d.cycles||[]).length)||0;
+  const crossings=(d.falseCrossings||[]).length;
+  const tees=Number(d.teeCount??level.tiles.filter(t=>t.t==='tee').length)||0;
+  const crosses=Number(d.crossCount??level.tiles.filter(t=>t.t==='cross').length)||0;
+  const walls=level.tiles.filter(t=>t.t==='obstacle').length;
+  const area=(Number(level.cols)||0)*(Number(level.rows)||0);
+
+  const components={
+    route:clamp(routeLength/Math.max(1,(Number(level.cols)||1)+(Number(level.rows)||1))*12,0,15),
+    rotations:clamp(scrambled/Math.max(1,rotatable.length)*20,0,20),
+    cycles:clamp(cycles*4,0,15),
+    falseBranches:clamp(branchPaths.length*2+branchLengthTotal*.8,0,12),
+    crossings:clamp(crossings*5,0,12),
+    junctions:clamp(tees*1.1+crosses*.6,0,10),
+    obstacles:clamp(walls*1.5,0,4),
+    recipients:targets>1?4:0,
+    board:clamp((area-20)*.25,0,4)
+  };
+  const rawScore=Object.values(components).reduce((a,b)=>a+b,0);
+  const score=Math.round(clamp(rawScore,0,100));
+  const profile=PROFILES[Number(level.id)]||null;
+  const warnings=[];
+  if(!solved.won)warnings.push('Решение не подтверждено симулятором.');
+  if(start.won)warnings.push('Стартовая раскладка уже решена.');
+  if(decorativeStubs>0)warnings.push('Есть неиспользуемые одиночные проводные фрагменты: '+decorativeStubs+'.');
+  if(cycles>=3)warnings.push('Много циклов: проверь, не появились ли слишком лёгкие обходы.');
+  if(routeLength<4)warnings.push('Основной маршрут может оказаться слишком коротким.');
+  if(scrambled<2)warnings.push('На поле мало реально перемешанных плиток.');
+  let fit='нет профиля';
+  if(profile){
+    if(score<profile.targetMin)fit='ниже цели';
+    else if(score>profile.targetMax)fit='выше цели';
+    else fit='в целевом диапазоне';
+  }
+  return {
+    score,fit,profileRange:profile?{min:profile.targetMin,max:profile.targetMax}:null,
+    solved:!!solved.won,startSolved:!!start.won,
+    metrics:{routeLength:round(routeLength),routeTiles:routeCoords.size,rotatableTiles:rotatable.length,scrambledTiles:scrambled,cycles,falseBranches:branchPaths.length,falseBranchLengthTotal:branchLengthTotal,falseCrossings:crossings,tees,crosses,recipients:targets,walls,decorativeStubs,boardArea:area},
+    components:Object.fromEntries(Object.entries(components).map(([k,v])=>[k,round(v)])),
+    warnings
+  };
+}
+
+function rankVariants(variants,levelId){
+  const p=getProfile(levelId),mid=(p.targetMin+p.targetMax)/2;
+  return variants.map((level,index)=>({level,index,analysis:analyze(level)}))
+    .sort((a,b)=>Math.abs(a.analysis.score-mid)-Math.abs(b.analysis.score-mid));
+}
+
+window.NL_GENERATOR_V2_SCORING={getProfile,analyze,rankVariants,profileIds:Object.keys(PROFILES).map(Number)};
+})();
