@@ -2,10 +2,16 @@
 'use strict';
 const DIR={N:0,E:1,S:2,W:3},DX=[0,1,0,-1],DY=[-1,0,1,0];
 const BASE={straight:[1,3],corner:[0,1],tee:[0,1,3],cross:[0,1,2,3],stub:[0],portal:[0]};
+const ENDPOINT_BASE={single:[0],tee:[0,1,3],cross:[0,1,2,3]};
 function wireType(tile){return tile.t==='gate'?(tile.wire||'straight'):tile.t;}
 function openings(tile){
  if(!tile)return [];
- if(tile.t==='source'||tile.t==='target')return [0,1,2,3];
+ if(tile.t==='source'||tile.t==='target'){
+  const base=ENDPOINT_BASE[tile.endpointShape];
+  if(!base)return [0,1,2,3];
+  const rot=((Number.isInteger(tile.rot)?tile.rot:0)%4+4)%4;
+  return base.map(d=>(d+rot)%4);
+ }
  if(tile.t==='empty'||tile.t==='obstacle'||(tile.t==='gate'&&tile.open===false))return [];
  const base=BASE[wireType(tile)];if(!base)return [];
  const rot=((Number.isInteger(tile.rot)?tile.rot:0)%4+4)%4;
@@ -72,11 +78,22 @@ function simulate(level){
   if(overlay==='virus'||overlay?.type==='virus')infected=true;
   if(overlay==='antivirus'||overlay?.type==='antivirus')infected=false;
   if(tile.t==='target'){
-   if(infected)rejectedTargets.push({x:tile.x,y:tile.y,keys,infected:true});
-   else reached.add(coord(tile.x,tile.y));
+   if(infected)rejectedTargets.push({x:tile.x,y:tile.y,keys,infected:true});else reached.add(coord(tile.x,tile.y));
    traces.push({x:tile.x,y:tile.y,from:q.from,to:-1,distance:q.distance,length:.5,keys,infected});
-   maxDistance=Math.max(maxDistance,q.distance+.5);
-   edges.push({ax:q.prev.x,ay:q.prev.y,bx:q.x,by:q.y,keys,infected});
+   maxDistance=Math.max(maxDistance,q.distance+.5);edges.push({ax:q.prev.x,ay:q.prev.y,bx:q.x,by:q.y,keys,infected});
+   const shape=tile.endpointShape;
+   if(shape==='tee'||shape==='cross'){
+    const exits=shape==='cross'?[(q.from+2)%4]:ops.filter(d=>d!==q.from);
+    for(const d of exits){
+     const nx=q.x+DX[d],ny=q.y+DY[d],next=map.get(coord(nx,ny));
+     traces.push({x:tile.x,y:tile.y,from:-1,to:d,distance:q.distance+.5,length:.5,keys,infected});
+     maxDistance=Math.max(maxDistance,q.distance+1);
+     if(next&&openings(next).includes((d+2)%4)){
+      edges.push({ax:q.x,ay:q.y,bx:nx,by:ny,keys,infected});
+      queue.push({x:nx,y:ny,from:(d+2)%4,keys,infected,prev:tile,distance:q.distance+1});
+     }else dead.push({x:q.x,y:q.y,d,reason:'open-end',keys,infected});
+    }
+   }
    continue;
   }
   if(tile.t==='stub'){
