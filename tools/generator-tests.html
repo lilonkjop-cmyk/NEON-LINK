@@ -27,6 +27,20 @@
  check('Main route is not straight',true,a.design.turns>0);
  check('Every board coordinate has one tile',a.cols*a.rows,a.tiles.length);
  check('No unplanned empty cells',base.emptyCount,count(a,'empty'));
+ check('Level 11 uses single-side endpoints',true,a.design.endpointShapes.source==='single'&&a.design.endpointShapes.targets.every(v=>v==='single'));
+ const profileChecks=[[12,'tee',['single','single']],[13,'single',['tee','single']],[14,'cross',['single','tee']],[15,'tee',['cross','tee']]];
+ for(const [levelId,sourceShape,targetShapes] of profileChecks){
+  const level=NL_GENERATOR_CORE.generate(settings({levelId,seed:1100+levelId,wallCount:levelId>=12?2:0,sourceSide:'left',targetSides:['right','bottom']}));
+  const solved={...level,tiles:level.tiles.map(t=>({...t,rot:Number.isInteger(t.sol)?t.sol:t.rot}))};
+  check('Level '+levelId+' endpoint profile',true,level.design.endpointShapes.source===sourceShape&&JSON.stringify(level.design.endpointShapes.targets)===JSON.stringify(targetShapes));
+  check('Level '+levelId+' shaped endpoints remain solvable',true,NL_CORE_SIM.simulate(solved).won);
+ }
+ check('Single-side endpoint has one opening',1,NL_CORE_SIM.openings({t:'source',endpointShape:'single',rot:1}).length);
+ check('Tee endpoint has three openings',3,NL_CORE_SIM.openings({t:'target',endpointShape:'tee',rot:0}).length);
+ check('Cross endpoint has four openings',4,NL_CORE_SIM.openings({t:'target',endpointShape:'cross',rot:0}).length);
+ const targetTeeLevel={cols:5,rows:3,tiles:[{x:0,y:1,t:'source',endpointShape:'single',rot:1},{x:1,y:1,t:'straight',rot:0},{x:2,y:1,t:'target',endpointShape:'tee',rot:3},{x:2,y:0,t:'stub',rot:2},{x:2,y:2,t:'stub',rot:0}]};
+ const targetTeeResult=NL_CORE_SIM.simulate(targetTeeLevel);
+ check('Tee recipient branches through its two other ports',true,targetTeeResult.won&&targetTeeResult.edges.some(e=>e.ax===2&&e.ay===1&&e.bx===2&&e.by===0)&&targetTeeResult.edges.some(e=>e.ax===2&&e.ay===1&&e.bx===2&&e.by===2));
 
  const branchSettings=settings({levelId:12,wallCount:2,falseBranchCount:1,teeCount:2,seed:345});
  const branch=NL_GENERATOR_CORE.generate(branchSettings);
@@ -35,7 +49,7 @@
  check('Level 12 wall count is exact',2,count(branch,'obstacle'));
  check('Level 12 still has two recipients',2,count(branch,'target'));
 
- const singleSettings=settings({targetCount:1,targetSides:['right'],targetPositions:[1],teeCount:0,falseBranchCount:0,seed:346});
+ const singleSettings=settings({targetCount:1,targetSides:['right'],targetPositions:[0],teeCount:0,falseBranchCount:0,seed:346});
  const single=NL_GENERATOR_CORE.generate(singleSettings);
  check('One-recipient mode creates exactly one recipient',1,count(single,'target'));
  check('One-recipient route needs no tee without false branches',0,count(single,'tee'));
@@ -64,7 +78,7 @@
  check('Batch can return six variants',6,batchSix.variants.length);
 
  // Explicit side and position placement.
- const positioned=settings({sourceSide:'left',sourcePosition:2,targetSides:['right','bottom'],targetPositions:[1,3],seed:791});
+ const positioned=settings({sourceSide:'left',sourcePosition:2,targetSides:['right','bottom'],targetPositions:[0,2],seed:791});
  const placed=NL_GENERATOR_CORE.generate(positioned);
  check('Source respects chosen side',true,placed.design.sourceSide.includes('left'));
  check('First target respects chosen side',true,placed.design.targetSides[0].includes('right'));
