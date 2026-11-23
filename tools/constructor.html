@@ -97,6 +97,7 @@ canvas{display:block;width:100%;height:auto;background:#040b14;border:1px solid 
 </main>
 <script src="sim-core.js"></script>
 <script src="generator-core.js"></script>
+<script src="generator-smart.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -159,7 +160,8 @@ function cardFor(level,index){
  const card=document.createElement('article');card.className='card';if(selected===level)card.classList.add('selected');
  const head=document.createElement('div');head.className='card-head';head.innerHTML='<strong>Вариант '+(index+1)+'</strong><span class="badge">SEED '+esc(String(level.seed).slice(0,8))+'</span>';card.appendChild(head);
  const canvas=document.createElement('canvas');canvas.width=720;canvas.height=520;canvas.setAttribute('aria-label','Миниатюра варианта '+(index+1));drawBoard(canvas,level);card.appendChild(canvas);
- const stats=document.createElement('div');stats.className='card-stats';stats.textContent=level.cols+'×'+level.rows+' · Wi-Fi: '+level.design.endpointShapes.source+' · получатели: '+level.design.endpointShapes.targets.join('/')+' · пустых '+level.report.empty+' · стен '+level.report.walls+' · тройников сети '+level.report.tees+' · ложных веток '+level.report.branchLengths.length;card.appendChild(stats);
+ const stats=document.createElement('div');stats.className='card-stats';const q=level.quality||{score:0,label:'Без оценки',metrics:{turns:level.design.turns||0,routeCells:0}};
+ stats.textContent='Оценка: '+q.score+'/100 · '+q.label+' · поворотов '+q.metrics.turns+' · маршрутных клеток '+q.metrics.routeCells+' · '+level.cols+'×'+level.rows+' · Wi-Fi: '+level.design.endpointShapes.source+' · получатели: '+level.design.endpointShapes.targets.join('/')+' · пустых '+level.report.empty+' · стен '+level.report.walls+' · тройников сети '+level.report.tees+' · ложных веток '+level.report.branchLengths.length;card.appendChild(stats);
  const actions=document.createElement('div');actions.className='card-actions';
  const choose=document.createElement('button');choose.textContent=selected===level?'Выбран':'Выбрать';choose.addEventListener('click',()=>{selected=level;renderCards();});
  const play=document.createElement('button');play.textContent='Играть';play.addEventListener('click',()=>startPlay(level));
@@ -173,9 +175,9 @@ function renderCards(){
 function generate(){
  try{
   syncUnlocks();const settings=readSettings(),count=num('batchCount');
-  batch=NL_GENERATOR_CORE.generateBatch(settings,settings.seed,count);selected=batch.variants[0];playLevel=null;solutionShown=false;
+  batch=NL_GENERATOR_SMART.generateBatch(settings,settings.seed,count);selected=batch.variants[0];playLevel=null;solutionShown=false;
   $('editor').style.display='none';renderCards();
-  setStatus('Готово: '+batch.variants.length+' вариантов. Выбран вариант 1. Все варианты проходят минимальные технические проверки.','good');
+  setStatus('Умный отбор готов: '+batch.variants.length+' вариантов из '+batch.selection.valid+' проверенных кандидатов. Отбор учитывает соответствие сложности уровню и различие маршрутов. Вариант 1 выбран автоматически.','good');
  }catch(e){setStatus(e.message,'error');}
 }
 function startPlay(level){
@@ -210,7 +212,7 @@ function rotateAt(clientX,clientY){
 }
 function saveSelected(){
  if(!selected)return;
- const level=JSON.parse(JSON.stringify(selected));delete level.report;
+ const level=JSON.parse(JSON.stringify(selected));delete level.report;delete level.quality;
  const payload={format:'NEON_LINK_GENERATED_LEVEL',version:1,level};
  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='neon-link-level-'+level.id+'.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
