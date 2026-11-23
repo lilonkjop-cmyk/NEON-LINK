@@ -14,18 +14,18 @@ const PROFILES = {
   },
   13: {
     levelId:13, label:'Переплетение дорог', goal:'Добавить вторую ложную ветку и первое независимое пересечение.',
-    targetMin:48, targetMax:62,
-    settings:{cols:6,rows:6,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:4,wallCount:1,falseBranchCount:2,falseBranchLength:2,cycleCount:1,falseCrossingCount:1,scramblePercent:43}
+    targetMin:44, targetMax:55,
+    settings:{cols:6,rows:5,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:3,wallCount:1,falseBranchCount:1,falseBranchLength:2,cycleCount:1,falseCrossingCount:1,scramblePercent:43}
   },
   14: {
     levelId:14, label:'Несколько решений на поле', goal:'Увеличить длину ложных веток и число циклов.',
-    targetMin:57, targetMax:70,
-    settings:{cols:7,rows:6,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:4,wallCount:1,falseBranchCount:2,falseBranchLength:3,cycleCount:2,falseCrossingCount:1,scramblePercent:50}
+    targetMin:55, targetMax:66,
+    settings:{cols:7,rows:6,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:4,wallCount:1,falseBranchCount:2,falseBranchLength:3,cycleCount:1,falseCrossingCount:1,scramblePercent:48}
   },
   15: {
     levelId:15, label:'Финал пятёрки', goal:'Усложнить схему вторым независимым пересечением и немного большим полем.',
-    targetMin:70, targetMax:82,
-    settings:{cols:8,rows:6,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:5,wallCount:2,falseBranchCount:2,falseBranchLength:3,cycleCount:2,falseCrossingCount:2,scramblePercent:58}
+    targetMin:68, targetMax:80,
+    settings:{cols:8,rows:6,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:5,wallCount:2,falseBranchCount:2,falseBranchLength:3,cycleCount:2,falseCrossingCount:2,scramblePercent:52}
   }
 };
 
