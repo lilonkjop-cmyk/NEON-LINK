@@ -129,10 +129,10 @@ function analyze(level){
     junctions:clamp(tees*1.1+crosses*.6,0,10),
     obstacles:clamp(walls*1.5,0,4),
     recipients:targets>1?4:0,
-    targetSeparation:clamp((topology.targetSpacing-2)*.4,0,3),
+    targetSeparation:clamp((topology.targetSpacing-2)*.2,0,1.5),
     routeIndependence:topology.independentRoutes>1?1:0,
-    sharedRoute:clamp(topology.sharedEdges*.2,0,2),
-    requiredTurns:clamp(turns*.3,0,7),
+    sharedRoute:clamp(topology.sharedEdges*.1,0,1),
+    requiredTurns:clamp(turns*.1,0,3),
     board:clamp((area-20)*.25,0,4)
   };
   const rawScore=Object.values(components).reduce((a,b)=>a+b,0);
