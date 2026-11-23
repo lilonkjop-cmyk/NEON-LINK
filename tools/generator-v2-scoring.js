@@ -53,7 +53,7 @@ function analyze(level){
   const routeCoords=new Set((solved.traces||[]).map(t=>coord(t)));
   const branchPaths=Array.isArray(d.falseBranches)?d.falseBranches:[];
   const branchLengthTotal=branchPaths.reduce((n,b)=>n+(Number(b.length)||0),0);
-  const branchLeaves=new Set(branchPaths.filter(b=>Array.isArray(b.path)&&b.path.length).map(b=>coord(b.path[b.path.length-1])));
+  const branchLeaves=new Set(branchPaths.filter(b=>Array.isArray(b.path)&&b.path.length).map(b=>coord(b.path[0])));
   const crossingCells=new Set((d.falseCrossings||[]).flatMap(x=>(x.cells||[]).map(coord)));
   const decorativeStubs=level.tiles.filter(t=>t.t==='stub'&&!branchLeaves.has(coord(t))&&!crossingCells.has(coord(t))).length;
   const routeLength=Number(solved.maxDistance)||0;
