@@ -14,7 +14,7 @@ const PROFILES = {
   },
   13: {
     levelId:13, label:'Переплетение дорог', goal:'Добавить вторую ложную ветку и первое независимое пересечение.',
-    targetMin:44, targetMax:55,
+    targetMin:42, targetMax:58,
     settings:{cols:6,rows:5,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:3,wallCount:1,falseBranchCount:1,falseBranchLength:2,cycleCount:1,falseCrossingCount:1,scramblePercent:43}
   },
   14: {
