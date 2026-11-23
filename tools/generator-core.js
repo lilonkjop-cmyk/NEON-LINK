@@ -11,12 +11,14 @@ function xy(i,cols){return {x:i%cols,y:Math.floor(i/cols)};}
 function sideOf(p,cols,rows){const a=[];if(p.y===0)a.push('top');if(p.x===cols-1)a.push('right');if(p.y===rows-1)a.push('bottom');if(p.x===0)a.push('left');return a;}
 function boundaryCells(cols,rows,side){const out=[];for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const p={x,y};if(side==='random'||sideOf(p,cols,rows).includes(side))if(sideOf(p,cols,rows).length)out.push(index(x,y,cols));}return out;}
 function pickTerminal(cols,rows,side,position,used,rng){
- let cells=boundaryCells(cols,rows,side||'random').filter(i=>!used.has(i));
+ const all=boundaryCells(cols,rows,side||'random').slice().sort((a,b)=>{const A=xy(a,cols),B=xy(b,cols);const av=side==='top'||side==='bottom'?A.x:A.y,bv=side==='top'||side==='bottom'?B.x:B.y;return av-bv;});
  if(Number.isInteger(position)&&position>=0&&side&&side!=='random'){
-  const ordered=cells.slice().sort((a,b)=>{const A=xy(a,cols),B=xy(b,cols);const av=side==='top'||side==='bottom'?A.x:A.y,bv=side==='top'||side==='bottom'?B.x:B.y;return av-bv;});
-  if(ordered[position]!==undefined)return ordered[position];
-  throw new Error('Позиция точки подключения выходит за границы выбранной стороны.');
+  const chosen=all[position];
+  if(chosen===undefined)throw new Error('Позиция точки подключения выходит за границы выбранной стороны.');
+  if(used.has(chosen))throw new Error('Две точки подключения не могут занимать одну клетку.');
+  return chosen;
  }
+ const cells=all.filter(i=>!used.has(i));
  if(!cells.length)throw new Error('Не удалось разместить все точки подключения на разных клетках границы.');
  return cells[Math.floor(rng()*cells.length)];
 }
@@ -78,10 +80,16 @@ function wrongRotation(type,sol,rng){
  return choices[Math.floor(rng()*choices.length)];
 }
 function normalizeSettings(input){
- const s={cols:6,rows:5,targetCount:2,sourceSide:'random',sourcePosition:null,targetSides:['right','bottom'],emptyCount:2,wallCount:2,teeCount:1,crossCount:0,falseBranchCount:0,falseBranchLength:3,scramblePercent:55,seed:1,...(input||{})};
+ const inputSettings=input||{};
+ const levelId=Number.isInteger(inputSettings.levelId)?inputSettings.levelId:11;
+ const s={levelId,cols:6,rows:5,targetCount:2,sourceSide:'random',sourcePosition:null,targetSides:['right','bottom'],targetPositions:[null,null],emptyCount:2,wallCount:levelId>=12?2:0,teeCount:1,crossCount:0,falseBranchCount:0,falseBranchLength:3,scramblePercent:55,seed:1,...inputSettings};
  for(const k of ['cols','rows','targetCount','emptyCount','wallCount','teeCount','crossCount','falseBranchCount','falseBranchLength'])if(!Number.isInteger(s[k])||s[k]<0)throw new Error('Параметр '+k+' должен быть целым неотрицательным числом.');
  if(s.cols<4||s.rows<3||s.cols>10||s.rows>8)throw new Error('Размер поля для первого генератора: от 4×3 до 10×8.');
+ if(!Number.isInteger(s.levelId)||s.levelId<11||s.levelId>15)throw new Error('Первый этап генератора поддерживает уровни 11–15.');
  if(s.targetCount!==2)throw new Error('На первом этапе генератор поддерживает ровно два получателя.');
+ if(s.levelId<12&&s.wallCount>0)throw new Error('Стены открываются с уровня 12. Для уровня 11 установите количество стен в 0.');
+ if(s.levelId<14&&s.crossCount>0)throw new Error('Крестовины открываются с уровня 14. Для уровней 11–13 установите количество крестовин в 0.');
+ if(!Array.isArray(s.targetPositions)||s.targetPositions.length!==2)throw new Error('Нужно указать позиции для двух получателей.');
  if(s.falseBranchLength<3&&s.falseBranchCount>0)throw new Error('Длина ложной ветки должна быть не менее 3 плиток.');
  if(!Number.isFinite(Number(s.scramblePercent))||s.scramblePercent<1||s.scramblePercent>100)throw new Error('Разобранность старта должна быть от 1 до 100%.');
  if(s.teeCount!==s.falseBranchCount+1)throw new Error('Для дерева с двумя получателями число тройников должно равняться числу ложных веток + 1. Измените одно из этих значений.');
@@ -153,7 +161,7 @@ function makeOne(settings,seed){
  for(const i of emptySet)put(i,{t:'empty'});
  for(const i of wallSet)put(i,{t:'obstacle'});
  // Fill all remaining unused cells with harmless north-facing stubs. This avoids hidden/unplanned empty cells.
- for(let i=0;i<n;i++)if(!reserved.has(i)&&!emptySet.has(i)&&!wallSet.has(i))put(i,{t:'stub',rot:DIR.N,sol:DIR.N});
+ for(let i=0;i<n;i++)if(!reserved.has(i)&&!emptySet.has(i)&&!wallSet.has(i)){const rot=Math.floor(rng()*4);put(i,{t:'stub',rot,sol:rot});}
  const pathTo=(goal)=>{
   const parent=new Int32Array(n);parent.fill(-2);parent[source]=-1;const q=[source];
   for(let h=0;h<q.length;h++){const v=q[h];if(v===goal){const path=[];let a=v;while(a!==-1){path.push(xy(a,cols));a=parent[a];}return path.reverse();}
