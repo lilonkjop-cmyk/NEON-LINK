@@ -29,7 +29,7 @@ svg.board{display:block;width:100%;height:auto;max-height:360px}
 <p class="intro">Визуальный просмотр шести головоломок. Это отдельный инструмент: он не меняет игру, уровни или старый конструктор.</p>
 <div class="toolbar">
 <label for="profile">Профиль уровня</label><select id="profile" style="background:#061321;border:1px solid var(--line);border-radius:8px;padding:9px 10px;color:var(--text)"><option value="11">Уровень 11</option><option value="12">Уровень 12</option><option value="13">Уровень 13</option><option value="14">Уровень 14</option><option value="15">Уровень 15</option></select><label for="seed">Seed набора</label><input id="seed" value="NEON11-CANDIDATES-1" maxlength="60">
-<button id="generate">Сгенерировать 6 вариантов</button>
+<button id="generate">Сгенерировать 6 вариантов</button><button id="newBatch" title="Создать новый Seed и сразу сгенерировать набор">↻ Новый набор</button>
 <span class="status" id="status">Готов к генерации</span>
 </div>
 <div id="error"></div>
@@ -115,7 +115,15 @@ function generate(){
  }catch(e){error.textContent='Не удалось сгенерировать набор.\n'+(e&&e.message?e.message:String(e));error.style.display='block';status.textContent='Ошибка генерации';}
  finally{$('generate').disabled=false;}
 }
+function generateNewBatch(){
+ const bytes=new Uint32Array(2);
+ if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(bytes);
+ else {bytes[0]=Date.now()>>>0;bytes[1]=Math.floor(Math.random()*0xffffffff);}
+ $('seed').value='NEON-'+bytes[0].toString(36).toUpperCase()+'-'+bytes[1].toString(36).toUpperCase();
+ generate();
+}
 $('generate').addEventListener('click',generate);
+$('newBatch').addEventListener('click',generateNewBatch);
 $('profile').addEventListener('change',generate);
 generate();
 })();
