@@ -37,6 +37,31 @@ function chooseTargets(c,r,source,count,layout,rng){
 }
 function tree(c,r,rng){const n=c*r,adj=Array.from({length:n},()=>[]),seen=new Uint8Array(n),stack=[Math.floor(rng()*n)];seen[stack[0]]=1;while(stack.length){const v=stack[stack.length-1],opts=neighbors(v,c,r).filter(o=>!seen[o.i]);if(!opts.length){stack.pop();continue;}const next=opts[Math.floor(rng()*opts.length)].i;seen[next]=1;adj[v].push(next);adj[next].push(v);stack.push(next);}return adj;}
 function prune(adj,terminals){const active=new Uint8Array(adj.length);active.fill(1);const deg=adj.map(a=>a.length),q=[];for(let i=0;i<adj.length;i++)if(!terminals.has(i)&&deg[i]<=1)q.push(i);for(let h=0;h<q.length;h++){const v=q[h];if(!active[v]||terminals.has(v)||deg[v]>1)continue;active[v]=0;for(const n of adj[v])if(active[n]){deg[n]--;if(!terminals.has(n)&&deg[n]===1)q.push(n);}}return{active,nodes:adj.map((_,i)=>i).filter(i=>active[i]),degree:deg};}
+function hasIndependentTargetBranches(adj,source,targets){
+ if(targets.length!==2)return true;
+ function pathTo(goal,blocked=new Set()){
+  const parent=new Int32Array(adj.length);parent.fill(-2);parent[source]=-1;
+  const q=[source];
+  for(let h=0;h<q.length;h++){
+   const v=q[h];if(v===goal){const path=[];for(let x=v;x!==-1;x=parent[x])path.push(x);return path.reverse();}
+   for(const n of adj[v])if(!blocked.has(n)&&parent[n]===-2){parent[n]=v;q.push(n);}
+  }
+  return null;
+ }
+ const a=pathTo(targets[0]),b=pathTo(targets[1]);if(!a||!b)return false;
+ let common=0;while(common<a.length&&common<b.length&&a[common]===b[common])common++;
+ if(common<2||common>=a.length||common>=b.length)return false;
+ const branch=a[common-1],nextA=a[common],nextB=b[common];
+ if(adj[branch].length<3||nextA===nextB)return false;
+ // Once the routes split, neither branch may reconnect to the other recipient's route.
+ const blocked=new Set(a.slice(0,common));
+ const reaches=(start,goal)=>{
+  const seen=new Set([start]),q=[start];
+  for(let h=0;h<q.length;h++){const v=q[h];if(v===goal)return true;for(const n of adj[v])if(!blocked.has(n)&&!seen.has(n)){seen.add(n);q.push(n);}}
+  return false;
+ };
+ return !reaches(nextA,targets[1])&&!reaches(nextB,targets[0]);
+}
 function pathToActive(adj,start,active){const parent=new Int32Array(adj.length);parent.fill(-2);parent[start]=-1;const q=[start];for(let h=0;h<q.length;h++){const v=q[h];if(active[v]){const p=[];for(let a=v;a!==-1;a=parent[a])p.push(a);return p.reverse();}for(const n of adj[v])if(parent[n]===-2){parent[n]=v;q.push(n);}}return null;}
 function direction(a,b,c){const A=xy(a,c),B=xy(b,c);if(B.x===A.x+1)return DIR.E;if(B.x===A.x-1)return DIR.W;if(B.y===A.y+1)return DIR.S;return DIR.N;}
 function rotateFor(type,dirs){const base={straight:[1,3],corner:[0,1],tee:[0,1,3],cross:[0,1,2,3]};for(let rot=0;rot<4;rot++){const a=base[type].map(d=>(d+rot)%4);if(a.length===dirs.length&&dirs.every(d=>a.includes(d)))return rot;}throw Error('Не удалось вычислить ориентацию проводной плитки.');}
@@ -79,6 +104,7 @@ const {adj,p,decoys,decoyPaths,term}=chosen,active=p.active;
 // Add genuine graph edges between already active neighbouring cells. These create loops and alternate routes.
 const cycleEdges=[];for(let k=0;k<s.cycleCount;k++){const candidates=[];for(const a of p.nodes){if(term.has(a)||adj[a].length>=4)continue;for(const {i:b} of neighbors(a,c,h)){if(!active[b]||term.has(b)||adj[b].length>=4||adj[a].includes(b))continue;if(a<b)candidates.push([a,b]);}}if(!candidates.length)break;const [a,b]=shuffle(candidates,r)[0];adj[a].push(b);adj[b].push(a);cycleEdges.push([a,b]);}
 if(cycleEdges.length!==s.cycleCount)throw Error('Не удалось добавить заданное число циклов. Увеличь поле или уменьши число циклов.');
+if(!hasIndependentTargetBranches(adj,source,targets))throw Error('После добавления циклов маршруты двух получателей сливаются повторно. Перестраиваю топологию.');
 const tiles=Array.from({length:n},(_,i)=>({...xy(i,c),t:'empty'})),put=(i,o)=>{const q=xy(i,c);tiles[i]={...q,...o};};
 const sourceNb=adj[source].find(i=>active[i]);const sd=direction(source,sourceNb,c);put(source,{t:'source',endpointShape:'single',rot:sd,sol:sd});
 for(const t of targets){const nb=adj[t].find(i=>active[i]),d=direction(t,nb,c);put(t,{t:'target',endpointShape:'single',rot:d,sol:d});}
