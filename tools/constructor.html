@@ -49,7 +49,9 @@ canvas{display:block;width:100%;height:auto;background:#040b14;border:1px solid 
 <div class="form-grid">
  <div class="field"><label for="sourceSide">Сторона</label><select id="sourceSide"><option value="random">Случайно</option><option value="left">Слева</option><option value="right">Справа</option><option value="top">Сверху</option><option value="bottom">Снизу</option></select></div>
  <div class="field"><label for="sourcePosition">Позиция на стороне</label><input id="sourcePosition" type="number" min="1" placeholder="Авто"></div>
+ <div class="field"><label for="sourceShape">Форма соединений Wi-Fi</label><select id="sourceShape"><option value="auto">По уровню</option><option value="single">Одна сторона</option><option value="tee">Тройник (3)</option><option value="cross">Крестовина (4)</option></select></div>
 </div>
+<p class="hint">«По уровню» постепенно меняет форму Wi-Fi и получателей на уровнях 11–15. Дополнительные выходы тоже передают сигнал.</p>
 <p class="hint">«Случайно» выбирает любую из четырёх сторон и случайную клетку на ней. Если выбрать конкретную сторону, позиция задаётся числом от 1: слева направо для верхней/нижней стороны, сверху вниз для левой/правой.</p>
 <div class="section-label">Получатели</div>
 <div class="checkrow"><input id="secondTargetEnabled" type="checkbox"><label for="secondTargetEnabled">Добавить второго получателя</label></div>
@@ -57,15 +59,17 @@ canvas{display:block;width:100%;height:auto;background:#040b14;border:1px solid 
 <div class="form-grid">
  <div class="field"><label for="targetSide1">Получатель 1 — сторона</label><select id="targetSide1"><option value="right">Справа</option><option value="left">Слева</option><option value="top">Сверху</option><option value="bottom">Снизу</option><option value="random">Случайно</option></select></div>
  <div class="field"><label for="targetPos1">Позиция на стороне</label><input id="targetPos1" type="number" min="1" placeholder="Авто"></div>
+ <div class="field"><label for="targetShape1">Получатель 1 — форма</label><select id="targetShape1"><option value="auto">По уровню</option><option value="single">Одна сторона</option><option value="tee">Тройник (3)</option><option value="cross">Крестовина (4)</option></select></div>
  <div class="field"><label for="targetSide2">Получатель 2 — сторона</label><select id="targetSide2"><option value="bottom">Снизу</option><option value="right">Справа</option><option value="left">Слева</option><option value="top">Сверху</option><option value="random">Случайно</option></select></div>
  <div class="field"><label for="targetPos2">Позиция на стороне</label><input id="targetPos2" type="number" min="1" placeholder="Авто"></div>
+ <div class="field"><label for="targetShape2">Получатель 2 — форма</label><select id="targetShape2"><option value="auto">По уровню</option><option value="single">Одна сторона</option><option value="tee">Тройник (3)</option><option value="cross">Крестовина (4)</option></select></div>
 </div>
 <hr>
 <div class="section-label">Структура поля</div>
 <div class="form-grid">
  <div class="field"><label for="emptyCount">Пустые клетки — точное число</label><input id="emptyCount" type="number" min="0" value="2"></div>
  <div class="field"><label for="wallCount">Стены</label><input id="wallCount" type="number" min="0" value="0"></div>
- <div class="field"><label for="teeCount">Тройники</label><input id="teeCount" type="number" min="0" value="1"></div>
+ <div class="field"><label for="teeCount">Тройники в сети</label><input id="teeCount" type="number" min="0" value="1"></div>
  <div class="field"><label for="crossCount">Крестовины</label><input id="crossCount" type="number" min="0" value="0"></div>
  <div class="field"><label for="falseBranchCount">Ложные ветки</label><input id="falseBranchCount" type="number" min="0" value="0"></div>
  <div class="field"><label for="falseBranchLength">Длина ложной ветки (плиток)</label><input id="falseBranchLength" type="number" min="3" value="3"></div>
@@ -108,6 +112,8 @@ function readSettings(){
   sourceSide:$('sourceSide').value,sourcePosition:optionalNumber('sourcePosition')===null?null:optionalNumber('sourcePosition')-1,
   targetSides:[$('targetSide1').value,$('targetSide2').value].slice(0,$('secondTargetEnabled').checked?2:1),
   targetPositions:['targetPos1','targetPos2'].slice(0,$('secondTargetEnabled').checked?2:1).map(id=>optionalNumber(id)===null?null:optionalNumber(id)-1),
+  sourceShape:$('sourceShape').value,
+  targetShapes:['targetShape1','targetShape2'].slice(0,$('secondTargetEnabled').checked?2:1).map(id=>$(id).value),
   emptyCount:num('emptyCount'),wallCount:num('wallCount'),teeCount:num('teeCount'),crossCount:num('crossCount'),
   falseBranchCount:num('falseBranchCount'),falseBranchLength:num('falseBranchLength'),
   scramblePercent:num('scramblePercent'),seed:$('seed').value};
@@ -120,6 +126,7 @@ function syncUnlocks(){
  $('scrambleValue').textContent=num('scramblePercent')+'%';
  [['sourceSide','sourcePosition'],['targetSide1','targetPos1'],['targetSide2','targetPos2']].forEach(([sideId,posId])=>{const side=$(sideId).value,pos=$(posId);pos.disabled=side==='random';pos.placeholder='Авто';});
  $('targetSide2').disabled=!$('secondTargetEnabled').checked;$('targetPos2').disabled=!$('secondTargetEnabled').checked||$('targetSide2').value==='random';
+ $('targetShape2').disabled=!$('secondTargetEnabled').checked;
 }
 function setStatus(message,type=''){const s=$('status');s.textContent=message;s.className=type;}
 function tileMap(level){return new Map(level.tiles.map(t=>[t.x+','+t.y,t]));}
@@ -152,7 +159,7 @@ function cardFor(level,index){
  const card=document.createElement('article');card.className='card';if(selected===level)card.classList.add('selected');
  const head=document.createElement('div');head.className='card-head';head.innerHTML='<strong>Вариант '+(index+1)+'</strong><span class="badge">SEED '+esc(String(level.seed).slice(0,8))+'</span>';card.appendChild(head);
  const canvas=document.createElement('canvas');canvas.width=720;canvas.height=520;canvas.setAttribute('aria-label','Миниатюра варианта '+(index+1));drawBoard(canvas,level);card.appendChild(canvas);
- const stats=document.createElement('div');stats.className='card-stats';stats.textContent=level.cols+'×'+level.rows+' · пустых '+level.report.empty+' · стен '+level.report.walls+' · тройников '+level.report.tees+' · ложных веток '+level.report.branchLengths.length;card.appendChild(stats);
+ const stats=document.createElement('div');stats.className='card-stats';stats.textContent=level.cols+'×'+level.rows+' · Wi-Fi: '+level.design.endpointShapes.source+' · получатели: '+level.design.endpointShapes.targets.join('/')+' · пустых '+level.report.empty+' · стен '+level.report.walls+' · тройников сети '+level.report.tees+' · ложных веток '+level.report.branchLengths.length;card.appendChild(stats);
  const actions=document.createElement('div');actions.className='card-actions';
  const choose=document.createElement('button');choose.textContent=selected===level?'Выбран':'Выбрать';choose.addEventListener('click',()=>{selected=level;renderCards();});
  const play=document.createElement('button');play.textContent='Играть';play.addEventListener('click',()=>startPlay(level));
