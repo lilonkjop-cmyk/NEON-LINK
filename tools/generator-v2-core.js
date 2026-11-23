@@ -45,7 +45,30 @@ function normalize(input){const s={levelId:16,cols:7,rows:5,targetCount:2,source
 function make(settings,seed){const s=normalize(settings),r=rngFor(seed),c=s.cols,h=s.rows,n=c*h,used=new Set(),source=chooseBoundary(c,h,s.sourceSide,used,r);used.add(source);const targetPick=chooseTargets(c,h,source,s.targetCount,s.targetLayout,r),targets=targetPick.targets;for(const t of targets)used.add(t);
 let chosen=null;
 for(let attempt=0;attempt<120;attempt++){const adj=tree(c,h,r),term=new Set([source,...targets]),decoys=[],decoyPaths=[];let p=prune(adj,term),ok=true;
-for(let b=0;b<s.falseBranchCount;b++){const candidates=[];for(let i=0;i<n;i++){if(term.has(i)||adj[i].length!==1)continue;const path=pathToActive(adj,i,p.active);if(path&&path.length-1>=s.falseBranchLength)candidates.push(i);}if(!candidates.length){ok=false;break;}const leaf=shuffle(candidates,r)[0],branchPath=pathToActive(adj,leaf,p.active);decoys.push(leaf);decoyPaths.push({leaf,path:branchPath});term.add(leaf);p=prune(adj,term);}
+for(let b=0;b<s.falseBranchCount;b++){
+ const candidates=[];
+ for(let i=0;i<n;i++){
+  if(term.has(i)||adj[i].length!==1)continue;
+  const path=pathToActive(adj,i,p.active);
+  if(!path||path.length-1<s.falseBranchLength)continue;
+  const attach=path[path.length-1],branchCells=path.slice(0,-1);
+  const prior=decoyPaths.reduce((n,entry)=>n+entry.path.slice(0,-1).filter(cell=>branchCells.includes(cell)).length,0);
+  const attachDistances=decoyPaths.map(entry=>{const q=xy(entry.path[entry.path.length-1],c),a=xy(attach,c);return Math.abs(q.x-a.x)+Math.abs(q.y-a.y);});
+  const nearest=attachDistances.length?Math.min(...attachDistances):6;
+  // Prefer substantial branches with distinct attachment points; retain randomness among similarly good candidates.
+  const lengthBonus=Math.min(path.length-1,s.falseBranchLength+3)*1.15;
+  const separationBonus=Math.min(nearest,6)*.75;
+  const overlapPenalty=prior*2.5;
+  const score=lengthBonus+separationBonus-overlapPenalty;
+  candidates.push({leaf,path,score});
+ }
+ if(!candidates.length){ok=false;break;}
+ candidates.sort((a,b)=>b.score-a.score);
+ const shortlist=candidates.slice(0,Math.max(1,Math.ceil(candidates.length*.3)));
+ const pick=shortlist[Math.floor(r()*shortlist.length)];
+ decoys.push(pick.leaf);decoyPaths.push({leaf:pick.leaf,path:pick.path});
+ term.add(pick.leaf);p=prune(adj,term);
+}
 if(!ok||[source,...targets].some(i=>p.degree[i]!==1)||decoys.some(i=>p.degree[i]!==1))continue;chosen={adj,p,decoys,decoyPaths,term};break;}
 if(!chosen)throw Error('Не удалось построить основу. Увеличь поле или уменьши число ложных веток.');
 const {adj,p,decoys,decoyPaths,term}=chosen,active=p.active;
