@@ -103,9 +103,9 @@ function optionalNumber(id){const v=$(id).value.trim();return v===''?null:Number
 function readSettings(){
  const levelId=num('levelId');
  return {levelId,cols:num('cols'),rows:num('rows'),targetCount:2,
-  sourceSide:$('sourceSide').value,sourcePosition:optionalNumber('sourcePosition'),
+  sourceSide:$('sourceSide').value,sourcePosition:optionalNumber('sourcePosition')===null?null:optionalNumber('sourcePosition')-1,
   targetSides:[$('targetSide1').value,$('targetSide2').value],
-  targetPositions:[optionalNumber('targetPos1'),optionalNumber('targetPos2')],
+  targetPositions:['targetPos1','targetPos2'].map(id=>optionalNumber(id)===null?null:optionalNumber(id)-1),
   emptyCount:num('emptyCount'),wallCount:num('wallCount'),teeCount:num('teeCount'),crossCount:num('crossCount'),
   falseBranchCount:num('falseBranchCount'),falseBranchLength:num('falseBranchLength'),
   scramblePercent:num('scramblePercent'),seed:$('seed').value};
@@ -116,6 +116,7 @@ function syncUnlocks(){
  if(level<12)walls.value=0;else if(Number(walls.value)===0)walls.value=2;
  if(level<14)cross.value=0;
  $('scrambleValue').textContent=num('scramblePercent')+'%';
+ [['sourceSide','sourcePosition'],['targetSide1','targetPos1'],['targetSide2','targetPos2']].forEach(([sideId,posId])=>{const side=$(sideId).value,pos=$(posId);pos.disabled=side==='random';pos.placeholder=side==='random'?'Авто':'Авто';});
 }
 function setStatus(message,type=''){const s=$('status');s.textContent=message;s.className=type;}
 function tileMap(level){return new Map(level.tiles.map(t=>[t.x+','+t.y,t]));}
@@ -186,8 +187,11 @@ function drawPlay(){
 }
 function rotateAt(clientX,clientY){
  if(!playLevel||solutionShown)return;
- const canvas=$('playCanvas'),rect=canvas.getBoundingClientRect(),scaleX=canvas.width/rect.width,scaleY=canvas.height/rect.height;
- const px=(clientX-rect.left)*scaleX,py=(clientY-rect.top)*scaleY;
+ const canvas=$('playCanvas'),rect=canvas.getBoundingClientRect();
+ const contentLeft=rect.left+canvas.clientLeft,contentTop=rect.top+canvas.clientTop;
+ const contentWidth=canvas.clientWidth,contentHeight=canvas.clientHeight;
+ if(!contentWidth||!contentHeight)return;
+ const px=(clientX-contentLeft)*canvas.width/contentWidth,py=(clientY-contentTop)*canvas.height/contentHeight;
  const pad=30,cell=Math.min((canvas.width-pad*2)/playLevel.cols,(canvas.height-pad*2)/playLevel.rows),ox=(canvas.width-cell*playLevel.cols)/2,oy=(canvas.height-cell*playLevel.rows)/2;
  const x=Math.floor((px-ox)/cell),y=Math.floor((py-oy)/cell);if(x<0||y<0||x>=playLevel.cols||y>=playLevel.rows)return;
  const tile=playLevel.tiles.find(t=>t.x===x&&t.y===y);
@@ -205,6 +209,7 @@ function saveSelected(){
 $('generate').addEventListener('click',generate);
 $('newSeed').addEventListener('click',()=>{$('seed').value='NL-'+Date.now().toString(36).toUpperCase()+'-'+Math.floor(Math.random()*9999);});
 $('levelId').addEventListener('change',syncUnlocks);
+ ['sourceSide','targetSide1','targetSide2'].forEach(id=>$(id).addEventListener('change',syncUnlocks));
 $('scramblePercent').addEventListener('input',()=>{$('scrambleValue').textContent=num('scramblePercent')+'%';});
 $('showSolution').addEventListener('click',()=>{if(!playLevel)return;solutionShown=!solutionShown;$('showSolution').textContent=solutionShown?'Вернуться к игре':'Показать решение';drawPlay();});
 $('saveLevel').addEventListener('click',saveSelected);
