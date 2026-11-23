@@ -32,7 +32,7 @@ try{
     solvedOk=solvedOk&&a.solved&&!a.startSolved;
     levelScores.push(a.score);
     const allowed=new Set([
-     ...(level.design.falseBranches||[]).filter(b=>b.path&&b.path.length).map(b=>{const q=b.path[b.path.length-1];return q.x+','+q.y;}),
+     ...(level.design.falseBranches||[]).filter(b=>b.path&&b.path.length).map(b=>{const q=b.path[0];return q.x+','+q.y;}),
      ...(level.design.falseCrossings||[]).flatMap(x=>(x.cells||[]).map(q=>q.x+','+q.y))
     ]);
     cleanStubs=cleanStubs&&level.tiles.filter(t=>t.t==='stub').every(t=>allowed.has(t.x+','+t.y));
