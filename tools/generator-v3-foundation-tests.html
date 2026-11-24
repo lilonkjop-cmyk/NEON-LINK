@@ -74,7 +74,7 @@ try{
  check('Quality report includes diversity analysis',Number.isFinite(q.quality.diversityScore)&&Array.isArray(q.quality.nearDuplicatePairs));
  const campaign=NL_GENERATOR_V3_CORE.generateCampaign([6,7],'campaign-audit-seed',4);
  check('Campaign orchestrator generates every requested level',campaign.levelCount===2&&campaign.levels.every(x=>x.candidates.length===4));
- check('Campaign audit checks cross-level structure',campaign.campaignAudit.checkedPairs===1&&Array.isArray(campaign.campaignAudit.nearDuplicateRepresentativePairs));
+ check('Campaign audit checks cross-level structure',campaign.campaignAudit.checkedPairs===16&&Array.isArray(campaign.campaignAudit.nearDuplicateRepresentativePairs));
 }catch(e){check('Quality and campaign audit tools',false,e.message);}
 const failCount=checks.filter(x=>!x).length;
 summary.textContent=(failCount?'FAILED ':'PASSED ')+(checks.length-failCount)+' / '+checks.length+' checks';
