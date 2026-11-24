@@ -137,6 +137,8 @@ for(const i of p.nodes){if(i===source||targets.includes(i))continue;const ns=adj
    }
    if(!candidates.length)throw Error('Не удалось безопасно разместить удалённую пару порталов на активном дереве.');
    const pick=shuffle(candidates,r)[0],{a,b,cellA,cellB}=pick;
+   // Replace the selected physical tree edge with the virtual portal edge.
+   adj[a]=adj[a].filter(v=>v!==b);adj[b]=adj[b].filter(v=>v!==a);
    const dirsA=adj[a].filter(v=>active[v]&&v!==b).map(v=>direction(a,v,c)).concat(direction(a,cellA,c));
    const dirsB=adj[b].filter(v=>active[v]&&v!==a).map(v=>direction(b,v,c)).concat(direction(b,cellB,c));
    const typeFor=ds=>ds.length===4?'cross':ds.length===3?'tee':ds.length===2?(ds[0]%2===ds[1]%2?'straight':'corner'):'stub';
