@@ -12,7 +12,7 @@ check('Profiles cover levels 11–15','11,12,13,14,15',ids.join(','));
 check('Every profile keeps two recipients',true,profiles.every(p=>p.settings.targetCount===2));
 check('Board size never shrinks',true,profiles.every((p,i)=>i===0||p.settings.cols*p.settings.rows>=profiles[i-1].settings.cols*profiles[i-1].settings.rows));
 check('Mechanics progress without going backwards',true,profiles.every((p,i)=>i===0||(
-p.settings.cycleCount>=profiles[i-1].settings.cycleCount&&
+p.settings.cycleCount===0&&
 p.settings.falseBranchCount>=profiles[i-1].settings.falseBranchCount&&
 p.settings.falseBranchLength>=profiles[i-1].settings.falseBranchLength&&
 p.settings.falseCrossingCount>=profiles[i-1].settings.falseCrossingCount&&
@@ -30,7 +30,7 @@ try{
     const a=NL_GENERATOR_V2_SCORING.analyze(level);
     analysisOk=analysisOk&&Number.isFinite(a.score)&&a.score>=0&&a.score<=100&&Object.values(a.components).every(Number.isFinite);
     solvedOk=solvedOk&&a.solved&&!a.startSolved;
-    topologyOk=topologyOk&&a.metrics.targetDistances.length===2&&
+    topologyOk=topologyOk&&a.validTopology&&a.metrics.cycleCount===0&&a.metrics.pathCounts.every(n=>n===1)&&a.metrics.targetsIndependent&&a.metrics.nonEssentialTiles===0&&a.metrics.targetDistances.length===2&&
       a.metrics.targetDistances.every(distance=>Number.isFinite(distance)&&distance>0)&&
       Number.isFinite(a.metrics.sharedRouteEdges)&&Number.isFinite(a.metrics.independentRoutes)&&
       Number.isFinite(a.metrics.requiredQuarterTurns)&&a.metrics.requiredQuarterTurns>=0;
@@ -50,6 +50,7 @@ try{
 check('90 variants generated in complete six-packs',90,all.length);
 check('Scores are finite and bounded 0–100',true,analysisOk);
 check('All generated profiles remain solvable and unsolved at start',true,solvedOk);
+check('All variants have a tree, one path per recipient, independent targets and essential route tiles',true,topologyOk);
 check('Every stub has a puzzle purpose',true,cleanStubs);
 check('Variant ranking returns scored candidates',true,rankOk);
 check('Average difficulty rises from level 11 to 15',true,averages.every((v,i)=>i===0||v>averages[i-1]));
