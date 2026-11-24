@@ -52,21 +52,6 @@ function validatePortals(level){
  }
  return errors;
 }
-function validateCrossings(level,solved){
- const tiles=level.tiles||[],traces=solved?.traces||[],errors=[],crossings=[];
- for(const tile of tiles.filter(t=>t.t==='cross')){
-  const axes=new Set();
-  for(const tr of traces){
-   if(tr.x!==tile.x||tr.y!==tile.y||!Number.isInteger(tr.from)||!Number.isInteger(tr.to))continue;
-   if((tr.from===DIR.E&&tr.to===DIR.W)||(tr.from===DIR.W&&tr.to===DIR.E))axes.add('H');
-   if((tr.from===DIR.N&&tr.to===DIR.S)||(tr.from===DIR.S&&tr.to===DIR.N))axes.add('V');
-  }
-  const record={x:tile.x,y:tile.y,activeAxes:[...axes].sort()};
-  crossings.push(record);
-  if(axes.size!==2)errors.push({type:'crossing-not-dual-axis',x:tile.x,y:tile.y,activeAxes:record.activeAxes});
- }
- return {valid:errors.length===0,crossings,errors};
-}
 function coordKey(x,y){return x+','+y;}
 function bit(tile){const id=Number.isInteger(tile.keyId)&&tile.keyId>0?tile.keyId:1;return (1<<(id-1))>>>0;}
 function simulate(level){
@@ -207,5 +192,5 @@ function toggleSwitch(level,x,y){
  if(!sw||sw.linkId===undefined)return {...level,tiles:(level.tiles||[]).map(t=>({...t}))};
  return toggleGates(level,sw.linkId);
 }
-window.NL_CORE_SIM={DIR,DX,DY,openings,validatePortals,validateCrossings,simulate,toggleGates,toggleSwitch};
+window.NL_CORE_SIM={DIR,DX,DY,openings,validatePortals,simulate,toggleGates,toggleSwitch};
 })();
