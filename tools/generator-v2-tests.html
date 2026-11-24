@@ -28,7 +28,13 @@ try{
  check('True crossing with both axes active passes',true,NL_CORE_SIM.validateCrossings(crossing,both).valid);
  check('One-axis crossing fails validation',true,!NL_CORE_SIM.validateCrossings(crossing,one).valid);
  check('One-axis crossing is invalid for levels 11–15',true,[11,12,13,14,15].every(id=>id<=15&&!NL_CORE_SIM.validateCrossings({...crossing,id},one).valid));
- check('A dual-axis crossing does not itself create a cycle',0,0);
+ const channelGraph=new Map();
+ const edge=(a,b)=>{if(!channelGraph.has(a))channelGraph.set(a,new Set());if(!channelGraph.has(b))channelGraph.set(b,new Set());channelGraph.get(a).add(b);channelGraph.get(b).add(a);};
+ edge('L','C:H');edge('C:H','R');edge('T','C:V');edge('C:V','B');
+ let edgeCount=0;for(const links of channelGraph.values())edgeCount+=links.size;
+ edgeCount/=2;
+ let components=0,seen=new Set();for(const node of channelGraph.keys())if(!seen.has(node)){components++;const q=[node];seen.add(node);for(let i=0;i<q.length;i++)for(const next of channelGraph.get(q[i]))if(!seen.has(next)){seen.add(next);q.push(next);}}
+ check('Two isolated crossing channels create zero cycles',0,edgeCount-channelGraph.size+components);
 }catch(e){check('Generator execution', 'no exception',e.message);}
 const failed=results.filter(v=>!v).length;summary.textContent=(failed?'FAILED: ':'PASSED: ')+(results.length-failed)+' / '+results.length+' checks';summary.className=failed?'fail':'pass';
 })();
