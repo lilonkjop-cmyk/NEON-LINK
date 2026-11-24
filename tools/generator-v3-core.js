@@ -143,11 +143,11 @@ function emptyBounds(settings){
  return {min,max,mode:'auto'};
 }
 function makeBaseCandidate(settings,seed){
- if(!window.NL_GENERATOR_V2)throw Error('Не загружен V2 base topology engine.');
+ if(!window.NL_GENERATOR_V3_TOPOLOGY)throw Error('Не загружен независимый V3 topology engine (generator-v3-topology.js).');
  const bounds=emptyBounds(settings);
- const v2={...settings,emptyCount:0,seed,levelId:settings.levelId,targetLayout:settings.targetLayout||'varied'};
- const batch=window.NL_GENERATOR_V2.generateBatch(v2,seed,1);
- if(!batch||!Array.isArray(batch.variants)||!batch.variants[0])throw Error('V2 вернул неожиданный формат batch: ожидался объект с массивом variants.');
+ const topologySettings={...settings,emptyBounds:bounds};
+ const batch=window.NL_GENERATOR_V3_TOPOLOGY.generate(topologySettings,seed,1);
+ if(!batch||!Array.isArray(batch.variants)||!batch.variants[0])throw Error('V3 topology вернула неожиданный формат: ожидался массив variants.');
  const level=batch.variants[0];
  const actualEmpty=level.tiles.filter(t=>t.t==='empty').length;
  const actualWalls=level.tiles.filter(t=>t.t==='obstacle').length;
@@ -156,27 +156,22 @@ function makeBaseCandidate(settings,seed){
  if(!matchesTargetSides(level,settings.targetSides))throw Error('Получатели не соответствуют targetSides.');
  if(!window.NL_GENERATOR_V3_VALIDATOR)throw Error('Не загружен обязательный V3 validator.');
  const validation=window.NL_GENERATOR_V3_VALIDATOR.validate(level,{
-  targetCount:settings.targetCount,
-  wallCount:settings.wallCount,
-  emptyMode:settings.emptyMode,
-  emptyCount:settings.emptyCount,
-  emptyMin:settings.emptyMin,
-  emptyMax:settings.emptyMax,
-  allowedMechanics:settings.allowedMechanics,
-  requireUnsolvedStart:true
+  targetCount:settings.targetCount,wallCount:settings.wallCount,
+  emptyMode:settings.emptyMode,emptyCount:settings.emptyCount,
+  emptyMin:settings.emptyMin,emptyMax:settings.emptyMax,
+  allowedMechanics:settings.allowedMechanics,requireUnsolvedStart:true
  });
  if(!validation.valid)throw Error('V3 validator отклонил кандидата: '+validation.errors.map(e=>e.code+': '+e.message).join('; '));
  level.validation=validation;
  level.design=level.design||{};
  level.design.v3EmptyPolicy={mode:bounds.mode,min:bounds.min,max:bounds.max,actual:actualEmpty};
  level.report=level.report||{};
- level.report.emptyMode=bounds.mode;
- level.report.emptyCount=actualEmpty;
+ level.report.emptyMode=bounds.mode;level.report.emptyCount=actualEmpty;
  return level;
 }
 function generateBatch(input,seed,count=4){
  const settings=validateSettings(input);
- if(!window.NL_GENERATOR_V2)throw Error('Для базовой топологии требуется подключить generator-v2-core.js.');
+ if(!window.NL_GENERATOR_V3_TOPOLOGY)throw Error('Для базовой топологии требуется подключить generator-v3-topology.js.');
  if(!Number.isInteger(count)||count<4||count>6)throw Error('V3 возвращает от 4 до 6 вариантов.');
  if(settings.mechanics&&settings.mechanics.length)throw Error('Размещение механик пока не подключено к пакетному генератору. Запрошено: '+settings.mechanics.join(', ')+'.');
  const root=String(seed??settings.seed),variants=[],errors=[];
@@ -191,7 +186,7 @@ function generateBatch(input,seed,count=4){
   else variants.push(candidate);
  }
  if(variants.length!==count)throw Error('V3 создал '+variants.length+' из '+count+' требуемых вариантов. '+errors.join(' '));
- return {seed:root,settings,variants,selection:{method:'V3 seeded candidate filtering over V2 base topology',emptyPolicy:emptyBounds(settings),targetSidesStrict:!!settings.targetSides}};
+ return {seed:root,settings,variants,selection:{method:'Independent V3 seeded topology generation',emptyPolicy:emptyBounds(settings),targetSidesStrict:!!settings.targetSides}};
 }
 window.NL_GENERATOR_V3_CORE={validateSettings,candidateMechanicPlacement,signalRoute,rotateSolved,generateBatch,matchesTargetSides};
 
