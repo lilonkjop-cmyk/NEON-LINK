@@ -152,6 +152,8 @@ function simulate(level){
    traces.push({x:tile.x,y:tile.y,from:q.from,to:-1,distance:q.distance,length:.5,keys,infected,portalId:tile.portalId});
    traces.push({x:mate.x,y:mate.y,from:-1,to:exitDir,distance:q.distance+.5,length:.5,keys,infected,portalId:tile.portalId});
    portalTransitions.push({from:{x:tile.x,y:tile.y},to:{x:mate.x,y:mate.y},exit:{x:nx,y:ny},portalId:tile.portalId,keys,infected});
+   // The portal hop is a real edge in the logical network graph.
+   edges.push({ax:tile.x,ay:tile.y,bx:mate.x,by:mate.y,keys,infected,portal:true,portalId:tile.portalId});
    maxDistance=Math.max(maxDistance,nextDistance);
    edges.push({ax:q.prev.x,ay:q.prev.y,bx:q.x,by:q.y,keys,infected});
    if(next&&openings(next).includes((exitDir+2)%4)){
