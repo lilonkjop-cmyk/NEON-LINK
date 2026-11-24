@@ -44,7 +44,45 @@ function make(settings,seed){
   for(const t of targets){const nb=adj[t].find(i=>p.active[i]),d=direction(t,nb,c);put(t,{t:'target',endpointShape:'single',rot:d,sol:d});}
   for(const i of p.nodes){if(terminals.has(i))continue;const ds=adj[i].filter(j=>p.active[j]).map(j=>direction(i,j,c));const type=ds.length===3?'tee':ds.length===2?(ds[0]%2===ds[1]%2?'straight':'corner'):'stub';if(type==='stub')continue;const sol=rotateFor(type,ds);put(i,{t:type,rot:sol,sol});}
   for(const d of decoys){const nb=adj[d].find(i=>p.active[i]),dir=direction(d,nb,c);put(d,{t:'stub',rot:dir,sol:dir});}
-  const reserved=new Set(p.nodes),free=shuffle(Array.from({length:n},(_,i)=>i).filter(i=>!reserved.has(i)),r);
+  const reserved=new Set(p.nodes),portalPairs=[];
+ if(settings.portalsEnabled||settings.portalPairCount>0){
+  const pairCount=settings.portalPairCount||1,usedNodes=new Set(),usedCells=new Set();
+  for(let pairIndex=0;pairIndex<pairCount;pairIndex++){
+   const candidates=[];
+   for(let a=0;a<n;a++){
+    if(!p.active[a]||terminals.has(a)||usedNodes.has(a)||!['straight','corner','tee'].includes(tiles[a].t))continue;
+    for(const b of adj[a]){
+     if(b<=a||!p.active[b]||terminals.has(b)||usedNodes.has(b)||!['straight','corner','tee'].includes(tiles[b].t))continue;
+     const freeA=neighbors(a,c,h).filter(o=>!reserved.has(o.i)&&!usedCells.has(o.i));
+     const freeB=neighbors(b,c,h).filter(o=>!reserved.has(o.i)&&!usedCells.has(o.i));
+     for(const ca of freeA)for(const cb of freeB){
+      if(ca.i===cb.i)continue;
+      const A=xy(ca.i,c),B=xy(cb.i,c),distance=Math.abs(A.x-B.x)+Math.abs(A.y-B.y);
+      if(distance<=1)continue;
+      const da=direction(ca.i,a,c),db=direction(cb.i,b,c);
+      if(A.x+DX[da]===B.x&&A.y+DY[da]===B.y&&B.x+DX[db]===A.x&&B.y+DY[db]===A.y)continue;
+      candidates.push({a,b,cellA:ca.i,cellB:cb.i,distance});
+     }
+    }
+   }
+   if(!candidates.length)throw Error('Не удалось разместить портальную пару '+(pairIndex+1)+': не хватает безопасных свободных клеток рядом с активным маршрутом.');
+   const pick=shuffle(candidates,r)[0],{a,b,cellA,cellB,distance}=pick;
+   adj[a]=adj[a].filter(v=>v!==b);adj[b]=adj[b].filter(v=>v!==a);
+   const dirsA=adj[a].filter(v=>p.active[v]).map(v=>direction(a,v,c)).concat(direction(a,cellA,c));
+   const dirsB=adj[b].filter(v=>p.active[v]).map(v=>direction(b,v,c)).concat(direction(b,cellB,c));
+   const typeFor=ds=>ds.length===3?'tee':ds.length===2?(ds[0]%2===ds[1]%2?'straight':'corner'):'stub';
+   const typeA=typeFor(dirsA),typeB=typeFor(dirsB);
+   if(!['straight','corner','tee'].includes(typeA)||!['straight','corner','tee'].includes(typeB))throw Error('Портал выбрал неподдерживаемую форму соседней плитки.');
+   const solA=rotateFor(typeA,dirsA),solB=rotateFor(typeB,dirsB);
+   put(a,{t:typeA,rot:solA,sol:solA});put(b,{t:typeB,rot:solB,sol:solB});
+   const id='v3-portal-'+(pairIndex+1),rotA=direction(cellA,a,c),rotB=direction(cellB,b,c);
+   put(cellA,{t:'portal',portalId:id,rot:rotA,sol:rotA});
+   put(cellB,{t:'portal',portalId:id,rot:rotB,sol:rotB});
+   reserved.add(cellA);reserved.add(cellB);usedCells.add(cellA);usedCells.add(cellB);usedNodes.add(a);usedNodes.add(b);
+   portalPairs.push({id,a:xy(a,c),b:xy(b,c),ends:[xy(cellA,c),xy(cellB,c)],distance});
+  }
+ }
+ const reserved=new Set(p.nodes),free=shuffle(Array.from({length:n},(_,i)=>i).filter(i=>!reserved.has(i)),r);
   if(free.length<settings.wallCount)continue;
   const walls=free.slice(0,settings.wallCount);for(const i of walls)put(i,{t:'obstacle'});
   const empty=tiles.filter(t=>t.t==='empty').length,bounds=settings.emptyBounds;
@@ -55,7 +93,7 @@ function make(settings,seed){
   const scrambled=shuffle(rotatable,r).slice(0,Math.min(scramble,rotatable.length));
   for(const i of scrambled)tiles[i].rot=wrongRotation(tiles[i].t,tiles[i].sol,r);
   const branches=paths.map(({path})=>({path:path.map(i=>xy(i,c)),length:path.length-1}));
-  const level={id:settings.levelId,cols:c,rows:h,seed,tiles,design:{source:xy(source,c),targets:targets.map(i=>xy(i,c)),falseBranches:branches,cycles:[],cycleCount:0,teeCount:tiles.filter(t=>t.t==='tee').length,emptyCount:empty,wallCount:walls.length,geometry:'v3-independent-tree'},report:{solved:true,startSolved:false,targets:targets.length,cycles:0,branchLengths:branches.map(b=>b.length),scrambled:scrambled.length,rotatable:rotatable.length,emptyCount:empty}};
+  const level={id:settings.levelId,cols:c,rows:h,seed,tiles,design:{source:xy(source,c),targets:targets.map(i=>xy(i,c)),falseBranches:branches,portals:portalPairs,portalPairCount:portalPairs.length,cycles:[],cycleCount:0,teeCount:tiles.filter(t=>t.t==='tee').length,emptyCount:empty,wallCount:walls.length,geometry:portalPairs.length?'v3-independent-tree-with-virtual-portals':'v3-independent-tree'},report:{solved:true,startSolved:false,targets:targets.length,cycles:0,branchLengths:branches.map(b=>b.length),scrambled:scrambled.length,rotatable:rotatable.length,emptyCount:empty,portalPairs:portalPairs.length}};
   const solved={...level,tiles:tiles.map(t=>({...t,rot:t.sol??t.rot}))};
   const sim=window.NL_CORE_SIM.simulate(solved),start=window.NL_CORE_SIM.simulate(level);
   if(!sim.won||start.won)continue;
