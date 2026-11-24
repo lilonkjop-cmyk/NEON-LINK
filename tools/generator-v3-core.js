@@ -258,13 +258,38 @@ function generateBatch(input,seed,count=4){
  }
  if(variants.length!==count)throw Error('V3 создал '+variants.length+' из '+count+' требуемых вариантов. '+errors.join(' '));
  const profile=settings.profile;
- variants.sort((a,b)=>{
-  const fit=v=>Math.abs(v.report.metrics.estimatedDifficulty-profile.difficulty.preferred)*0.7+
-   Math.max(0,v.report.metrics.interactionLoad-58)*0.45+Math.abs(v.report.metrics.readability-76)*0.12;
-  return fit(a)-fit(b);
- });
- return {seed:root,settings,variants,selection:{method:'Independent V3 seeded topology generation; heuristic campaign-fit ranking',emptyPolicy:emptyBounds(settings),targetSidesStrict:!!settings.targetSides,ranking:'difficulty fit + interaction load + readability; metrics are heuristic'}};
+ let qualityAnalysis=null;
+ if(window.NL_GENERATOR_V3_QUALITY){
+  const ranked=window.NL_GENERATOR_V3_QUALITY.rankBatch(variants,profile);
+  variants.splice(0,variants.length,...ranked.variants);qualityAnalysis=ranked.analysis;
+ }else{
+  variants.sort((a,b)=>Math.abs(a.report.metrics.estimatedDifficulty-profile.difficulty.preferred)-Math.abs(b.report.metrics.estimatedDifficulty-profile.difficulty.preferred));
+ }
+ return {seed:root,settings,variants,quality:qualityAnalysis,selection:{method:'V3 quality scoring + structural novelty ranking',emptyPolicy:emptyBounds(settings),targetSidesStrict:!!settings.targetSides,ranking:'campaign difficulty band + interaction load + readability + within-batch structural novelty; heuristic only'}};
 }
-window.NL_GENERATOR_V3_CORE={validateSettings,candidateMechanicPlacement,signalRoute,rotateSolved,generateBatch,generateCampaignLevel,matchesTargetSides};
+function generateCampaign(levelIds=Array.from({length:50},(_,i)=>i+1),seed='NEON-CAMPAIGN',count=6,overridesByLevel={}){
+ if(!Array.isArray(levelIds)||!levelIds.length||levelIds.some(id=>!Number.isInteger(id)||id<1))throw Error('levelIds должен быть непустым массивом положительных номеров уровней.');
+ if(new Set(levelIds).size!==levelIds.length)throw Error('В levelIds обнаружены повторяющиеся номера уровней.');
+ if(!Number.isInteger(count)||count<4||count>6)throw Error('Для каждого уровня нужно от 4 до 6 кандидатов.');
+ const levels=[],failures=[];
+ for(const id of levelIds){
+  try{
+   const batch=generateCampaignLevel(id,String(seed)+'|LEVEL|'+id,count,overridesByLevel[id]||{});
+   levels.push({levelId:id,profile:batch.settings.profile,seed:batch.seed,candidates:batch.variants,quality:batch.quality});
+  }catch(e){failures.push({levelId:id,error:e.message});}
+ }
+ if(failures.length)throw Error('Кампания не собрана полностью: '+levels.length+'/'+levelIds.length+' уровней. '+failures.map(x=>'Уровень '+x.levelId+': '+x.error).join(' || '));
+ const representatives=levels.map(row=>({levelId:row.levelId,level:row.candidates[0]}));
+ const repeats=[];
+ if(window.NL_GENERATOR_V3_QUALITY)for(let i=0;i<representatives.length;i++)for(let j=i+1;j<representatives.length;j++){
+  const a=representatives[i],b=representatives[j],similarity=window.NL_GENERATOR_V3_QUALITY.similarity(a.level,b.level);
+  if(similarity>=.82)repeats.push({levelA:a.levelId,levelB:b.levelId,similarity});
+ }
+ return {seed:String(seed),levelCount:levels.length,candidateCountPerLevel:count,levels,
+  campaignAudit:{nearDuplicateRepresentativePairs:repeats,checkedPairs:representatives.length*(representatives.length-1)/2,
+   note:'Сравниваются лучшие кандидаты каждого уровня; повтор отмечается для авторского просмотра и не удаляется автоматически.'},
+  status:'all-levels-generated-and-validated'};
+}
+window.NL_GENERATOR_V3_CORE={validateSettings,candidateMechanicPlacement,signalRoute,rotateSolved,generateBatch,generateCampaignLevel,generateCampaign,matchesTargetSides};
 
 })();
