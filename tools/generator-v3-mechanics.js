@@ -64,6 +64,32 @@ function validate(level,options={}){
  const viruses=present.get('virus')||[],antis=present.get('antivirus')||[];
  if(viruses.length&&!antis.length)warnings.push('Есть Virus, но нет Antivirus: заражённая ветка не сможет очиститься.');
  if(antis.length&&!viruses.length)warnings.push('Есть Antivirus без Virus: проверьте, что он нужен в этой задаче.');
+ // Validate state-changing overlays along the actual solved signal routes, not merely by tile counts.
+ if(window.NL_CORE_SIM&&window.NL_GENERATOR_V3_CORE){
+  const solved={...level,tiles:tiles.map(t=>({...t,rot:Number.isInteger(t.sol)?t.sol:t.rot,...(t.t==='gate'?{open:true}:{})}))};
+  const sim=window.NL_CORE_SIM.simulate(solved);
+  const routes=window.NL_GENERATOR_V3_CORE.signalRoute(level,sim);
+  const keyIdOf=t=>{const o=t.over||t.overlay;return Number.isInteger(t.keyId)?t.keyId:(Number.isInteger(o&&o.keyId)?o.keyId:1);};
+  for(const h of hackers){
+   const id=keyIdOf(h),validRoute=routes.some(path=>{
+    const hi=path.indexOf(coord(h.x,h.y));
+    return hi>0&&path.slice(0,hi).some(k=>{const t=map.get(k),o=t&&(t.over||t.overlay);return (o==='key'||o&&o.type==='key')&&keyIdOf(t)===id;});
+   });
+   if(!validRoute)fail('hacker-key-order','Ни один решённый маршрут не доставляет подходящий Key до Hacker.',{x:h.x,y:h.y,keyId:id});
+  }
+  for(const virus of viruses){
+   const vi=coord(virus.x,virus.y);
+   const cleared=antis.some(a=>routes.some(path=>path.indexOf(coord(a.x,a.y))>path.indexOf(vi)&&path.indexOf(vi)>=0));
+   if(!cleared)fail('virus-not-cleared','После Virus не найден Antivirus на том же решённом маршруте.',{x:virus.x,y:virus.y});
+  }
+  for(const a of antis){
+   const ai=coord(a.x,a.y);
+   const followsVirus=viruses.some(v=>routes.some(path=>path.indexOf(ai)>path.indexOf(coord(v.x,v.y))&&path.indexOf(coord(v.x,v.y))>=0));
+   if(!followsVirus)fail('antivirus-before-virus','Antivirus должен следовать после Virus по решённому маршруту.',{x:a.x,y:a.y});
+  }
+ }
+ for(const t of tiles)if(t.locked===true&&Number.isInteger(t.sol)&&t.rot!==t.sol)
+  fail('locked-unsolved-orientation','Заблокированная плитка уже должна иметь правильную ориентацию: игрок не сможет её повернуть.',{x:t.x,y:t.y,rot:t.rot,sol:t.sol});
  const portalErrors=window.NL_CORE_SIM?window.NL_CORE_SIM.validatePortals(level):[];
  for(const e of portalErrors)fail('portal-'+e.type,'Некорректная пара порталов.',e);
  return {valid:errors.length===0,errors,warnings,present:Object.fromEntries([...present].map(([k,v])=>[k,v.length]))};
