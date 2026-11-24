@@ -133,3 +133,10 @@ Base wire shapes are one common language, not separate mechanic unlocks. A mecha
 - These checks were not browser UI tests. The HTML test pages have not yet been confirmed in a real browser.
 
 Important remaining limitation: V3 still obtains its base topology from V2. It does not yet generate Key/Hacker, Locked, Virus/Antivirus or Switch/Gate as part of `generateBatch`; the current placement helper is not integrated. The next major task is to design and implement V3 topology/mechanics integration rather than presenting this wrapper as a finished generator.
+
+
+## 11. Independent V3 topology — initial implementation (24 Nov 2026)
+
+Created `generator-v3-topology.js` and switched `generator-v3-core.js` to call it instead of V2. The new module independently builds a seeded grid tree, chooses boundary endpoints, prunes unused branches, adds requested dead-end branches, converts graph edges into wire tiles, places walls, checks final empty-cell bounds, scrambles rotatable tiles, and checks solved/start states with the authoring simulator.
+
+This is an initial implementation, not a validated milestone yet. No post-switch harness/stress run has been completed. Verify target-side constraints (especially corners), independent recipient branching, empty-cell distributions, false-branch quality, candidate yield, and structural diversity. Portals and special mechanics are not yet supported by this independent topology module. V2 remains unchanged as a reference. Runtime and approved levels remain untouched.
