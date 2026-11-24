@@ -280,12 +280,13 @@ function generateCampaign(levelIds=Array.from({length:50},(_,i)=>i+1),seed='NEON
  }
  if(failures.length)throw Error('Кампания не собрана полностью: '+levels.length+'/'+levelIds.length+' уровней. '+failures.map(x=>'Уровень '+x.levelId+': '+x.error).join(' || '));
  const repeats=[];
+ const signatures=levels.map(row=>row.candidates.map(candidate=>window.NL_GENERATOR_V3_QUALITY?.signature(candidate)));
  let checkedPairs=0;
  if(window.NL_GENERATOR_V3_QUALITY)for(let i=0;i<levels.length;i++)for(let j=i+1;j<levels.length;j++){
   const A=levels[i],B=levels[j];
   for(let ai=0;ai<A.candidates.length;ai++)for(let bi=0;bi<B.candidates.length;bi++){
    checkedPairs++;
-   const similarity=window.NL_GENERATOR_V3_QUALITY.similarity(A.candidates[ai],B.candidates[bi]);
+   const similarity=window.NL_GENERATOR_V3_QUALITY.similaritySignatures(signatures[i][ai],signatures[j][bi]);
    if(similarity>=.82)repeats.push({levelA:A.levelId,candidateA:ai+1,levelB:B.levelId,candidateB:bi+1,similarity});
   }
  }
