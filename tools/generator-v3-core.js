@@ -5,13 +5,19 @@ const coord=(x,y)=>x+','+y;
 const overlay=t=>{const o=t.over||t.overlay;return typeof o==='string'?o:o&&o.type;};
 function signalRoute(level,simResult){
  const map=new Map((level.tiles||[]).map(t=>[coord(t.x,t.y),t]));
- const edges=simResult.edges||[],adj=new Map();
+ const edges=(simResult.edges||[]).slice(),adj=new Map();
+ // Simulator edges begin at the first wire and omit the source-to-first-wire segment.
+ // Reconstruct that initial segment from the source trace so mechanic placement sees the full route.
+ const source=(level.tiles||[]).find(t=>t.t==='source');
+ if(source)for(const tr of simResult.traces||[])if(tr.x===source.x&&tr.y===source.y&&tr.to>=0){
+  const dx=[0,1,0,-1][tr.to],dy=[-1,0,1,0][tr.to];
+  edges.push({ax:source.x,ay:source.y,bx:source.x+dx,by:source.y+dy});
+ }
  for(const e of edges){
   const a=coord(e.ax,e.ay),b=coord(e.bx,e.by);
   if(!adj.has(a))adj.set(a,[]);if(!adj.has(b))adj.set(b,[]);
   adj.get(a).push(b);adj.get(b).push(a);
  }
- const source=(level.tiles||[]).find(t=>t.t==='source');
  if(!source)return [];
  const start=coord(source.x,source.y),queue=[[start]],seen=new Set([start]),paths=[];
  while(queue.length){
