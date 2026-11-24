@@ -293,9 +293,21 @@ function generateCampaign(levelIds=Array.from({length:50},(_,i)=>i+1),seed='NEON
    if(similarity>=.82)repeats.push({levelA:A.levelId,candidateA:ai+1,levelB:B.levelId,candidateB:bi+1,similarity});
   }
  }
+ const progression=[];
+ for(let i=1;i<levels.length;i++){
+  const previous=levels[i-1],current=levels[i];
+  if(current.levelId!==previous.levelId+1)continue;
+  const previousDifficulty=previous.candidates[0].report.metrics.estimatedDifficulty;
+  const currentDifficulty=current.candidates[0].report.metrics.estimatedDifficulty;
+  const delta=currentDifficulty-previousDifficulty;
+  progression.push({fromLevel:previous.levelId,toLevel:current.levelId,previousDifficulty,currentDifficulty,delta,
+   status:delta < -6?'difficulty-drop':delta > 14?'large-difficulty-jump':'steady',
+   warning:delta < -6?'Выбранный кандидат заметно легче предыдущего уровня.':delta > 14?'Скачок сложности может быть слишком резким.':null});
+ }
+ const progressionWarnings=progression.filter(x=>x.warning);
  return {seed:String(seed),levelCount:levels.length,candidateCountPerLevel:count,levels,
-  campaignAudit:{nearDuplicatePairs:repeats,checkedPairs,comparedCandidateCount:levels.reduce((n,l)=>n+l.candidates.length,0),
-   note:'Сравниваются все кандидаты между близкими уровнями (в пределах 5 уровней), а лучшие кандидаты — по всей кампании; повтор отмечается для авторского просмотра и не удаляется автоматически.'},
+  campaignAudit:{progression,progressionWarnings,nearDuplicatePairs:repeats,checkedPairs,comparedCandidateCount:levels.reduce((n,l)=>n+l.candidates.length,0),
+   note:'Контроль роста сложности сравнивает оценки лучших кандидатов соседних уровней. Падение более 6 пунктов и скачок более 14 отмечаются для ручного пересмотра; генерация не блокируется.'},
   status:'all-levels-generated-and-validated'};
 }
 window.NL_GENERATOR_V3_CORE={validateSettings,candidateMechanicPlacement,signalRoute,rotateSolved,generateBatch,generateCampaignLevel,generateCampaign,matchesTargetSides};
