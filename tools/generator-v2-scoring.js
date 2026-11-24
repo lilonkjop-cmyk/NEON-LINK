@@ -15,23 +15,23 @@ const PROFILES = {
   13: {
     levelId:13, label:'Переплетение дорог', goal:'Добавить визуальное пересечение без электрического соединения.',
     targetMin:42, targetMax:58,
-    settings:{cols:6,rows:5,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:3,wallCount:1,falseBranchCount:1,falseBranchLength:3,cycleCount:0,falseCrossingCount:1,scramblePercent:43}
+    settings:{cols:6,rows:5,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:3,wallCount:1,falseBranchCount:1,falseBranchLength:3,cycleCount:0,falseCrossingCount:0,scramblePercent:43}
   },
   14: {
     levelId:14, label:'Несколько решений на поле', goal:'Увеличить длину и количество тупиковых ложных веток.',
     targetMin:55, targetMax:66,
-    settings:{cols:7,rows:6,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:4,wallCount:1,falseBranchCount:2,falseBranchLength:3,cycleCount:0,falseCrossingCount:1,scramblePercent:48}
+    settings:{cols:7,rows:6,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:4,wallCount:1,falseBranchCount:2,falseBranchLength:3,cycleCount:0,falseCrossingCount:0,scramblePercent:48}
   },
   15: {
     levelId:15, label:'Финал пятёрки', goal:'Усложнить схему вторым независимым пересечением и большим полем.',
     targetMin:68, targetMax:80,
-    settings:{cols:8,rows:6,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:5,wallCount:2,falseBranchCount:2,falseBranchLength:3,cycleCount:0,falseCrossingCount:2,scramblePercent:52}
+    settings:{cols:8,rows:6,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:5,wallCount:2,falseBranchCount:2,falseBranchLength:3,cycleCount:0,falseCrossingCount:0,scramblePercent:52}
   },
   16:{levelId:16,label:'Первый портал',goal:'Освоить одну пару порталов как замену обхода стены.',targetMin:30,targetMax:45,settings:{cols:7,rows:5,targetCount:2,sourceSide:'random',emptyCount:2,wallCount:1,falseBranchCount:0,falseBranchLength:3,cycleCount:0,falseCrossingCount:0,portalsEnabled:true,portalPairCount:1,falsePortalEnabled:false,scramblePercent:38}},
   17:{levelId:17,label:'Ложный выход',goal:'Одна пара порталов и ложная ветка.',targetMin:40,targetMax:55,settings:{cols:8,rows:6,targetCount:2,sourceSide:'random',emptyCount:3,wallCount:1,falseBranchCount:1,falseBranchLength:3,cycleCount:0,falseCrossingCount:0,portalsEnabled:true,portalPairCount:1,falsePortalEnabled:true,scramblePercent:44}},
   18:{levelId:18,label:'Портальная практика',goal:'Одна обязательная пара и дополнительная ложная ветка.',targetMin:50,targetMax:65,settings:{cols:8,rows:6,targetCount:2,sourceSide:'random',emptyCount:3,wallCount:1,falseBranchCount:1,falseBranchLength:3,cycleCount:0,falseCrossingCount:0,portalsEnabled:true,portalPairCount:1,falsePortalEnabled:true,scramblePercent:49}},
   19:{levelId:19,label:'Два цвета',goal:'Две пары порталов и два получателя.',targetMin:52,targetMax:64,settings:{cols:9,rows:7,targetCount:2,sourceSide:'random',emptyCount:4,wallCount:1,falseBranchCount:2,falseBranchLength:3,cycleCount:0,falseCrossingCount:0,portalsEnabled:true,portalPairCount:2,falsePortalEnabled:true,scramblePercent:54}},
-  20:{levelId:20,label:'Портальный мини-босс',goal:'Две пары порталов, получатели и крестовины.',targetMin:62,targetMax:78,settings:{cols:10,rows:7,targetCount:2,sourceSide:'random',emptyCount:4,wallCount:2,falseBranchCount:2,falseBranchLength:3,cycleCount:0,falseCrossingCount:1,portalsEnabled:true,portalPairCount:2,falsePortalEnabled:true,scramblePercent:60}}
+  20:{levelId:20,label:'Портальный мини-босс',goal:'Две пары порталов, получатели и крестовины.',targetMin:62,targetMax:78,settings:{cols:10,rows:7,targetCount:2,sourceSide:'random',emptyCount:4,wallCount:2,falseBranchCount:2,falseBranchLength:3,cycleCount:0,falseCrossingCount:0,portalsEnabled:true,portalPairCount:2,falsePortalEnabled:true,scramblePercent:60}}
 };
 
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
@@ -101,7 +101,10 @@ function analyze(level){
   const turns=rotatable.reduce((n,t)=>n+clockwiseTurns(t),0);
   const tilesNeedingTurns=rotatable.filter(t=>clockwiseTurns(t)>0).length;
   const cycles=topology.cycleCount;
-  const crossings=(d.falseCrossings||[]).length;
+  const crossingCheck=sim.validateCrossings?sim.validateCrossings(level,solved):{valid:!(level.tiles||[]).some(t=>t.t==='cross'),crossings:[],errors:[]};
+  const realCrossings=crossingCheck.crossings.filter(x=>x.activeAxes.length===2).length;
+  const invalidCrossings=crossingCheck.errors.length;
+  const crossings=realCrossings;
   const tees=Number(d.teeCount??level.tiles.filter(t=>t.t==='tee').length)||0;
   const crosses=Number(d.crossCount??level.tiles.filter(t=>t.t==='cross').length)||0;
   const walls=level.tiles.filter(t=>t.t==='obstacle').length;
@@ -128,6 +131,7 @@ function analyze(level){
   const profile=PROFILES[Number(level.id)]||null;
   const warnings=[];
   if(!solved.won)warnings.push('Решение не подтверждено симулятором.');
+  if(invalidCrossings)warnings.push('Крестовина без двух работающих осей: '+invalidCrossings+'.');
   if(cycles!==0)warnings.push('В активной сети обнаружены циклы: '+cycles+'.');
   if(topology.pathCounts.some(n=>n!==1))warnings.push('Для каждого получателя должен существовать ровно один простой путь от Wi-Fi.');
   if(targets>1&&!topology.targetsIndependent)warnings.push('Получатели не образуют две независимые ветки.');
@@ -145,8 +149,8 @@ function analyze(level){
   }
   return {
     score,fit,profileRange:profile?{min:profile.targetMin,max:profile.targetMax}:null,
-    solved:!!solved.won,startSolved:!!start.won,validTopology:solved.won&&topology.tree&&topology.pathCounts.every(n=>n===1)&&(targets<=1||topology.targetsIndependent)&&topology.nonEssentialTiles===0,
-    metrics:{routeLength:round(routeLength),routeTiles:routeCoords.size,rotatableTiles:rotatable.length,scrambledTiles:scrambled,requiredQuarterTurns:turns,tilesNeedingTurns,targetDistances:topology.targetDistances,sharedRouteEdges:topology.sharedEdges,independentRoutes:topology.independentRoutes,cycleCount:topology.cycleCount,pathCounts:topology.pathCounts,targetsIndependent:topology.targetsIndependent,requiredTiles:topology.requiredTiles,nonEssentialTiles:topology.nonEssentialTiles,branchDepth:topology.branchDepth,targetSpacing:topology.targetSpacing,cycles,falseBranches:branchPaths.length,falseBranchLengthTotal:branchLengthTotal,falseCrossings:crossings,portalPairs:Number(d.portalPairCount)||0,falsePortalEnabled:!!d.falsePortalEnabled,tees,crosses,recipients:targets,walls,decorativeStubs,boardArea:area},
+    solved:!!solved.won,startSolved:!!start.won,validTopology:solved.won&&invalidCrossings===0&&topology.tree&&topology.pathCounts.every(n=>n===1)&&(targets<=1||topology.targetsIndependent)&&topology.nonEssentialTiles===0,
+    metrics:{routeLength:round(routeLength),routeTiles:routeCoords.size,rotatableTiles:rotatable.length,scrambledTiles:scrambled,requiredQuarterTurns:turns,tilesNeedingTurns,targetDistances:topology.targetDistances,sharedRouteEdges:topology.sharedEdges,independentRoutes:topology.independentRoutes,cycleCount:topology.cycleCount,pathCounts:topology.pathCounts,targetsIndependent:topology.targetsIndependent,requiredTiles:topology.requiredTiles,nonEssentialTiles:topology.nonEssentialTiles,branchDepth:topology.branchDepth,targetSpacing:topology.targetSpacing,cycles,falseBranches:branchPaths.length,falseBranchLengthTotal:branchLengthTotal,falseCrossings:Number((d.falseCrossings||[]).length),realCrossings,invalidCrossings,portalPairs:Number(d.portalPairCount)||0,falsePortalEnabled:!!d.falsePortalEnabled,tees,crosses,recipients:targets,walls,decorativeStubs,boardArea:area},
     components:Object.fromEntries(Object.entries(components).map(([k,v])=>[k,round(v)])),
     warnings
   };
