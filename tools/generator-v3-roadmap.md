@@ -233,3 +233,15 @@ Programmatic harness against current GitHub source files:
 - Regression checks for quality ranking and campaign-wide audit were added to `generator-v3-foundation-tests.html`. The HTML test page was not launched in a browser.
 
 Next work: improve logical diagnostics (mechanic-specific path/state checks, target reachability, locked-tile start/solution behavior), strengthen duplicate detection across all candidate alternatives rather than only top-ranked representatives, and calibrate difficulty/interaction metrics against human playtests. A human-facing visual editor/previewer is deliberately deferred. Runtime and approved levels 1–20 remain untouched.
+
+
+## Scope correction — 24 Nov 2026
+
+The generator is an authoring tool, not an autonomous game designer. The scope is deliberately reduced to:
+1. Generate 4–6 valid candidates per requested level from deterministic seeds and campaign profiles.
+2. Run mandatory logical/structural validation, including mechanic semantics and solvability.
+3. Compare estimated difficulty of the selected candidates across adjacent campaign levels and flag only sharp drops/jumps for human review.
+
+Do not continue building novelty scoring, structural duplicate dashboards, readability scoring, interaction-load ranking, or broad "fun/interest" heuristics unless the user explicitly asks. The standalone quality-analysis file may remain as parked reference code, but it is no longer part of the core generation pipeline. Do not spend time on a visual editor yet.
+
+Immediate priority is to start authoring the actual campaign: generate small batches, inspect/select candidates, and only then save approved level data under the user's explicit direction. The progression audit is advisory and never blocks generation. Existing runtime and approved levels 1–20 remain protected.
