@@ -284,7 +284,10 @@ function generateCampaign(levelIds=Array.from({length:50},(_,i)=>i+1),seed='NEON
  let checkedPairs=0;
  if(window.NL_GENERATOR_V3_QUALITY)for(let i=0;i<levels.length;i++)for(let j=i+1;j<levels.length;j++){
   const A=levels[i],B=levels[j];
-  for(let ai=0;ai<A.candidates.length;ai++)for(let bi=0;bi<B.candidates.length;bi++){
+  const compareAllAlternatives=Math.abs(A.levelId-B.levelId)<=5;
+  const aIndices=compareAllAlternatives?A.candidates.map((_,n)=>n):[0];
+  const bIndices=compareAllAlternatives?B.candidates.map((_,n)=>n):[0];
+  for(const ai of aIndices)for(const bi of bIndices){
    checkedPairs++;
    const similarity=window.NL_GENERATOR_V3_QUALITY.similaritySignatures(signatures[i][ai],signatures[j][bi]);
    if(similarity>=.82)repeats.push({levelA:A.levelId,candidateA:ai+1,levelB:B.levelId,candidateB:bi+1,similarity});
@@ -292,7 +295,7 @@ function generateCampaign(levelIds=Array.from({length:50},(_,i)=>i+1),seed='NEON
  }
  return {seed:String(seed),levelCount:levels.length,candidateCountPerLevel:count,levels,
   campaignAudit:{nearDuplicatePairs:repeats,checkedPairs,comparedCandidateCount:levels.reduce((n,l)=>n+l.candidates.length,0),
-   note:'Сравниваются все пары кандидатов между разными уровнями; повтор отмечается для авторского просмотра и не удаляется автоматически.'},
+   note:'Сравниваются все кандидаты между близкими уровнями (в пределах 5 уровней), а лучшие кандидаты — по всей кампании; повтор отмечается для авторского просмотра и не удаляется автоматически.'},
   status:'all-levels-generated-and-validated'};
 }
 window.NL_GENERATOR_V3_CORE={validateSettings,candidateMechanicPlacement,signalRoute,rotateSolved,generateBatch,generateCampaignLevel,generateCampaign,matchesTargetSides};
