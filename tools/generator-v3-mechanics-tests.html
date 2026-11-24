@@ -8,6 +8,10 @@ check('Rejects mechanics before their unlock level',(()=>{try{c.validateSettings
 check('Accepts a valid campaign profile',c.validateSettings({levelId:21,targetCount:2,targetSides:['right','bottom']}).profile.levelId===21);
 check('Signal path extraction returns arrays',Array.isArray(c.signalRoute({tiles:[]},{edges:[]})));
 check('Locked helper rejects endpoint tiles',(()=>{try{NL_GENERATOR_V3_MECHANICS.setLocked({t:'target'});return false}catch(e){return true}})());
+check('Auto empty mode is the default',c.validateSettings({levelId:11}).emptyMode==='auto');
+check('Exact empty mode requires an exact count',(()=>{try{c.validateSettings({levelId:11,emptyMode:'exact'});return false}catch(e){return true}})());
+check('Range empty mode validates min and max',(()=>{try{c.validateSettings({levelId:11,emptyMode:'range',emptyMin:2,emptyMax:5});return true}catch(e){return false}})());
+check('Rejects an inverted empty range',(()=>{try{c.validateSettings({levelId:11,emptyMode:'range',emptyMin:5,emptyMax:2});return false}catch(e){return true}})());
 check('Portal overlay forbidden',(()=>{try{NL_GENERATOR_V3_MECHANICS.applyOverlay({t:'portal'},'key');return false}catch(e){return true}})());
 const n=checks.filter(x=>!x).length,el=document.querySelector('#summary');el.textContent=(n?'FAILED ':'PASSED ')+(checks.length-n)+' / '+checks.length+' checks';el.className=n?'fail':'pass';
 })();
