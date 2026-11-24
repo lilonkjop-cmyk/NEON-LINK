@@ -82,7 +82,7 @@ function make(settings,seed){
    portalPairs.push({id,a:xy(a,c),b:xy(b,c),ends:[xy(cellA,c),xy(cellB,c)],distance});
   }
  }
- const reserved=new Set(p.nodes),free=shuffle(Array.from({length:n},(_,i)=>i).filter(i=>!reserved.has(i)),r);
+ const free=shuffle(Array.from({length:n},(_,i)=>i).filter(i=>!reserved.has(i)),r);
   if(free.length<settings.wallCount)continue;
   const walls=free.slice(0,settings.wallCount);for(const i of walls)put(i,{t:'obstacle'});
   const empty=tiles.filter(t=>t.t==='empty').length,bounds=settings.emptyBounds;
