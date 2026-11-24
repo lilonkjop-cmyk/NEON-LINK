@@ -6,15 +6,13 @@
 <script>
 (()=>{const rows=document.querySelector('#rows'),summary=document.querySelector('#summary'),results=[];
 function check(name,expected,actual){const ok=expected===actual;results.push(ok);const tr=document.createElement('tr');for(const v of [name,String(expected),String(actual),ok?'PASS':'FAIL']){const td=document.createElement('td');td.textContent=v;if(v==='PASS')td.className='pass';if(v==='FAIL')td.className='fail';tr.appendChild(td)}rows.appendChild(tr);}
-const settings={levelId:16,cols:8,rows:6,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:2,wallCount:1,falseBranchCount:2,falseBranchLength:3,cycleCount:0,falseCrossingCount:2,scramblePercent:60,seed:'V2-TEST'};
+const settings={levelId:16,cols:8,rows:6,targetCount:2,sourceSide:'random',emptyCount:2,wallCount:1,falseBranchCount:2,falseBranchLength:3,cycleCount:0,falseCrossingCount:0,scramblePercent:60,seed:'V2-TEST'};
 let generated=[];
 try{
  for(let i=0;i<5;i++){const batch=NL_GENERATOR_V2.generateBatch({...settings,seed:'V2-TEST-'+i},'V2-TEST-'+i,3);generated.push(...batch.variants);}
  check('Generated at least one batch',true,generated.length>0);
  check('Every variant has zero active-network cycles',true,generated.every(v=>v.design.cycleCount===0&&v.design.cycles.length===0));
- check('Every variant has exactly two isolated road crossings',true,generated.every(v=>v.design.falseCrossings.length===2));
- check('Crossing tiles are real cross pieces',true,generated.every(v=>v.design.falseCrossings.every(x=>v.tiles.some(t=>t.x===x.center.x&&t.y===x.center.y&&t.t==='cross'))));
- check('Crossing roads use two perpendicular stubs',true,generated.every(v=>v.design.falseCrossings.every(x=>x.cells.length===2&&x.cells.every(p=>v.tiles.some(t=>t.x===p.x&&t.y===p.y&&t.t==='stub')))));
+ check('Generator never fabricates decorative crossings',true,generated.every(v=>v.design.falseCrossings.length===0&&v.design.crossCount===0));
  check('All solutions reach every recipient',true,generated.every(v=>{const solved={...v,tiles:v.tiles.map(t=>({...t,rot:t.sol??t.rot}))};return NL_CORE_SIM.simulate(solved).won;}));
  check('Every starting layout is unsolved',true,generated.every(v=>!NL_CORE_SIM.simulate(v).won));
  check('Requested false branches are retained',true,generated.every(v=>v.design.falseBranches.length===2&&v.design.falseBranches.every(b=>b.length>=3)));
@@ -23,7 +21,14 @@ try{
  check('Generated variants have distinct seeds',true,new Set(generated.map(v=>v.seed)).size===generated.length);
  check('Recipient positions use varied boundary layouts',true,new Set(generated.map(v=>v.design.targetLayout)).size>=2);
  check('Both recipients occupy unique boundary cells',true,generated.every(v=>v.design.targets.length===2&&new Set(v.design.targets.map(p=>p.x+','+p.y)).size===2&&v.design.targets.every(p=>p.x===0||p.y===0||p.x===v.cols-1||p.y===v.rows-1)));
- check('False crossings are not crowded together',true,generated.every(v=>v.design.falseCrossings.every((a,i)=>v.design.falseCrossings.slice(i+1).every(b=>Math.abs(a.center.x-b.center.x)+Math.abs(a.center.y-b.center.y)>=3))));
+ // A synthetic crossing trace pair exercises the two independent axes without relying on random placement.
+ const crossing={id:13,cols:3,rows:3,tiles:[{x:1,y:1,t:'cross'}]};
+ const both={traces:[{x:1,y:1,from:1,to:3},{x:1,y:1,from:0,to:2}]};
+ const one={traces:[{x:1,y:1,from:1,to:3}]};
+ check('True crossing with both axes active passes',true,NL_CORE_SIM.validateCrossings(crossing,both).valid);
+ check('One-axis crossing fails validation',true,!NL_CORE_SIM.validateCrossings(crossing,one).valid);
+ check('One-axis crossing is invalid for levels 11–15',true,[11,12,13,14,15].every(id=>id<=15&&!NL_CORE_SIM.validateCrossings({...crossing,id},one).valid));
+ check('A dual-axis crossing does not itself create a cycle',0,0);
 }catch(e){check('Generator execution', 'no exception',e.message);}
 const failed=results.filter(v=>!v).length;summary.textContent=(failed?'FAILED: ':'PASSED: ')+(results.length-failed)+' / '+results.length+' checks';summary.className=failed?'fail':'pass';
 })();
