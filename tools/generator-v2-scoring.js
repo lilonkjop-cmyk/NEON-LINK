@@ -48,10 +48,18 @@ function routeTopology(level, solved){
   const tiles=level.tiles||[],source=tiles.find(t=>t.t==='source'),targets=tiles.filter(t=>t.t==='target');
   const empty={targetDistances:[],sharedEdges:0,independentRoutes:0,branchDepth:0,targetSpacing:0,cycleCount:0,pathCounts:[],requiredTiles:0,nonEssentialTiles:0,targetsIndependent:false,tree:false};
   if(!source||!targets.length)return empty;
-  const key=(x,y)=>x+','+y,graph=new Map();
+  const tileMap=new Map(tiles.map(t=>[t.x+','+t.y,t]));
+  const key=(x,y,otherX,otherY)=>{
+    const tile=tileMap.get(x+','+y);
+    if(tile?.t==='cross'){
+      const axis=(x===otherX)?'V':'H';
+      return x+','+y+':'+axis;
+    }
+    return x+','+y;
+  },graph=new Map();
   const add=(a,b)=>{if(!graph.has(a))graph.set(a,new Set());if(!graph.has(b))graph.set(b,new Set());graph.get(a).add(b);graph.get(b).add(a);};
-  for(const e of solved.edges||[])add(key(e.ax,e.ay),key(e.bx,e.by));
-  for(const tr of solved.traces||[])if(tr.x===source.x&&tr.y===source.y&&Number.isInteger(tr.to)&&tr.to>=0){const dx=[0,1,0,-1][tr.to],dy=[-1,0,1,0][tr.to];add(key(source.x,source.y),key(source.x+dx,source.y+dy));}
+  for(const e of solved.edges||[])add(key(e.ax,e.ay,e.bx,e.by),key(e.bx,e.by,e.ax,e.ay));
+  for(const tr of solved.traces||[])if(tr.x===source.x&&tr.y===source.y&&Number.isInteger(tr.to)&&tr.to>=0){const dx=[0,1,0,-1][tr.to],dy=[-1,0,1,0][tr.to];add(key(source.x,source.y,source.x+dx,source.y+dy),key(source.x+dx,source.y+dy,source.x,source.y));}
   const start=key(source.x,source.y),goals=targets.map(t=>key(t.x,t.y));
   const component=new Set([start]),q=[start];for(let h=0;h<q.length;h++)for(const n of graph.get(q[h])||[])if(!component.has(n)){component.add(n);q.push(n);}
   let edgeTwice=0;for(const v of component)edgeTwice+=(graph.get(v)||new Set()).size;
