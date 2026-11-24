@@ -40,52 +40,34 @@ function getProfile(levelId){
 }
 
 function routeTopology(level, solved){
-  const tiles=level.tiles||[];
-  const source=tiles.find(t=>t.t==='source');
-  const targets=tiles.filter(t=>t.t==='target');
-  if(!source||!targets.length)return {targetDistances:[],sharedEdges:0,independentRoutes:0,branchDepth:0,targetSpacing:0};
-  const key=(x,y)=>x+','+y;
-  const graph=new Map();
-  function addEdge(a,b){
-    if(!graph.has(a))graph.set(a,new Set());
-    if(!graph.has(b))graph.set(b,new Set());
-    graph.get(a).add(b);graph.get(b).add(a);
+  const tiles=level.tiles||[],source=tiles.find(t=>t.t==='source'),targets=tiles.filter(t=>t.t==='target');
+  const empty={targetDistances:[],sharedEdges:0,independentRoutes:0,branchDepth:0,targetSpacing:0,cycleCount:0,pathCounts:[],requiredTiles:0,nonEssentialTiles:0,targetsIndependent:false,tree:false};
+  if(!source||!targets.length)return empty;
+  const key=(x,y)=>x+','+y,graph=new Map();
+  const add=(a,b)=>{if(!graph.has(a))graph.set(a,new Set());if(!graph.has(b))graph.set(b,new Set());graph.get(a).add(b);graph.get(b).add(a);};
+  for(const e of solved.edges||[])add(key(e.ax,e.ay),key(e.bx,e.by));
+  for(const tr of solved.traces||[])if(tr.x===source.x&&tr.y===source.y&&Number.isInteger(tr.to)&&tr.to>=0){const dx=[0,1,0,-1][tr.to],dy=[-1,0,1,0][tr.to];add(key(source.x,source.y),key(source.x+dx,source.y+dy));}
+  const start=key(source.x,source.y),goals=targets.map(t=>key(t.x,t.y));
+  const component=new Set([start]),q=[start];for(let h=0;h<q.length;h++)for(const n of graph.get(q[h])||[])if(!component.has(n)){component.add(n);q.push(n);}
+  let edgeTwice=0;for(const v of component)edgeTwice+=(graph.get(v)||new Set()).size;
+  const cycleCount=Math.max(0,Math.round(edgeTwice/2)-component.size+1),tree=cycleCount===0;
+  function countPaths(goal,blocked=null){
+    const memo=new Map(),visiting=new Set();
+    function walk(v){if(v===goal)return 1;if(blocked&&blocked.has(v))return 0;if(visiting.has(v))return 3;if(memo.has(v))return memo.get(v);visiting.add(v);let total=0;for(const n of graph.get(v)||[])if(component.has(n)&&n!==blocked?.parent)total=Math.min(3,total+walk(n));visiting.delete(v);memo.set(v,total);return total;}
+    // Count simple paths exactly up to 3; avoid revisiting vertices on each path.
+    let count=0;function dfs(v,seen){if(count>=3)return;if(v===goal){count++;return;}for(const n of graph.get(v)||[])if(component.has(n)&&!seen.has(n)){seen.add(n);dfs(n,seen);seen.delete(n);}}
+    dfs(start,new Set([start]));return count;
   }
-  for(const edge of solved.edges||[])addEdge(key(edge.ax,edge.ay),key(edge.bx,edge.by));
-  // The simulator records the source's outgoing trace separately from its edge list.
-  for(const trace of solved.traces||[]){
-    if(trace.x!==source.x||trace.y!==source.y||!Number.isInteger(trace.to)||trace.to<0)continue;
-    const dx=[0,1,0,-1][trace.to],dy=[-1,0,1,0][trace.to];
-    addEdge(key(source.x,source.y),key(source.x+dx,source.y+dy));
-  }
-  const start=key(source.x,source.y);
-  function pathTo(target){
-    const goal=key(target.x,target.y),parent=new Map([[start,null]]),queue=[start];
-    for(let h=0;h<queue.length&&!parent.has(goal);h++){
-      const v=queue[h];
-      for(const n of graph.get(v)||[])if(!parent.has(n)){parent.set(n,v);queue.push(n);}
-    }
-    if(!parent.has(goal))return [];
-    const path=[];for(let v=goal;v!==null;v=parent.get(v))path.push(v);
-    return path.reverse();
-  }
-  const paths=targets.map(pathTo),edgeSet=path=>new Set(path.slice(1).map((v,i)=>[path[i],v].sort().join('|')));
-  const sets=paths.map(edgeSet);
-  let shared=0;
-  if(sets.length>1)for(const e of sets[0])if(sets.slice(1).every(s=>s.has(e)))shared++;
-  const distances=paths.map(p=>Math.max(0,p.length-1));
-  const positions=targets.map(t=>({x:t.x,y:t.y}));
-  let spacing=0;
-  for(let i=0;i<positions.length;i++)for(let j=i+1;j<positions.length;j++)
-    spacing=Math.max(spacing,Math.abs(positions[i].x-positions[j].x)+Math.abs(positions[i].y-positions[j].y));
-  const first=paths[0]||[];
-  let branchDepth=0;
-  if(paths.length>1&&shared>0){
-    const common=new Set(first);
-    for(const p of paths.slice(1))for(const v of [...common])if(!p.includes(v))common.delete(v);
-    branchDepth=Math.max(0,common.size-1);
-  }
-  return {targetDistances:distances,sharedEdges:shared,independentRoutes:shared===0&&paths.length>1?paths.length:1,branchDepth,targetSpacing:spacing};
+  function shortest(goal){const parent=new Map([[start,null]]),queue=[start];for(let h=0;h<queue.length&&!parent.has(goal);h++)for(const n of graph.get(queue[h])||[])if(!parent.has(n)){parent.set(n,queue[h]);queue.push(n);}if(!parent.has(goal))return[];const p=[];for(let v=goal;v!==null;v=parent.get(v))p.push(v);return p.reverse();}
+  const paths=goals.map(shortest),pathCounts=goals.map(countPaths),distances=paths.map(p=>Math.max(0,p.length-1));
+  const routeNodes=new Set(paths.flat()),positions=targets.map(t=>({x:t.x,y:t.y}));
+  let spacing=0;for(let i=0;i<positions.length;i++)for(let j=i+1;j<positions.length;j++)spacing=Math.max(spacing,Math.abs(positions[i].x-positions[j].x)+Math.abs(positions[i].y-positions[j].y));
+  let shared=0;if(paths.length>1){const first=new Set(paths[0].slice(1).map((v,i)=>[v,paths[0][i]].sort().join('|')));for(const e of first)if(paths.slice(1).every(p=>new Set(p.slice(1).map((v,i)=>[v,p[i]].sort().join('|'))).has(e)))shared++;}
+  const common=paths.length>1?paths[0].filter(v=>paths.slice(1).every(p=>p.includes(v))):[];
+  const branchDepth=Math.max(0,common.length-1);
+  const targetsIndependent=targets.length===2&&paths.every(p=>p.length>0)&&!paths[0].includes(goals[1])&&!paths[1].includes(goals[0])&&common.length>=2&&common.length<Math.min(paths[0].length,paths[1].length);
+  let nonEssential=0;for(const v of routeNodes){const blocked=new Set([v]);const seen=new Set([start]),queue=[start];for(let h=0;h<queue.length;h++)for(const n of graph.get(queue[h])||[])if(!blocked.has(n)&&!seen.has(n)){seen.add(n);queue.push(n);}if(goals.some(g=>!seen.has(g)))continue;nonEssential++;}
+  return {targetDistances:distances,sharedEdges:shared,independentRoutes:targets.length===2&&targetsIndependent?2:1,branchDepth,targetSpacing:spacing,cycleCount,pathCounts,requiredTiles:routeNodes.size-nonEssential,nonEssentialTiles:nonEssential,targetsIndependent,tree};
 }
 function clockwiseTurns(tile){
   if(!Number.isInteger(tile.rot)||!Number.isInteger(tile.sol))return 0;
@@ -113,7 +95,7 @@ function analyze(level){
   const topology=routeTopology(level,solved);
   const turns=rotatable.reduce((n,t)=>n+clockwiseTurns(t),0);
   const tilesNeedingTurns=rotatable.filter(t=>clockwiseTurns(t)>0).length;
-  const cycles=Number(d.cycleCount??(d.cycles||[]).length)||0;
+  const cycles=topology.cycleCount;
   const crossings=(d.falseCrossings||[]).length;
   const tees=Number(d.teeCount??level.tiles.filter(t=>t.t==='tee').length)||0;
   const crosses=Number(d.crossCount??level.tiles.filter(t=>t.t==='cross').length)||0;
@@ -140,6 +122,10 @@ function analyze(level){
   const profile=PROFILES[Number(level.id)]||null;
   const warnings=[];
   if(!solved.won)warnings.push('Решение не подтверждено симулятором.');
+  if(cycles!==0)warnings.push('В активной сети обнаружены циклы: '+cycles+'.');
+  if(topology.pathCounts.some(n=>n!==1))warnings.push('Для каждого получателя должен существовать ровно один простой путь от Wi-Fi.');
+  if(targets>1&&!topology.targetsIndependent)warnings.push('Получатели не образуют две независимые ветки.');
+  if(topology.nonEssentialTiles>0)warnings.push('Есть необязательные плитки на решающих маршрутах: '+topology.nonEssentialTiles+'.');
   if(start.won)warnings.push('Стартовая раскладка уже решена.');
   if(decorativeStubs>0)warnings.push('Есть неиспользуемые одиночные проводные фрагменты: '+decorativeStubs+'.');
   if(cycles>=3)warnings.push('Много циклов: проверь, не появились ли слишком лёгкие обходы.');
@@ -153,8 +139,8 @@ function analyze(level){
   }
   return {
     score,fit,profileRange:profile?{min:profile.targetMin,max:profile.targetMax}:null,
-    solved:!!solved.won,startSolved:!!start.won,
-    metrics:{routeLength:round(routeLength),routeTiles:routeCoords.size,rotatableTiles:rotatable.length,scrambledTiles:scrambled,requiredQuarterTurns:turns,tilesNeedingTurns,targetDistances:topology.targetDistances,sharedRouteEdges:topology.sharedEdges,independentRoutes:topology.independentRoutes,branchDepth:topology.branchDepth,targetSpacing:topology.targetSpacing,cycles,falseBranches:branchPaths.length,falseBranchLengthTotal:branchLengthTotal,falseCrossings:crossings,tees,crosses,recipients:targets,walls,decorativeStubs,boardArea:area},
+    solved:!!solved.won,startSolved:!!start.won,validTopology:solved.won&&topology.tree&&topology.pathCounts.every(n=>n===1)&&(targets<=1||topology.targetsIndependent)&&topology.nonEssentialTiles===0,
+    metrics:{routeLength:round(routeLength),routeTiles:routeCoords.size,rotatableTiles:rotatable.length,scrambledTiles:scrambled,requiredQuarterTurns:turns,tilesNeedingTurns,targetDistances:topology.targetDistances,sharedRouteEdges:topology.sharedEdges,independentRoutes:topology.independentRoutes,cycleCount:topology.cycleCount,pathCounts:topology.pathCounts,targetsIndependent:topology.targetsIndependent,requiredTiles:topology.requiredTiles,nonEssentialTiles:topology.nonEssentialTiles,branchDepth:topology.branchDepth,targetSpacing:topology.targetSpacing,cycles,falseBranches:branchPaths.length,falseBranchLengthTotal:branchLengthTotal,falseCrossings:crossings,tees,crosses,recipients:targets,walls,decorativeStubs,boardArea:area},
     components:Object.fromEntries(Object.entries(components).map(([k,v])=>[k,round(v)])),
     warnings
   };
