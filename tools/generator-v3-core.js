@@ -217,8 +217,8 @@ function generateBatch(input,seed,count=4){
  const requested=new Set(settings.mechanics||[]);
  const wantsSwitchGate=requested.has('switches')||requested.has('gates');
  if(wantsSwitchGate&&!(requested.has('switches')&&requested.has('gates')))throw Error('Switch и Gate должны запрашиваться вместе: это одна связанная механика.');
- if(requested.has('hackers'))requested.add('keys');
- if(requested.has('antivirus')&&!requested.has('virus'))throw Error('Antivirus без Virus не создаёт полноценную задачу; добавь virus.');
+ if(requested.has('hackers')||requested.has('keys')){requested.add('keys');requested.add('hackers');}
+ if(requested.has('virus')||requested.has('antivirus')){requested.add('virus');requested.add('antivirus');}
  if(requested.has('portals'))throw Error('Порталы пока не интегрированы в независимую V3-топологию. Остальные механики доступны.');
  const root=String(seed??settings.seed),variants=[],errors=[];
  for(let i=0;i<count;i++){
