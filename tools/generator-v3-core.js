@@ -208,7 +208,12 @@ function generateBatch(input,seed,count=4){
  const settings=validateSettings(input);
  if(!window.NL_GENERATOR_V3_TOPOLOGY)throw Error('Для базовой топологии требуется подключить generator-v3-topology.js.');
  if(!Number.isInteger(count)||count<4||count>6)throw Error('V3 возвращает от 4 до 6 вариантов.');
- if(settings.mechanics&&settings.mechanics.length)throw Error('Размещение механик пока не подключено к пакетному генератору. Запрошено: '+settings.mechanics.join(', ')+'.');
+ const requested=new Set(settings.mechanics||[]);
+ const wantsSwitchGate=requested.has('switches')||requested.has('gates');
+ if(wantsSwitchGate&&!(requested.has('switches')&&requested.has('gates')))throw Error('Switch и Gate должны запрашиваться вместе: это одна связанная механика.');
+ if(requested.has('hackers'))requested.add('keys');
+ if(requested.has('antivirus')&&!requested.has('virus'))throw Error('Antivirus без Virus не создаёт полноценную задачу; добавь virus.');
+ if(requested.has('portals'))throw Error('Порталы пока не интегрированы в независимую V3-топологию. Остальные механики доступны.');
  const root=String(seed??settings.seed),variants=[],errors=[];
  for(let i=0;i<count;i++){
   let candidate=null,lastError=null;
