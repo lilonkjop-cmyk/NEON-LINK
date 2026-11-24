@@ -2,14 +2,17 @@
 'use strict';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const round=v=>Math.round(v*10)/10;
+const signatureCache=new WeakMap();
 function signature(level){
+ if(level&&typeof level==='object'&&signatureCache.has(level))return signatureCache.get(level);
  const tiles=(level.tiles||[]).filter(t=>!['empty','obstacle'].includes(t.t));
  const tokens=tiles.map(t=>[t.x,t.y,t.t,t.t==='portal'?'portal':(t.over?.type||t.overlay?.type||''),t.t==='portal'?String(t.portalId||''):''].join(':')).sort();
  const mechanics=[...new Set((level.report?.mechanics||[]).slice().sort())];
- return {key:level.cols+'x'+level.rows+'|'+tokens.join(';')+'|'+mechanics.join(','),tokens:new Set(tokens),mechanics};
+ const result={key:level.cols+'x'+level.rows+'|'+tokens.join(';')+'|'+mechanics.join(','),tokens:new Set(tokens),mechanics};
+ if(level&&typeof level==='object')signatureCache.set(level,result);
+ return result;
 }
-function similarity(a,b){
- const A=signature(a),B=signature(b);
+function similaritySignatures(A,B){
  let intersection=0;for(const t of A.tokens)if(B.tokens.has(t))intersection++;
  const union=A.tokens.size+B.tokens.size-intersection;
  const jaccard=union?intersection/union:1;
@@ -17,6 +20,7 @@ function similarity(a,b){
  const mechSame=mechUnion===0||A.mechanics.filter(x=>B.mechanics.includes(x)).length===mechUnion;
  return round(jaccard*.85+(mechSame?.15:0));
 }
+function similarity(a,b){return similaritySignatures(signature(a),signature(b));}
 function evaluate(level,profile){
  const m=level.report?.metrics||{},difficulty=m.estimatedDifficulty??50,load=m.interactionLoad??50,readability=m.readability??50;
  const target=profile?.difficulty?.preferred??difficulty;
@@ -70,5 +74,5 @@ function rankBatch(levels,profile){
   notes:['Оценки эвристические и предназначены для сравнения кандидатов внутри кампании.','Высокое сходство отмечается предупреждением, но не удаляет кандидатов автоматически.']}};
 }
 function compare(a,b){return {similarity:similarity(a,b),a:evaluate(a,null),b:evaluate(b,null)};}
-window.NL_GENERATOR_V3_QUALITY={signature,similarity,evaluate,rankBatch,compare};
+window.NL_GENERATOR_V3_QUALITY={signature,similarity,similaritySignatures,evaluate,rankBatch,compare};
 })();
