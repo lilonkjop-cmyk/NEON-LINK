@@ -1,0 +1,115 @@
+(() => {
+'use strict';
+const clone=v=>JSON.parse(JSON.stringify(v));
+const coord=(x,y)=>x+','+y;
+const overlay=t=>{const o=t.over||t.overlay;return typeof o==='string'?o:o&&o.type;};
+function signalRoute(level,simResult){
+ const map=new Map((level.tiles||[]).map(t=>[coord(t.x,t.y),t]));
+ const edges=simResult.edges||[],adj=new Map();
+ for(const e of edges){
+  const a=coord(e.ax,e.ay),b=coord(e.bx,e.by);
+  if(!adj.has(a))adj.set(a,[]);if(!adj.has(b))adj.set(b,[]);
+  adj.get(a).push(b);adj.get(b).push(a);
+ }
+ const source=(level.tiles||[]).find(t=>t.t==='source');
+ if(!source)return [];
+ const start=coord(source.x,source.y),queue=[[start]],seen=new Set([start]),paths=[];
+ while(queue.length){
+  const path=queue.shift(),at=path[path.length-1],tile=map.get(at);
+  if(tile&&tile.t==='target'){paths.push(path);continue;}
+  for(const next of adj.get(at)||[])if(!seen.has(next)){seen.add(next);queue.push(path.concat(next));}
+ }
+ return paths;
+}
+function rotateSolved(level){const out=clone(level);out.tiles=out.tiles.map(t=>({...t,rot:Number.isInteger(t.sol)?t.sol:t.rot}));return out;}
+function validateSettings(settings){
+ const s={levelId:1,cols:6,rows:4,targetCount:1,sourceSide:'random',targetSides:null,emptyCount:0,wallCount:0,falseBranchCount:0,falseBranchLength:3,scramblePercent:55,seed:'NEON-V3',...settings};
+ for(const k of ['levelId','cols','rows','targetCount','emptyCount','wallCount','falseBranchCount','falseBranchLength'])if(!Number.isInteger(s[k])||s[k]<0)throw Error(k+' должен быть целым неотрицательным числом.');
+ if(s.levelId<1||s.levelId>50)throw Error('V3 поддерживает кампанию от 1 до 50.');
+ if(s.cols<4||s.cols>10||s.rows<3||s.rows>8)throw Error('Размер поля должен быть от 4×3 до 10×8.');
+ if(![1,2].includes(s.targetCount))throw Error('Поддерживается один или два получателя.');
+ if(s.targetSides!==null&&(!Array.isArray(s.targetSides)||s.targetSides.length!==s.targetCount||s.targetSides.some(x=>!['top','right','bottom','left'].includes(x))))throw Error('targetSides должен содержать сторону для каждого получателя: top, right, bottom или left.');
+ if(!Number.isFinite(s.scramblePercent)||s.scramblePercent<1||s.scramblePercent>100)throw Error('scramblePercent должен быть от 1 до 100.');
+ const profile=window.NL_GENERATOR_V3_CAMPAIGN.getProfile(s.levelId);
+ const allowed=profile.availableMechanics;
+ if(s.mechanics&&s.mechanics.some(m=>!allowed.includes(m)))throw Error('В настройках запрошена механика, которая ещё не открыта на этом уровне.');
+ return {...s,profile,allowedMechanics:allowed};
+}
+function candidateMechanicPlacement(level,mechanicOptions={}){
+ const base=clone(level),sim=window.NL_CORE_SIM.simulate(rotateSolved(base));
+ if(!sim.won)throw Error('Нельзя размещать механики: базовое решение не подтверждено симулятором.');
+ const paths=signalRoute(base,sim);
+ const allRoute=new Set(paths.flat());
+ const byCoord=new Map(base.tiles.map(t=>[coord(t.x,t.y),t]));
+ const occupied=new Set();
+ const choose=(path,exclude=[])=>{
+  const banned=new Set(exclude);
+  return path.slice(1,-1).map(k=>byCoord.get(k)).filter(t=>t&&['straight','corner','tee'].includes(t.t)&&!t.locked&&!overlay(t)&&!occupied.has(coord(t.x,t.y))&&!banned.has(coord(t.x,t.y)));
+ };
+ const placed={};
+ const opts=mechanicOptions;
+ function putOverlay(type,routeIndex,position){
+  const path=paths[routeIndex]||paths[0];if(!path)throw Error('Не найден маршрут для механики '+type+'.');
+  const candidates=choose(path);
+  if(!candidates.length)throw Error('Недостаточно свободных плиток на маршруте для '+type+'.');
+  const tile=candidates[Math.max(0,Math.min(candidates.length-1,position??Math.floor(candidates.length/2)))];
+  const updated=window.NL_GENERATOR_V3_MECHANICS.applyOverlay(tile,type,type==='key'||type==='hacker'?{keyId:opts.keyId||1}:{});
+  Object.assign(tile,updated);occupied.add(coord(tile.x,tile.y));
+  (placed[type]||(placed[type]=[])).push({x:tile.x,y:tile.y});
+  return tile;
+ }
+ if(opts.key||opts.hacker){
+  const shared=paths[0].filter(k=>paths.every(p=>p.includes(k)));
+  const sharedTiles=shared.map(k=>byCoord.get(k)).filter(t=>t&&['straight','corner','tee'].includes(t.t)&&!overlay(t));
+  if(!sharedTiles.length)throw Error('Не найден общий участок маршрута для Key.');
+  const key=sharedTiles[Math.min(1,sharedTiles.length-1)];
+  Object.assign(key,window.NL_GENERATOR_V3_MECHANICS.applyOverlay(key,'key',{keyId:opts.keyId||1}));
+  occupied.add(coord(key.x,key.y));placed.key=[{x:key.x,y:key.y}];
+  if(opts.hacker){
+   const p=paths[0],keyIndex=p.indexOf(coord(key.x,key.y));
+   const later=choose(p.slice(keyIndex+1));
+   if(!later.length)throw Error('После Key нет свободной плитки для Hacker.');
+   const h=later[0];Object.assign(h,window.NL_GENERATOR_V3_MECHANICS.applyOverlay(h,'hacker',{keyId:opts.keyId||1}));
+   occupied.add(coord(h.x,h.y));placed.hacker=[{x:h.x,y:h.y}];
+  }
+ }
+ if(opts.virus||opts.antivirus){
+  const p=paths[0],virusCandidates=choose(p);
+  if(opts.virus){
+   const v=virusCandidates[0];if(!v)throw Error('Недостаточно места для Virus.');
+   Object.assign(v,window.NL_GENERATOR_V3_MECHANICS.applyOverlay(v,'virus'));occupied.add(coord(v.x,v.y));placed.virus=[{x:v.x,y:v.y}];
+  }
+  if(opts.antivirus){
+   const candidates=choose(p);
+   const a=candidates[candidates.length-1];if(!a)throw Error('Недостаточно места для Antivirus.');
+   if(opts.virus&&p.indexOf(coord(a.x,a.y))<=p.indexOf(coord(placed.virus[0].x,placed.virus[0].y)))throw Error('Antivirus должен находиться после Virus на том же маршруте.');
+   Object.assign(a,window.NL_GENERATOR_V3_MECHANICS.applyOverlay(a,'antivirus'));occupied.add(coord(a.x,a.y));placed.antivirus=[{x:a.x,y:a.y}];
+  }
+ }
+ if(opts.locked){
+  const candidates=paths.flatMap(p=>choose(p));
+  const t=candidates.find(t=>!occupied.has(coord(t.x,t.y)));
+  if(!t)throw Error('Не найдено свободной плитки для Locked.');
+  Object.assign(t,window.NL_GENERATOR_V3_MECHANICS.setLocked(t,true));occupied.add(coord(t.x,t.y));placed.locked=[{x:t.x,y:t.y}];
+ }
+ if(opts.switchGate){
+  const p=paths[0],gateCandidates=choose(p);
+  const g=gateCandidates[gateCandidates.length-1];
+  if(!g)throw Error('Не найден участок для Gate.');
+  const linkId='v3-gate-1',wire=g.t,rot=g.rot,sol=g.sol;
+  Object.assign(g,{t:'gate',wire,rot,sol,linkId,open:false});
+  const free=(base.tiles||[]).filter(t=>t.t==='empty'&&!allRoute.has(coord(t.x,t.y)));
+  const sw=free.find(t=>Math.abs(t.x-g.x)+Math.abs(t.y-g.y)>1);
+  if(!sw)throw Error('Не найдена отдельная клетка для Switch, удалённая от Gate.');
+  Object.assign(sw,{t:'switch',linkId,state:false});
+  placed.gate=[{x:g.x,y:g.y,linkId,initialOpen:false,solutionOpen:true}];
+  placed.switch=[{x:sw.x,y:sw.y,linkId,initialState:false}];
+ }
+ const solved=rotateSolved(base);
+ if(opts.switchGate)solved.tiles=solved.tiles.map(t=>t.t==='gate'?{...t,open:true}:t);
+ const result=window.NL_CORE_SIM.simulate(solved);
+ if(!result.won)throw Error('После размещения механик решение не прошло симуляцию.');
+ return {level:base,solved,placements:placed,simulation:result};
+}
+window.NL_GENERATOR_V3_CORE={validateSettings,candidateMechanicPlacement,signalRoute,rotateSolved};
+})();
