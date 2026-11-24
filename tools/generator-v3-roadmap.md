@@ -207,3 +207,29 @@ Current limitation: each portal pair replaces one physical edge in the active tr
 Programmatic JS harness: generated 4/4 valid candidates for levels 1, 6, 10, 11, 15–17, 19–22, 24–27, 30–33, 35–36, 38, 40–41, 44–45, 48, 50–51, 60, 70, 81, and 100 after the unlock correction. Campaign and endless API regression checks were added to `generator-v3-foundation-tests.html`; the page was not run in a browser in this session.
 
 Difficulty remains heuristic and is not yet calibrated against actual playtesting; several simple configurations currently score higher than their intended campaign band. This is a known tuning task, not a correctness claim. Runtime and approved game levels remain unchanged.
+
+
+## 16. Candidate quality, diversity, and campaign batch tools — 24 Nov 2026
+
+Added `tools/generator-v3-quality.js` as a non-visual analysis layer:
+- Scores each candidate against its campaign difficulty band, interaction load, readability, and estimated rotation burden.
+- Reports component scores and warnings (below/above target band, high interaction load, dense board, excessive rotations).
+- Computes structural similarity and within-batch diversity; candidates are ranked by quality fit plus a novelty bonus.
+- Near-duplicate structures are reported, not silently deleted. Scores are heuristic comparison aids, not objective player-quality judgments.
+
+Integrated quality ranking into `generateBatch`. Each candidate now carries `report.quality`, and the batch returns a `quality` analysis with diversity score and near-duplicate pairs.
+
+Added `generateCampaign(levelIds, seed, count, overridesByLevel)`:
+- Defaults to levels 1–50 and six candidates per level.
+- Uses deterministic per-level seeds.
+- Requires every requested level to produce its complete candidate batch; it throws a detailed error rather than returning a misleading partial campaign.
+- Returns all candidates grouped by level and a cross-level structural similarity audit of each level's top-ranked candidate.
+- Does not write to runtime level data and does not approve or publish any candidate.
+
+Programmatic harness against current GitHub source files:
+- Generated 4 candidates for every campaign level 1–50: 50/50 levels passed, all candidates passed V3 validation.
+- Generated 6 candidates for every campaign level 1–50: 300/300 candidates generated, no failed levels.
+- Across those 300 candidates, estimated difficulty ranged 32–94 (average 60.4), interaction load 16–83 (average 47.4), readability 65–71 (average 68.2). These distributions show that the difficulty heuristic still needs calibration; the new ranking is a comparison aid, not proof of a well-balanced campaign.
+- Regression checks for quality ranking and campaign-wide audit were added to `generator-v3-foundation-tests.html`. The HTML test page was not launched in a browser.
+
+Next work: improve logical diagnostics (mechanic-specific path/state checks, target reachability, locked-tile start/solution behavior), strengthen duplicate detection across all candidate alternatives rather than only top-ranked representatives, and calibrate difficulty/interaction metrics against human playtests. A human-facing visual editor/previewer is deliberately deferred. Runtime and approved levels 1–20 remain untouched.
