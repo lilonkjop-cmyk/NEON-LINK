@@ -46,6 +46,16 @@ for(const portalPairCount of [1,2]){
   check('V3 portal '+portalPairCount+' pairs activate in solved signal',batch.variants.every(v=>{const solved=NL_GENERATOR_V3_VALIDATOR.solvedState(v);const sim=NL_CORE_SIM.simulate(solved);return sim.won&&sim.portalActivated.size===portalPairCount*2&&sim.portalTransitions.length>=portalPairCount;}));
  }catch(e){check('V3 portal '+portalPairCount+' pair batch validates',false,e.message);}
 }
+
+// Campaign one-call API and endless progression.
+try{
+ const campaign=NL_GENERATOR_V3_CORE.generateCampaignLevel(22,'campaign-ui-seed',4);
+ check('Campaign API generates four level-22 candidates',campaign.variants.length===4&&campaign.variants.every(v=>v.validation.valid));
+ check('Campaign API applies the profile mechanics',campaign.variants.every(v=>v.report.mechanics.includes('keys')&&v.report.mechanics.includes('hackers')));
+ const endless=NL_GENERATOR_V3_CORE.generateCampaignLevel(51,'endless-ui-seed',4);
+ check('Endless campaign starts at level 51',endless.settings.profile.group==='endless'&&endless.variants.length===4);
+}catch(e){check('Campaign and endless API',false,e.message);}
+check('All 50 recommendations respect unlock schedule',C.profileIds.every(id=>C.getProfile(id).recommendedMechanics.every(m=>C.getProfile(id).availableMechanics.includes(m))));
 const failCount=checks.filter(x=>!x).length;
 summary.textContent=(failCount?'FAILED ':'PASSED ')+(checks.length-failCount)+' / '+checks.length+' checks';
 summary.className=failCount?'fail':'pass';
