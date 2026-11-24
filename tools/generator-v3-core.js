@@ -216,7 +216,7 @@ function generateBatch(input,seed,count=4){
  if(!Number.isInteger(count)||count<4||count>6)throw Error('V3 возвращает от 4 до 6 вариантов.');
  const requested=new Set(settings.mechanics||[]);
  const wantsSwitchGate=requested.has('switches')||requested.has('gates');
- if(wantsSwitchGate&&!(requested.has('switches')&&requested.has('gates')))throw Error('Switch и Gate должны запрашиваться вместе: это одна связанная механика.');
+ if(wantsSwitchGate){requested.add('switches');requested.add('gates');}
  if(requested.has('hackers')||requested.has('keys')){requested.add('keys');requested.add('hackers');}
  if(requested.has('virus')||requested.has('antivirus')){requested.add('virus');requested.add('antivirus');}
  if(requested.has('portals'))throw Error('Порталы пока не интегрированы в независимую V3-топологию. Остальные механики доступны.');
