@@ -194,3 +194,16 @@ The solved board is checked by the authoring simulator; portal activation and so
 Programmatic JS harness results: 7×5 with one pair: 4/4 valid; 8×5 with two pairs: 4/4 valid; portals combined with Key/Hacker: 4/4 valid. Same seed/settings reproduced identical batches in all three scenarios. HTML regression checks for one and two pairs were added to `generator-v3-foundation-tests.html`, but the page was not executed in a browser during this session.
 
 Current limitation: each portal pair replaces one physical edge in the active tree. V3 does not yet generate extra portal-created cycles or alternate routes; this intentionally follows the current no-active-cycles rule. Runtime, approved levels 1–20, and V2 remain untouched.
+
+
+## 15. Campaign profiles and endless generation — 24 Nov 2026
+
+- Added per-level profiles for campaign 1–50: recommended board size, target count, walls, false branches, scramble percentage, mechanics, difficulty band, and introduction cadence.
+- Added endless profiles for 51+: progressive board/obstacle/branch/scramble growth and rotating combinations of unlocked mechanics.
+- Added `NL_GENERATOR_V3_CORE.generateCampaignLevel(levelId, seed, count, overrides)` to create a validated candidate batch directly from a campaign/endless profile.
+- `validateSettings` now accepts levels >50 through endless profiles.
+- Fixed recommendations that had requested Keys before unlock (level 15 and 17–20). Verified all 50 profile mechanic recommendations are subsets of their unlocked mechanics.
+
+Programmatic JS harness: generated 4/4 valid candidates for levels 1, 6, 10, 11, 15–17, 19–22, 24–27, 30–33, 35–36, 38, 40–41, 44–45, 48, 50–51, 60, 70, 81, and 100 after the unlock correction. Campaign and endless API regression checks were added to `generator-v3-foundation-tests.html`; the page was not run in a browser in this session.
+
+Difficulty remains heuristic and is not yet calibrated against actual playtesting; several simple configurations currently score higher than their intended campaign band. This is a known tuning task, not a correctness claim. Runtime and approved game levels remain unchanged.
