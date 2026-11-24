@@ -5,17 +5,17 @@ const PROFILES = {
   11: {
     levelId:11, label:'Первый графовый уровень', goal:'Освоиться с двумя получателями и одной короткой ложной веткой.',
     targetMin:20, targetMax:38,
-    settings:{cols:5,rows:4,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:2,wallCount:0,falseBranchCount:1,falseBranchLength:2,cycleCount:0,falseCrossingCount:0,scramblePercent:30}
+    settings:{cols:5,rows:4,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:2,wallCount:0,falseBranchCount:1,falseBranchLength:3,cycleCount:0,falseCrossingCount:0,scramblePercent:30}
   },
   12: {
     levelId:12, label:'Первый цикл', goal:'Научиться отличать тупиковую ложную ветку от единственного решения.',
     targetMin:32, targetMax:46,
-    settings:{cols:5,rows:4,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:2,wallCount:1,falseBranchCount:1,falseBranchLength:2,cycleCount:0,falseCrossingCount:0,scramblePercent:38}
+    settings:{cols:5,rows:4,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:2,wallCount:1,falseBranchCount:1,falseBranchLength:3,cycleCount:0,falseCrossingCount:0,scramblePercent:38}
   },
   13: {
     levelId:13, label:'Переплетение дорог', goal:'Добавить визуальное пересечение без электрического соединения.',
     targetMin:42, targetMax:58,
-    settings:{cols:6,rows:5,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:3,wallCount:1,falseBranchCount:1,falseBranchLength:2,cycleCount:0,falseCrossingCount:1,scramblePercent:43}
+    settings:{cols:6,rows:5,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:3,wallCount:1,falseBranchCount:1,falseBranchLength:3,cycleCount:0,falseCrossingCount:1,scramblePercent:43}
   },
   14: {
     levelId:14, label:'Несколько решений на поле', goal:'Увеличить длину и количество тупиковых ложных веток.',
