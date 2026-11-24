@@ -32,7 +32,7 @@ The `tools/` directory contains:
 3. The V2 preview is a separate page; the main `constructor.html` still loads `sim-core.js`, `generator-core.js` and `generator-smart.js`. It is not the V2 workbench.
 4. The older constructor exposes Cross options and old level 11–15 assumptions. Cross is deprecated by the author and must not be offered by the new campaign generator.
 5. `generator-v2-core.js` explicitly rejects cycles and supports only base topology plus portals. This is acceptable as a V2 constraint, but the next architecture must validate the full logical graph after adding mechanics.
-6. The core initializes every board cell as empty, then places a requested number of additional empty cells and walls. Therefore `emptyCount` is currently the number of deliberately reserved extra empties, not the final total of empty cells. This needs an explicit, unambiguous setting in V3; the author's rule is that a requested exact empty count must be preserved.
+6. V2 initializes every board cell as empty and leaves cells outside the active solution/decoy topology empty. Its `emptyCount` input reserves additional empty cells rather than controlling the final total. V3 now defines `emptyMode: auto | range | exact` and filters candidates by the final number of explicit `t: 'empty'` cells. The V3 auto heuristic currently targets a modest board-size-dependent band; the V2 topology can still produce a candidate outside that band, which is rejected. This is an initial compatibility layer, not the final V3 topology solution.
 7. V2's false-portal setting is used to constrain portal placement near a dead-end branch, but the generator does not yet perform a robust counterfactual test that removing the portal pair changes the puzzle's solution structure.
 8. Existing score components are mostly base-topology metrics. They do not measure mechanic dependencies, state transitions, switch-group logic, key/hacker order, infection/cleaning order, or diversity of mechanic combinations.
 9. Current test pages cover useful cases, but there is no single campaign-wide suite, no cross-level mechanic unlock validation, and no systematic checks for requested settings, exact empties, diversity, or difficulty progression from 1 to 50.
@@ -119,3 +119,17 @@ Base wire shapes are one common language, not separate mechanic unlocks. A mecha
 6. Build the V3 preview/workbench, keeping the old constructor and V2 preview intact.
 7. Run seeded stress batches and all regression suites; inspect generated boards and solutions.
 8. Only after the user approves candidate levels, export level data. No automatic replacement of levels 1–20.
+
+
+## 10. Progress update — 24 November 2026
+
+- V3 settings now default to `emptyMode: 'auto'`.
+- `range` requires `emptyMin` and `emptyMax`; `exact` requires `emptyCount`.
+- Candidate generation checks the final explicit empty-cell total, not V2's reserved-extra-empty input.
+- The V3 core verifies the V2 batch response shape before reading `variants[0]`.
+- Every base candidate is now passed through `generator-v3-validator.js` before acceptance.
+- The redundant/incorrect validator condition that duplicated solution failure has been removed.
+- Basic runtime diagnostics were executed in a JavaScript harness using the actual fetched source files: auto mode, range mode, exact mode, and a portal-enabled level each produced four candidates; every returned candidate passed the V3 validator in those test cases.
+- These checks were not browser UI tests. The HTML test pages have not yet been confirmed in a real browser.
+
+Important remaining limitation: V3 still obtains its base topology from V2. It does not yet generate Key/Hacker, Locked, Virus/Antivirus or Switch/Gate as part of `generateBatch`; the current placement helper is not integrated. The next major task is to design and implement V3 topology/mechanics integration rather than presenting this wrapper as a finished generator.
