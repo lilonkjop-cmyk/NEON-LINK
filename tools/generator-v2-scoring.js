@@ -118,6 +118,7 @@ function analyze(level){
     recipients:targets>1?4:0,
     targetSeparation:clamp((topology.targetSpacing-2)*.2,0,1.5),
     routeIndependence:topology.independentRoutes>1?1:0,
+    portals:clamp((d.portalPairCount||0)*1.2+(d.falsePortalEnabled?1.2:0),0,4),
     sharedRoute:clamp(topology.sharedEdges*.1,0,1),
     requiredTurns:clamp(turns*.1,0,3),
     board:clamp((area-20)*.25,0,4)
@@ -145,7 +146,7 @@ function analyze(level){
   return {
     score,fit,profileRange:profile?{min:profile.targetMin,max:profile.targetMax}:null,
     solved:!!solved.won,startSolved:!!start.won,validTopology:solved.won&&topology.tree&&topology.pathCounts.every(n=>n===1)&&(targets<=1||topology.targetsIndependent)&&topology.nonEssentialTiles===0,
-    metrics:{routeLength:round(routeLength),routeTiles:routeCoords.size,rotatableTiles:rotatable.length,scrambledTiles:scrambled,requiredQuarterTurns:turns,tilesNeedingTurns,targetDistances:topology.targetDistances,sharedRouteEdges:topology.sharedEdges,independentRoutes:topology.independentRoutes,cycleCount:topology.cycleCount,pathCounts:topology.pathCounts,targetsIndependent:topology.targetsIndependent,requiredTiles:topology.requiredTiles,nonEssentialTiles:topology.nonEssentialTiles,branchDepth:topology.branchDepth,targetSpacing:topology.targetSpacing,cycles,falseBranches:branchPaths.length,falseBranchLengthTotal:branchLengthTotal,falseCrossings:crossings,tees,crosses,recipients:targets,walls,decorativeStubs,boardArea:area},
+    metrics:{routeLength:round(routeLength),routeTiles:routeCoords.size,rotatableTiles:rotatable.length,scrambledTiles:scrambled,requiredQuarterTurns:turns,tilesNeedingTurns,targetDistances:topology.targetDistances,sharedRouteEdges:topology.sharedEdges,independentRoutes:topology.independentRoutes,cycleCount:topology.cycleCount,pathCounts:topology.pathCounts,targetsIndependent:topology.targetsIndependent,requiredTiles:topology.requiredTiles,nonEssentialTiles:topology.nonEssentialTiles,branchDepth:topology.branchDepth,targetSpacing:topology.targetSpacing,cycles,falseBranches:branchPaths.length,falseBranchLengthTotal:branchLengthTotal,falseCrossings:crossings,portalPairs:Number(d.portalPairCount)||0,falsePortalEnabled:!!d.falsePortalEnabled,tees,crosses,recipients:targets,walls,decorativeStubs,boardArea:area},
     components:Object.fromEntries(Object.entries(components).map(([k,v])=>[k,round(v)])),
     warnings
   };
