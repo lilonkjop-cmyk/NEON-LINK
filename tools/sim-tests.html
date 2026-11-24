@@ -157,11 +157,21 @@ body{margin:0;padding:20px;background:#07101d;color:#d9edff;font:14px system-ui}
  check('Adjacent portal pair is rejected',true,NL_CORE_SIM.validatePortals(adjacentPair).some(e=>e.type==='portal-pair-adjacent'));
  check('Adjacent facing portal pair is rejected',true,NL_CORE_SIM.validatePortals(adjacentPair).some(e=>e.type==='portal-pair-facing'));
 
- const badOpening={id:923,cols:2,rows:1,tiles:[
-  {x:0,y:0,t:'portal',portalId:'bad',rot:0,wire:'tee'},
-  {x:1,y:0,t:'portal',portalId:'bad',rot:0,wire:'tee'}
+ const standalone={id:923,cols:2,rows:1,tiles:[
+  {x:0,y:0,t:'portal',portalId:'standalone',rot:0},
+  {x:1,y:0,t:'portal',portalId:'standalone',rot:0}
  ]};
- check('Portal must have exactly one opening',true,NL_CORE_SIM.validatePortals(badOpening).some(e=>e.type==='portal-opening-count'));
+ check('Portal has exactly one opening',1,NL_CORE_SIM.openings(standalone.tiles[0]).length);
+ const overlayPortal={id:925,cols:2,rows:1,tiles:[
+  {x:0,y:0,t:'portal',portalId:'overlay',rot:0,over:'key'},
+  {x:1,y:0,t:'portal',portalId:'overlay',rot:0}
+ ]};
+ check('Portal cannot carry an overlay',true,NL_CORE_SIM.validatePortals(overlayPortal).some(e=>e.type==='portal-overlay-forbidden'));
+ const compositePortal={id:926,cols:2,rows:1,tiles:[
+  {x:0,y:0,t:'portal',portalId:'composite',rot:0,wire:'tee'},
+  {x:1,y:0,t:'portal',portalId:'composite',rot:0}
+ ]};
+ check('Portal cannot be combined with a wire shape',true,NL_CORE_SIM.validatePortals(compositePortal).some(e=>e.type==='portal-not-standalone'));
 
  const duplicateCell={id:924,cols:2,rows:1,tiles:[
   {x:0,y:0,t:'portal',portalId:'dup',rot:1},{x:0,y:0,t:'portal',portalId:'dup',rot:3}
