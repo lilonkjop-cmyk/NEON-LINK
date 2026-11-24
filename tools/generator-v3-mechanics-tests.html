@@ -1,0 +1,14 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEON LINK V3 mechanic placement tests</title><style>body{background:#071321;color:#d9efff;font:14px/1.5 system-ui;padding:20px}h1{color:#48dcff}#summary{padding:12px;border:1px solid #345;margin:12px 0}.pass{color:#65ffc0}.fail{color:#ff8295}</style></head><body><h1>NEON LINK · V3 mechanics tests</h1><div id="summary">Проверка…</div><ol id="results"></ol><script src="sim-core.js"></script><script src="generator-v3-campaign.js"></script><script src="generator-v3-mechanics.js"></script><script src="generator-v3-validator.js"></script><script src="generator-v3-core.js"></script><script>
+(()=>{
+const checks=[],out=document.querySelector('#results');
+function check(n,ok,d=''){checks.push(!!ok);const li=document.createElement('li');li.className=ok?'pass':'fail';li.textContent=(ok?'PASS — ':'FAIL — ')+n+(d?' · '+d:'');out.appendChild(li);}
+const c=NL_GENERATOR_V3_CORE;
+check('Rejects a target-side list with wrong count',(()=>{try{c.validateSettings({levelId:11,targetCount:2,targetSides:['left']});return false}catch(e){return true}})());
+check('Rejects mechanics before their unlock level',(()=>{try{c.validateSettings({levelId:20,mechanics:['hackers']});return false}catch(e){return true}})());
+check('Accepts a valid campaign profile',c.validateSettings({levelId:21,targetCount:2,targetSides:['right','bottom']}).profile.levelId===21);
+check('Signal path extraction returns arrays',Array.isArray(c.signalRoute({tiles:[]},{edges:[]})));
+check('Locked helper rejects endpoint tiles',(()=>{try{NL_GENERATOR_V3_MECHANICS.setLocked({t:'target'});return false}catch(e){return true}})());
+check('Portal overlay forbidden',(()=>{try{NL_GENERATOR_V3_MECHANICS.applyOverlay({t:'portal'},'key');return false}catch(e){return true}})());
+const n=checks.filter(x=>!x).length,el=document.querySelector('#summary');el.textContent=(n?'FAILED ':'PASSED ')+(checks.length-n)+' / '+checks.length+' checks';el.className=n?'fail':'pass';
+})();
+</script></body></html>
