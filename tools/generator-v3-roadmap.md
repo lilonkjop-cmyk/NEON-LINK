@@ -161,3 +161,20 @@ Programmatic JS harness results on current fetched source:
 The large-board test showed heuristic interactionLoad 70–75 and 25–27 required rotations. This is currently diagnostic rather than a hard rejection. It indicates that board size, branch count, and scramble need later calibration for a light CrazyGames/mobile experience.
 
 These were JavaScript harness checks, not browser HTML tests. V3 batch generation still does not integrate special mechanics or V3 portals. Runtime, approved levels 1–20, and V2 reference files remain untouched.
+
+
+## 13. Batch mechanic integration — 24 Nov 2026
+
+`generator-v3-core.js` now integrates mechanic placement into batch generation and validates the resulting candidate after placement:
+- Key + Hacker pair (auto-completes the pair if either is requested; Key precedes Hacker on the selected route).
+- Locked on an ordinary route wire.
+- Virus + Antivirus pair (auto-completes the pair; Antivirus is placed after Virus on the selected route).
+- Switch + Gate linked pair (auto-completes the pair; Gate starts closed and is open in the solved state; Switch is placed off-route and not adjacent to Gate).
+
+Placements are reported under `report.mechanicPlacements`; requested/normalized mechanics under `report.mechanics`. Portal requests are explicitly rejected for now: portals must be integrated as virtual topology edges, not as ordinary tile overlays.
+
+`generator-v3-foundation-tests.html` now includes browser regression checks for independent topology and the four supported mechanic families. The page was updated but not executed in a real browser during this session.
+
+Programmatic JS harness results: 4/4 valid candidates for Key/Hacker, Locked, Virus/Antivirus, Switch/Gate, and their combined configuration. Same seed/settings produced identical candidate batches in each tested case. During integration, route extraction was fixed to reconstruct the Source-to-first-wire segment from the simulator's initial trace because that segment is omitted from `simulator.edges`.
+
+Runtime, approved levels 1–20, and V2 reference files remain untouched. Portal topology is the remaining major mechanic integration task.
