@@ -30,6 +30,8 @@ function recommendedMechanics(id){
  if(id===26)return ['locked'];
  if(id===31)return ['virus'];
  if(id===36)return ['switches'];
+ if(id<=15)return [];
+ if(id<=20)return ['portals'];
  if(id<=25)return id%2===0?['keys','portals']:['keys'];
  if(id<=30)return id%2===0?['keys','locked']:['locked'];
  if(id<=35)return id%2===0?['keys','virus']:['virus','locked'];
