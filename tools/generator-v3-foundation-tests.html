@@ -1,0 +1,21 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEON LINK — V3 campaign and validator tests</title><style>body{background:#071321;color:#d9efff;font:14px/1.5 system-ui;padding:20px}h1{color:#48dcff}#summary{padding:12px;border:1px solid #345;margin:12px 0}li{margin:5px 0}.pass{color:#65ffc0}.fail{color:#ff8295}</style></head><body><h1>NEON LINK · V3 foundation tests</h1><div id="summary">Проверка…</div><ol id="results"></ol><script src="sim-core.js"></script><script src="generator-v3-campaign.js"></script><script src="generator-v3-mechanics.js"></script><script src="generator-v3-validator.js"></script><script>
+(()=>{
+const out=document.querySelector('#results'),summary=document.querySelector('#summary'),checks=[];
+function check(name,ok,detail=''){checks.push(!!ok);const li=document.createElement('li');li.className=ok?'pass':'fail';li.textContent=(ok?'PASS — ':'FAIL — ')+name+(detail?' · '+detail:'');out.appendChild(li);}
+const C=NL_GENERATOR_V3_CAMPAIGN;
+check('50 campaign profiles exist',C.profileIds.length===50,String(C.profileIds.length));
+check('Every profile resolves',C.profileIds.every(id=>C.getProfile(id).levelId===id));
+check('Mechanics unlock on intended milestones',C.getProfile(21).availableMechanics.includes('hackers')&&!C.getProfile(20).availableMechanics.includes('hackers')&&C.getProfile(36).availableMechanics.includes('gates'));
+check('First level in each mechanic group is a gentle introduction',[11,16,21,26,31,36].every(id=>C.getProfile(id).introduction&&C.getProfile(id).cadence==='gentle-introduction'));
+check('Finale adds no new mechanics',C.getProfile(41).availableMechanics.join(',')===C.getProfile(40).availableMechanics.join(','));
+const invalidPortal={cols:3,rows:1,tiles:[{x:0,y:0,t:'source'},{x:1,y:0,t:'portal',portalId:'p',rot:0},{x:2,y:0,t:'target'}]};
+check('Portal validation catches incomplete pair',!NL_GENERATOR_V3_MECHANICS.validate(invalidPortal).valid);
+const badHacker={cols:3,rows:1,tiles:[{x:0,y:0,t:'source'},{x:1,y:0,t:'straight',over:{type:'hacker',keyId:2}},{x:2,y:0,t:'target'}]};
+check('Hacker requires matching Key ID',NL_GENERATOR_V3_MECHANICS.validate(badHacker).errors.some(e=>e.code==='hacker-without-key'));
+const locked=NL_GENERATOR_V3_MECHANICS.setLocked({x:1,y:1,t:'corner',rot:0,sol:1});
+check('Locked is represented as a player-control property',locked.locked===true);
+const failCount=checks.filter(x=>!x).length;
+summary.textContent=(failCount?'FAILED ':'PASSED ')+(checks.length-failCount)+' / '+checks.length+' checks';
+summary.className=failCount?'fail':'pass';
+})();
+</script></body></html>
