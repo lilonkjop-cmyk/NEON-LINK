@@ -67,7 +67,7 @@ function pathToActive(adj,start,active){const parent=new Int32Array(adj.length);
 function direction(a,b,c){const A=xy(a,c),B=xy(b,c);if(B.x===A.x+1)return DIR.E;if(B.x===A.x-1)return DIR.W;if(B.y===A.y+1)return DIR.S;return DIR.N;}
 function rotateFor(type,dirs){const base={straight:[1,3],corner:[0,1],tee:[0,1,3],cross:[0,1,2,3]};for(let rot=0;rot<4;rot++){const a=base[type].map(d=>(d+rot)%4);if(a.length===dirs.length&&dirs.every(d=>a.includes(d)))return rot;}throw Error('Не удалось вычислить ориентацию проводной плитки.');}
 function wrongRotation(type,sol,rng){const base={straight:[1,3],corner:[0,1],tee:[0,1,3],cross:[0,1,2,3]};const key=r=>base[type].map(d=>(d+r)%4).sort().join(',');const a=[0,1,2,3].filter(r=>key(r)!==key(sol));return a.length?a[Math.floor(rng()*a.length)]:sol;}
-function normalize(input){const s={levelId:16,cols:7,rows:5,targetCount:2,sourceSide:'random',targetLayout:'varied',emptyCount:2,wallCount:1,falseBranchCount:2,falseBranchLength:3,cycleCount:0,falseCrossingCount:2,scramblePercent:60,seed:'NEON-V2',...input};for(const k of ['cols','rows','targetCount','emptyCount','wallCount','falseBranchCount','falseBranchLength','cycleCount','falseCrossingCount'])if(!Number.isInteger(s[k])||s[k]<0)throw Error(k+' должен быть целым неотрицательным числом.');if(s.cols<4||s.rows<3||s.cols>10||s.rows>8)throw Error('Размер поля должен быть от 4×3 до 10×8.');if(![1,2].includes(s.targetCount))throw Error('Поддерживается один или два получателя.');if(s.falseBranchCount>8||s.falseCrossingCount>8)throw Error('Слишком много дополнительных веток или пересечений.');if(s.cycleCount!==0)throw Error('Для V2 сейчас запрещены любые циклы в сети, получающей сигнал. cycleCount должен быть 0.');if(s.falseBranchCount&&s.falseBranchLength<2)throw Error('Ложная ветка должна быть не короче двух плиток.');if(s.emptyCount+s.wallCount>=s.cols*s.rows-6)throw Error('Слишком много пустот и стен.');if(!Number.isFinite(s.scramblePercent)||s.scramblePercent<1||s.scramblePercent>100)throw Error('Перемешивание должно быть от 1 до 100%.');return s;}
+function normalize(input){const s={levelId:16,cols:7,rows:5,targetCount:2,sourceSide:'random',targetLayout:'varied',emptyCount:2,wallCount:1,falseBranchCount:2,falseBranchLength:3,cycleCount:0,falseCrossingCount:2,portalsEnabled:false,portalPairCount:1,falsePortalEnabled:false,scramblePercent:60,seed:'NEON-V2',...input};for(const k of ['cols','rows','targetCount','emptyCount','wallCount','falseBranchCount','falseBranchLength','cycleCount','falseCrossingCount'])if(!Number.isInteger(s[k])||s[k]<0)throw Error(k+' должен быть целым неотрицательным числом.');if(s.cols<4||s.rows<3||s.cols>10||s.rows>8)throw Error('Размер поля должен быть от 4×3 до 10×8.');if(![1,2].includes(s.targetCount))throw Error('Поддерживается один или два получателя.');if(s.falseBranchCount>8||s.falseCrossingCount>8)throw Error('Слишком много дополнительных веток или пересечений.');if(!Number.isInteger(s.portalPairCount)||s.portalPairCount<1||s.portalPairCount>2)throw Error('Число портальных пар должно быть 1 или 2.');if(s.portalsEnabled!==true&&s.portalPairCount!==1)throw Error('Портальные пары можно настраивать только при включённых порталах.');if(s.cycleCount!==0)throw Error('Для V2 сейчас запрещены любые циклы в сети, получающей сигнал. cycleCount должен быть 0.');if(s.falseBranchCount&&s.falseBranchLength<2)throw Error('Ложная ветка должна быть не короче двух плиток.');if(s.emptyCount+s.wallCount>=s.cols*s.rows-6)throw Error('Слишком много пустот и стен.');if(!Number.isFinite(s.scramblePercent)||s.scramblePercent<1||s.scramblePercent>100)throw Error('Перемешивание должно быть от 1 до 100%.');return s;}
 function make(settings,seed){const s=normalize(settings),r=rngFor(seed),c=s.cols,h=s.rows,n=c*h,used=new Set(),source=chooseBoundary(c,h,s.sourceSide,used,r);used.add(source);const targetPick=chooseTargets(c,h,source,s.targetCount,s.targetLayout,r),targets=targetPick.targets;for(const t of targets)used.add(t);
 let chosen=null;
 for(let attempt=0;attempt<120;attempt++){const adj=tree(c,h,r),term=new Set([source,...targets]),decoys=[],decoyPaths=[];let p=prune(adj,term),ok=true;
@@ -112,10 +112,50 @@ for(const i of p.nodes){if(i===source||targets.includes(i))continue;const ns=adj
  const reserved=new Set(p.nodes),falseCrossings=[],crossCandidates=shuffle(p.nodes.filter(i=>{if(term.has(i)||adj[i].length!==2)return false;const ds=adj[i].map(j=>direction(i,j,c));return (ds.includes(DIR.N)&&ds.includes(DIR.S))||(ds.includes(DIR.E)&&ds.includes(DIR.W));}),r);
  for(const i of crossCandidates){if(falseCrossings.length>=s.falseCrossingCount)break;const p0=xy(i,c);if(falseCrossings.some(x=>Math.abs(x.center.x-p0.x)+Math.abs(x.center.y-p0.y)<3))continue;const ds=adj[i].map(j=>direction(i,j,c)),horizontal=ds.includes(DIR.E),perp=horizontal?[DIR.N,DIR.S]:[DIR.W,DIR.E],ends=perp.map(d=>({x:p0.x+DX[d],y:p0.y+DY[d]}));if(ends.some(q=>q.x<0||q.y<0||q.x>=c||q.y>=h||reserved.has(idx(q.x,q.y,c))))continue;const cells=ends.map(q=>idx(q.x,q.y,c));put(i,{t:'cross',rot:0,sol:0});for(let j=0;j<2;j++){const d=perp[j],rot=(d+2)%4;put(cells[j],{t:'stub',rot,sol:rot});reserved.add(cells[j]);}falseCrossings.push({center:xy(i,c),cells:ends});}
  if(falseCrossings.length!==s.falseCrossingCount)throw Error('Не удалось построить нужное число ложных дорог, пересекающих правильный путь. Увеличь поле или уменьши число пересечений.');
+ const portalPairs=[];
+ if(s.portalsEnabled){
+  const portalUsedNodes=new Set(),portalUsedCells=new Set();
+  for(let pairIndex=0;pairIndex<s.portalPairCount;pairIndex++){
+   const candidates=[];
+   for(let a=0;a<n;a++){
+    if(!active[a]||term.has(a)||portalUsedNodes.has(a)||tiles[a].t==='cross')continue;
+    for(const b of adj[a]){
+     if(b<=a||!active[b]||term.has(b)||portalUsedNodes.has(b)||tiles[b].t==='cross')continue;
+     const freeA=neighbors(a,c,h).filter(o=>!reserved.has(o.i)&&!portalUsedCells.has(o.i));
+     const freeB=neighbors(b,c,h).filter(o=>!reserved.has(o.i)&&!portalUsedCells.has(o.i));
+     for(const ca of freeA)for(const cb of freeB){
+      if(ca.i===cb.i)continue;
+      const A=xy(ca.i,c),B=xy(cb.i,c);
+      const distance=Math.abs(A.x-B.x)+Math.abs(A.y-B.y);
+      if(distance<=1)continue;
+      // Portal cells must not face one another, even in unusual adjacent layouts.
+      const da=direction(ca.i,a,c),db=direction(cb.i,b,c);
+      if(A.x+DX[da]===B.x&&A.y+DY[da]===B.y&&B.x+DX[db]===A.x&&B.y+DY[db]===A.y)continue;
+      candidates.push({a,b,cellA:ca.i,cellB:cb.i});
+     }
+    }
+   }
+   if(!candidates.length)throw Error('Не удалось безопасно разместить удалённую пару порталов на активном дереве.');
+   const pick=shuffle(candidates,r)[0],{a,b,cellA,cellB}=pick;
+   const dirsA=adj[a].filter(v=>active[v]&&v!==b).map(v=>direction(a,v,c)).concat(direction(a,cellA,c));
+   const dirsB=adj[b].filter(v=>active[v]&&v!==a).map(v=>direction(b,v,c)).concat(direction(b,cellB,c));
+   const typeFor=ds=>ds.length===4?'cross':ds.length===3?'tee':ds.length===2?(ds[0]%2===ds[1]%2?'straight':'corner'):'stub';
+   const typeA=typeFor(dirsA),typeB=typeFor(dirsB);
+   if(!['straight','corner','tee'].includes(typeA)||!['straight','corner','tee'].includes(typeB))throw Error('Портал выбрал неподдерживаемую форму соседней плитки.');
+   put(a,{t:typeA,rot:rotateFor(typeA,dirsA),sol:rotateFor(typeA,dirsA)});
+   put(b,{t:typeB,rot:rotateFor(typeB,dirsB),sol:rotateFor(typeB,dirsB)});
+   const id='portal-'+(pairIndex+1),rotA=direction(cellA,a,c),rotB=direction(cellB,b,c);
+   put(cellA,{t:'portal',portalId:id,rot:rotA,sol:rotA});
+   put(cellB,{t:'portal',portalId:id,rot:rotB,sol:rotB});
+   reserved.add(cellA);reserved.add(cellB);portalUsedCells.add(cellA);portalUsedCells.add(cellB);
+   portalUsedNodes.add(a);portalUsedNodes.add(b);
+   portalPairs.push({id,a:xy(a,c),b:xy(b,c),ends:[xy(cellA,c),xy(cellB,c)],distance:Math.abs(xy(cellA,c).x-xy(cellB,c).x)+Math.abs(xy(cellA,c).y-xy(cellB,c).y)});
+  }
+ }
  const free=shuffle(Array.from({length:n},(_,i)=>i).filter(i=>!reserved.has(i)),r);if(free.length<s.emptyCount+s.wallCount)throw Error('Не осталось места для заданного числа пустот и стен.');const empty=free.slice(0,s.emptyCount),walls=free.slice(s.emptyCount,s.emptyCount+s.wallCount);for(const i of empty)put(i,{t:'empty'});for(const i of walls)put(i,{t:'obstacle'});// Unused cells remain empty: do not add meaningless isolated wire fragments.
 const rotatable=p.nodes.filter(i=>!term.has(i)&&['straight','corner','tee'].includes(tiles[i].t));const scramble=Math.max(1,Math.round(rotatable.length*s.scramblePercent/100));const scrambledTiles=shuffle(rotatable,r).slice(0,Math.min(scramble,rotatable.length));for(const i of scrambledTiles)tiles[i].rot=wrongRotation(tiles[i].t,tiles[i].sol,r);
 const branches=decoyPaths.map(({path})=>({path:path.map(i=>xy(i,c)),length:path.length-1}));
-const level={id:s.levelId,cols:c,rows:h,seed,tiles,design:{source:xy(source,c),targets:targets.map(i=>xy(i,c)),targetLayout:targetPick.layout,targetSpacing:targetPick.spacing??null,falseBranches:branches,falseCrossings,cycles:[],cycleCount:0,teeCount:tiles.filter(t=>t.t==='tee').length,crossCount:tiles.filter(t=>t.t==='cross').length,emptyCount:empty.length,unusedEmptyCount:tiles.filter(t=>t.t==='empty').length-empty.length,wallCount:walls.length,geometry:'tree-no-cycles'}};
+const level={id:s.levelId,cols:c,rows:h,seed,tiles,design:{source:xy(source,c),targets:targets.map(i=>xy(i,c)),targetLayout:targetPick.layout,targetSpacing:targetPick.spacing??null,falseBranches:branches,falseCrossings,portals:portalPairs,portalPairCount:portalPairs.length,falsePortalEnabled:s.falsePortalEnabled,cycles:[],cycleCount:0,teeCount:tiles.filter(t=>t.t==='tee').length,crossCount:tiles.filter(t=>t.t==='cross').length,emptyCount:empty.length,unusedEmptyCount:tiles.filter(t=>t.t==='empty').length-empty.length,wallCount:walls.length,geometry:'tree-no-cycles'}};
 const solved={...level,tiles:tiles.map(t=>({...t,rot:t.sol??t.rot}))};const result=window.NL_CORE_SIM.simulate(solved);if(!result.won)throw Error('Симулятор не подтвердил решение.');const start=window.NL_CORE_SIM.simulate(level);if(start.won)throw Error('Стартовая раскладка уже решена.');level.report={solved:true,startSolved:false,targets:targets.length,cycles:0,falseCrossings:falseCrossings.length,tees:level.design.teeCount,crosses:level.design.crossCount,branchLengths:branches.map(b=>b.length),scrambled:scrambledTiles.length,rotatable:rotatable.length,unusedEmpty:level.design.unusedEmptyCount};return level;}
 function generateBatch(settings,seed,count=4){const s=normalize(settings);if(!Number.isInteger(count)||count<1||count>6)throw Error('Количество вариантов: от 1 до 6.');const root=hashSeed(String(seed??s.seed)+'|NEON_LINK_GRAPH_V2');const variants=[],errors=[];for(let i=0;i<count;i++){let level=null,last=null;for(let attempt=0;attempt<200&&!level;attempt++){try{const variantSeed=hashSeed(root+'|variant:'+i+'|attempt:'+attempt);level=make(s,variantSeed);}catch(e){last=e;}}if(!level)errors.push('Вариант '+(i+1)+': '+(last?.message||'ошибка генерации'));else variants.push(level);}if(variants.length!==count)throw Error('V2 смог построить '+variants.length+' из '+count+' вариантов. '+errors.join(' '));return{seed:String(seed??s.seed),settings:s,variants,selection:{method:'tree topology + dead-end decoys',requestedCycles:0,actualCycles:variants.map(v=>v.design.cycleCount)}};}
 window.NL_GENERATOR_V2={normalizeSettings:normalize,generateBatch};
