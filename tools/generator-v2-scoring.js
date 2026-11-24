@@ -8,24 +8,24 @@ const PROFILES = {
     settings:{cols:5,rows:4,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:2,wallCount:0,falseBranchCount:1,falseBranchLength:2,cycleCount:0,falseCrossingCount:0,scramblePercent:30}
   },
   12: {
-    levelId:12, label:'Первый цикл', goal:'Познакомиться с обходным маршрутом и одной стеной.',
+    levelId:12, label:'Первый цикл', goal:'Научиться отличать тупиковую ложную ветку от единственного решения.',
     targetMin:32, targetMax:46,
-    settings:{cols:5,rows:4,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:2,wallCount:1,falseBranchCount:1,falseBranchLength:2,cycleCount:1,falseCrossingCount:0,scramblePercent:38}
+    settings:{cols:5,rows:4,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:2,wallCount:1,falseBranchCount:1,falseBranchLength:2,cycleCount:0,falseCrossingCount:0,scramblePercent:38}
   },
   13: {
-    levelId:13, label:'Переплетение дорог', goal:'Добавить вторую ложную ветку и первое независимое пересечение.',
+    levelId:13, label:'Переплетение дорог', goal:'Добавить визуальное пересечение без электрического соединения.',
     targetMin:42, targetMax:58,
-    settings:{cols:6,rows:5,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:3,wallCount:1,falseBranchCount:1,falseBranchLength:2,cycleCount:1,falseCrossingCount:1,scramblePercent:43}
+    settings:{cols:6,rows:5,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:3,wallCount:1,falseBranchCount:1,falseBranchLength:2,cycleCount:0,falseCrossingCount:1,scramblePercent:43}
   },
   14: {
-    levelId:14, label:'Несколько решений на поле', goal:'Увеличить длину ложных веток и число циклов.',
+    levelId:14, label:'Несколько решений на поле', goal:'Увеличить длину и количество тупиковых ложных веток.',
     targetMin:55, targetMax:66,
-    settings:{cols:7,rows:6,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:4,wallCount:1,falseBranchCount:2,falseBranchLength:3,cycleCount:1,falseCrossingCount:1,scramblePercent:48}
+    settings:{cols:7,rows:6,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:4,wallCount:1,falseBranchCount:2,falseBranchLength:3,cycleCount:0,falseCrossingCount:1,scramblePercent:48}
   },
   15: {
-    levelId:15, label:'Финал пятёрки', goal:'Усложнить схему вторым независимым пересечением и немного большим полем.',
+    levelId:15, label:'Финал пятёрки', goal:'Усложнить схему вторым независимым пересечением и большим полем.',
     targetMin:68, targetMax:80,
-    settings:{cols:8,rows:6,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:5,wallCount:2,falseBranchCount:2,falseBranchLength:3,cycleCount:2,falseCrossingCount:2,scramblePercent:52}
+    settings:{cols:8,rows:6,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:5,wallCount:2,falseBranchCount:2,falseBranchLength:3,cycleCount:0,falseCrossingCount:2,scramblePercent:52}
   }
 };
 
