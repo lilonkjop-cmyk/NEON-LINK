@@ -23,8 +23,11 @@ function signalRoute(level,simResult){
 }
 function rotateSolved(level){const out=clone(level);out.tiles=out.tiles.map(t=>({...t,rot:Number.isInteger(t.sol)?t.sol:t.rot}));return out;}
 function validateSettings(settings){
- const s={levelId:1,cols:6,rows:4,targetCount:1,sourceSide:'random',targetSides:null,emptyCount:0,wallCount:0,falseBranchCount:0,falseBranchLength:3,scramblePercent:55,seed:'NEON-V3',...settings};
- for(const k of ['levelId','cols','rows','targetCount','emptyCount','wallCount','falseBranchCount','falseBranchLength'])if(!Number.isInteger(s[k])||s[k]<0)throw Error(k+' должен быть целым неотрицательным числом.');
+ const s={levelId:1,cols:6,rows:4,targetCount:1,sourceSide:'random',targetSides:null,emptyMode:'auto',emptyCount:null,emptyMin:null,emptyMax:null,wallCount:0,falseBranchCount:0,falseBranchLength:3,scramblePercent:55,seed:'NEON-V3',...settings};
+ for(const k of ['levelId','cols','rows','targetCount','wallCount','falseBranchCount','falseBranchLength'])if(!Number.isInteger(s[k])||s[k]<0)throw Error(k+' должен быть целым неотрицательным числом.');
+ if(!['auto','range','exact'].includes(s.emptyMode))throw Error('emptyMode должен быть auto, range или exact.');
+ if(s.emptyMode==='exact'&&(!Number.isInteger(s.emptyCount)||s.emptyCount<0))throw Error('В режиме exact укажи целое неотрицательное emptyCount.');
+ if(s.emptyMode==='range'&&(!Number.isInteger(s.emptyMin)||!Number.isInteger(s.emptyMax)||s.emptyMin<0||s.emptyMax<s.emptyMin))throw Error('В режиме range укажи корректные emptyMin и emptyMax.');
  if(s.levelId<1||s.levelId>50)throw Error('V3 поддерживает кампанию от 1 до 50.');
  if(s.cols<4||s.cols>10||s.rows<3||s.rows>8)throw Error('Размер поля должен быть от 4×3 до 10×8.');
  if(![1,2].includes(s.targetCount))throw Error('Поддерживается один или два получателя.');
@@ -124,16 +127,38 @@ function matchesTargetSides(level,wanted){
  function assign(i){if(i===wanted.length)return true;for(let j=0;j<targets.length;j++){if(used.has(j)||!candidates[j].includes(wanted[i]))continue;used.add(j);if(assign(i+1))return true;used.delete(j);}return false;}
  return assign(0);
 }
+function emptyBounds(settings){
+ const cells=settings.cols*settings.rows,capacity=Math.max(0,cells-settings.wallCount-6);
+ if(settings.emptyMode==='exact'){
+  if(settings.emptyCount>capacity)throw Error('Запрошено слишком много пустых клеток для размера поля и числа стен.');
+  return {min:settings.emptyCount,max:settings.emptyCount,mode:'exact'};
+ }
+ if(settings.emptyMode==='range'){
+  if(settings.emptyMax>capacity)throw Error('Диапазон пустых клеток превышает доступную вместимость поля.');
+  return {min:settings.emptyMin,max:settings.emptyMax,mode:'range'};
+ }
+ // Auto keeps a modest amount of open space relative to board size.
+ const min=Math.min(capacity,Math.max(1,Math.round(cells*0.08)));
+ const max=Math.min(capacity,Math.max(min,Math.round(cells*0.16)));
+ return {min,max,mode:'auto'};
+}
 function makeBaseCandidate(settings,seed){
  if(!window.NL_GENERATOR_V2)throw Error('Не загружен V2 base topology engine.');
- const v2={...settings,seed,levelId:settings.levelId,targetLayout:settings.targetLayout||'varied'};
+ const bounds=emptyBounds(settings);
+ const v2={...settings,emptyCount:0,seed,levelId:settings.levelId,targetLayout:settings.targetLayout||'varied'};
  const batch=window.NL_GENERATOR_V2.generateBatch(v2,seed,1);
+ if(!batch||!Array.isArray(batch.variants)||!batch.variants[0])throw Error('V2 вернул неожиданный формат batch: ожидался объект с массивом variants.');
  const level=batch.variants[0];
  const actualEmpty=level.tiles.filter(t=>t.t==='empty').length;
  const actualWalls=level.tiles.filter(t=>t.t==='obstacle').length;
- if(actualEmpty!==settings.emptyCount)throw Error('Точное число пустых клеток не совпало: запрошено '+settings.emptyCount+', получено '+actualEmpty+'.');
- if(actualWalls!==settings.wallCount)throw Error('Точное число стен не совпало.');
+ if(actualEmpty<bounds.min||actualEmpty>bounds.max)throw Error('Пустые клетки вне выбранного режима: допустимо '+bounds.min+'–'+bounds.max+', получено '+actualEmpty+'.');
+ if(actualWalls!==settings.wallCount)throw Error('Количество стен не совпало: запрошено '+settings.wallCount+', получено '+actualWalls+'.');
  if(!matchesTargetSides(level,settings.targetSides))throw Error('Получатели не соответствуют targetSides.');
+ level.design=level.design||{};
+ level.design.v3EmptyPolicy={mode:bounds.mode,min:bounds.min,max:bounds.max,actual:actualEmpty};
+ level.report=level.report||{};
+ level.report.emptyMode=bounds.mode;
+ level.report.emptyCount=actualEmpty;
  return level;
 }
 function generateBatch(input,seed,count=4){
@@ -153,7 +178,7 @@ function generateBatch(input,seed,count=4){
   else variants.push(candidate);
  }
  if(variants.length!==count)throw Error('V3 создал '+variants.length+' из '+count+' требуемых вариантов. '+errors.join(' '));
- return {seed:root,settings,variants,selection:{method:'V3 strict filter over seeded V2 topology',strictEmptyCount:true,strictTargetSides:true}};
+ return {seed:root,settings,variants,selection:{method:'V3 seeded candidate filtering over V2 base topology',emptyPolicy:emptyBounds(settings),targetSidesStrict:!!settings.targetSides}};
 }
 window.NL_GENERATOR_V3_CORE={validateSettings,candidateMechanicPlacement,signalRoute,rotateSolved,generateBatch,matchesTargetSides};
 
