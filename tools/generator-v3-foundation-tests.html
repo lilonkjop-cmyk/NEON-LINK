@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEON LINK — V3 campaign and validator tests</title><style>body{background:#071321;color:#d9efff;font:14px/1.5 system-ui;padding:20px}h1{color:#48dcff}#summary{padding:12px;border:1px solid #345;margin:12px 0}li{margin:5px 0}.pass{color:#65ffc0}.fail{color:#ff8295}</style></head><body><h1>NEON LINK · V3 foundation tests</h1><div id="summary">Проверка…</div><ol id="results"></ol><script src="sim-core.js"></script><script src="generator-v3-campaign.js"></script><script src="generator-v3-mechanics.js"></script><script src="generator-v3-validator.js"></script><script src="generator-v3-quality.js"></script><script src="generator-v3-topology.js"></script><script src="generator-v3-core.js"></script><script>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEON LINK — V3 campaign and validator tests</title><style>body{background:#071321;color:#d9efff;font:14px/1.5 system-ui;padding:20px}h1{color:#48dcff}#summary{padding:12px;border:1px solid #345;margin:12px 0}li{margin:5px 0}.pass{color:#65ffc0}.fail{color:#ff8295}</style></head><body><h1>NEON LINK · V3 foundation tests</h1><div id="summary">Проверка…</div><ol id="results"></ol><script src="sim-core.js"></script><script src="generator-v3-campaign.js"></script><script src="generator-v3-mechanics.js"></script><script src="generator-v3-validator.js"></script><script src="generator-v3-topology.js"></script><script src="generator-v3-core.js"></script><script>
 (()=>{
 const out=document.querySelector('#results'),summary=document.querySelector('#summary'),checks=[];
 function check(name,ok,detail=''){checks.push(!!ok);const li=document.createElement('li');li.className=ok?'pass':'fail';li.textContent=(ok?'PASS — ':'FAIL — ')+name+(detail?' · '+detail:'');out.appendChild(li);}
@@ -69,13 +69,11 @@ try{
  }
 }catch(e){check('Mechanic-specific logical validation',false,e.message);}
 try{
- const q=NL_GENERATOR_V3_CORE.generateBatch({...baseSettings,levelId:6},'quality-regression-seed',4);
- check('Quality scoring ranks every candidate',!!q.quality&&q.variants.every(v=>Number.isFinite(v.report.quality.batchScore)));
- check('Quality report includes diversity analysis',Number.isFinite(q.quality.diversityScore)&&Array.isArray(q.quality.nearDuplicatePairs));
- const campaign=NL_GENERATOR_V3_CORE.generateCampaign([6,7],'campaign-audit-seed',4);
- check('Campaign orchestrator generates every requested level',campaign.levelCount===2&&campaign.levels.every(x=>x.candidates.length===4));
- check('Campaign audit checks cross-level structure',campaign.campaignAudit.checkedPairs===16&&Array.isArray(campaign.campaignAudit.nearDuplicateRepresentativePairs));
-}catch(e){check('Quality and campaign audit tools',false,e.message);}
+ const campaign=NL_GENERATOR_V3_CORE.generateCampaign([6,7,8],'campaign-progression-seed',4);
+ check('Campaign orchestrator generates every requested level',campaign.levelCount===3&&campaign.levels.every(x=>x.candidates.length===4));
+ check('Campaign progression audit checks adjacent levels',campaign.progressionAudit.progression.length===2&&campaign.progressionAudit.progression.every(x=>Number.isFinite(x.delta)));
+ check('Campaign progression audit reports warnings separately',Array.isArray(campaign.progressionAudit.warnings));
+}catch(e){check('Campaign progression audit',false,e.message);}
 const failCount=checks.filter(x=>!x).length;
 summary.textContent=(failCount?'FAILED ':'PASSED ')+(checks.length-failCount)+' / '+checks.length+' checks';
 summary.className=failCount?'fail':'pass';
