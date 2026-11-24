@@ -111,5 +111,50 @@ function candidateMechanicPlacement(level,mechanicOptions={}){
  if(!result.won)throw Error('После размещения механик решение не прошло симуляцию.');
  return {level:base,solved,placements:placed,simulation:result};
 }
-window.NL_GENERATOR_V3_CORE={validateSettings,candidateMechanicPlacement,signalRoute,rotateSolved};
+
+function sideSet(tile,cols,rows){
+ const out=[];if(tile.y===0)out.push('top');if(tile.x===cols-1)out.push('right');if(tile.y===rows-1)out.push('bottom');if(tile.x===0)out.push('left');return out;
+}
+function matchesTargetSides(level,wanted){
+ if(!wanted)return true;
+ const targets=level.tiles.filter(t=>t.t==='target');
+ if(targets.length!==wanted.length)return false;
+ const candidates=targets.map(t=>sideSet(t,level.cols,level.rows));
+ const used=new Set();
+ function assign(i){if(i===wanted.length)return true;for(let j=0;j<targets.length;j++){if(used.has(j)||!candidates[j].includes(wanted[i]))continue;used.add(j);if(assign(i+1))return true;used.delete(j);}return false;}
+ return assign(0);
+}
+function makeBaseCandidate(settings,seed){
+ if(!window.NL_GENERATOR_V2)throw Error('Не загружен V2 base topology engine.');
+ const v2={...settings,seed,levelId:settings.levelId,targetLayout:settings.targetLayout||'varied'};
+ const batch=window.NL_GENERATOR_V2.generateBatch(v2,seed,1);
+ const level=batch.variants[0];
+ const actualEmpty=level.tiles.filter(t=>t.t==='empty').length;
+ const actualWalls=level.tiles.filter(t=>t.t==='obstacle').length;
+ if(actualEmpty!==settings.emptyCount)throw Error('Точное число пустых клеток не совпало: запрошено '+settings.emptyCount+', получено '+actualEmpty+'.');
+ if(actualWalls!==settings.wallCount)throw Error('Точное число стен не совпало.');
+ if(!matchesTargetSides(level,settings.targetSides))throw Error('Получатели не соответствуют targetSides.');
+ return level;
+}
+function generateBatch(input,seed,count=4){
+ const settings=validateSettings(input);
+ if(!window.NL_GENERATOR_V2)throw Error('Для базовой топологии требуется подключить generator-v2-core.js.');
+ if(!Number.isInteger(count)||count<4||count>6)throw Error('V3 возвращает от 4 до 6 вариантов.');
+ if(settings.mechanics&&settings.mechanics.length)throw Error('Размещение механик пока не подключено к пакетному генератору. Запрошено: '+settings.mechanics.join(', ')+'.');
+ const root=String(seed??settings.seed),variants=[],errors=[];
+ for(let i=0;i<count;i++){
+  let candidate=null,lastError=null;
+  for(let attempt=0;attempt<35&&!candidate;attempt++){
+   const variantSeed=root+'|V3|'+i+'|'+attempt;
+   try{candidate=makeBaseCandidate(settings,variantSeed);}
+   catch(e){lastError=e;}
+  }
+  if(!candidate)errors.push('Вариант '+(i+1)+': '+(lastError?.message||'не удалось построить подходящую топологию'));
+  else variants.push(candidate);
+ }
+ if(variants.length!==count)throw Error('V3 создал '+variants.length+' из '+count+' требуемых вариантов. '+errors.join(' '));
+ return {seed:root,settings,variants,selection:{method:'V3 strict filter over seeded V2 topology',strictEmptyCount:true,strictTargetSides:true}};
+}
+window.NL_GENERATOR_V3_CORE={validateSettings,candidateMechanicPlacement,signalRoute,rotateSolved,generateBatch,matchesTargetSides};
+
 })();
