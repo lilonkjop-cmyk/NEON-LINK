@@ -140,3 +140,24 @@ Important remaining limitation: V3 still obtains its base topology from V2. It d
 Created `generator-v3-topology.js` and switched `generator-v3-core.js` to call it instead of V2. The new module independently builds a seeded grid tree, chooses boundary endpoints, prunes unused branches, adds requested dead-end branches, converts graph edges into wire tiles, places walls, checks final empty-cell bounds, scrambles rotatable tiles, and checks solved/start states with the authoring simulator.
 
 This is an initial implementation, not a validated milestone yet. No post-switch harness/stress run has been completed. Verify target-side constraints (especially corners), independent recipient branching, empty-cell distributions, false-branch quality, candidate yield, and structural diversity. Portals and special mechanics are not yet supported by this independent topology module. V2 remains unchanged as a reference. Runtime and approved levels remain untouched.
+
+
+## 12. Independent topology quality metrics and flexible feasibility — 24 Nov 2026
+
+Updated generator-v3-core.js:
+- Removed the arbitrary fixed empty-cell capacity reserve (cells - walls - 6).
+- Capacity estimation now derives a minimum structural reserve from source, requested targets, one rotatable route element, and requested false-branch length/count. The topology builder and validator remain the final acceptance gates.
+- Added per-candidate descriptive metrics: required rotations, rotatable tiles, corners, tees, false-branch lengths, signal path lengths, average/longest path, explicit empties, walls, occupied density, heuristic difficulty, interaction load, and readability.
+- Difficulty and interaction load are deliberately separate. Candidate ranking prefers campaign difficulty fit, moderate interaction load, and readable density; it does not mutate candidate settings or silently relax constraints.
+- Metrics are labelled heuristic, not a human-quality judgement.
+
+Programmatic JS harness results on current fetched source:
+- 6×4 auto: 4/4; repeat with same seed/settings was byte-identical at candidate JSON level.
+- 8×5, two targets, three walls, two false branches: 4/4; deterministic.
+- 6×4 exact=3 empties: 4/4, exactly three empties; deterministic.
+- 6×4 range=2..5: 4/4 within range; deterministic.
+- 10×8, two targets, eight walls, three false branches: 4/4; deterministic.
+
+The large-board test showed heuristic interactionLoad 70–75 and 25–27 required rotations. This is currently diagnostic rather than a hard rejection. It indicates that board size, branch count, and scramble need later calibration for a light CrazyGames/mobile experience.
+
+These were JavaScript harness checks, not browser HTML tests. V3 batch generation still does not integrate special mechanics or V3 portals. Runtime, approved levels 1–20, and V2 reference files remain untouched.
