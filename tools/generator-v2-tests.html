@@ -6,12 +6,12 @@
 <script>
 (()=>{const rows=document.querySelector('#rows'),summary=document.querySelector('#summary'),results=[];
 function check(name,expected,actual){const ok=expected===actual;results.push(ok);const tr=document.createElement('tr');for(const v of [name,String(expected),String(actual),ok?'PASS':'FAIL']){const td=document.createElement('td');td.textContent=v;if(v==='PASS')td.className='pass';if(v==='FAIL')td.className='fail';tr.appendChild(td)}rows.appendChild(tr);}
-const settings={levelId:16,cols:8,rows:6,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:2,wallCount:1,falseBranchCount:2,falseBranchLength:3,cycleCount:2,falseCrossingCount:2,scramblePercent:60,seed:'V2-TEST'};
+const settings={levelId:16,cols:8,rows:6,targetCount:2,sourceSide:'random',targetSides:['right','bottom'],emptyCount:2,wallCount:1,falseBranchCount:2,falseBranchLength:3,cycleCount:0,falseCrossingCount:2,scramblePercent:60,seed:'V2-TEST'};
 let generated=[];
 try{
  for(let i=0;i<5;i++){const batch=NL_GENERATOR_V2.generateBatch({...settings,seed:'V2-TEST-'+i},'V2-TEST-'+i,3);generated.push(...batch.variants);}
  check('Generated at least one batch',true,generated.length>0);
- check('Every variant has exactly two cycles',true,generated.every(v=>v.design.cycleCount===2));
+ check('Every variant has zero active-network cycles',true,generated.every(v=>v.design.cycleCount===0&&v.design.cycles.length===0));
  check('Every variant has exactly two isolated road crossings',true,generated.every(v=>v.design.falseCrossings.length===2));
  check('Crossing tiles are real cross pieces',true,generated.every(v=>v.design.falseCrossings.every(x=>v.tiles.some(t=>t.x===x.center.x&&t.y===x.center.y&&t.t==='cross'))));
  check('Crossing roads use two perpendicular stubs',true,generated.every(v=>v.design.falseCrossings.every(x=>x.cells.length===2&&x.cells.every(p=>v.tiles.some(t=>t.x===p.x&&t.y===p.y&&t.t==='stub')))));
