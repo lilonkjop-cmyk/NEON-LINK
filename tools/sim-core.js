@@ -17,37 +17,64 @@ function openings(tile){
  const rot=((Number.isInteger(tile.rot)?tile.rot:0)%4+4)%4;
  return base.map(d=>(d+rot)%4);
 }
+function validatePortals(level){
+ const tiles=level.tiles||[],groups=new Map(),errors=[],seen=new Set();
+ for(const tile of tiles){
+  const key=coordKey(tile.x,tile.y);
+  if(seen.has(key))errors.push({type:'duplicate-coordinate',x:tile.x,y:tile.y});
+  seen.add(key);
+  if(tile.t!=='portal')continue;
+  if(tile.portalId===undefined||tile.portalId===null||String(tile.portalId).trim()===''){
+   errors.push({type:'portal-id-missing',x:tile.x,y:tile.y});continue;
+  }
+  const id=String(tile.portalId);
+  if(!groups.has(id))groups.set(id,[]);
+  groups.get(id).push(tile);
+  if(openings(tile).length!==1)errors.push({type:'portal-opening-count',portalId:id,x:tile.x,y:tile.y,count:openings(tile).length});
+ }
+ for(const [id,pair] of groups){
+  if(pair.length!==2){
+   errors.push({type:'portal-pair-count',portalId:id,count:pair.length,tiles:pair.map(t=>({x:t.x,y:t.y}))});
+   continue;
+  }
+  const [a,b]=pair,dist=Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
+  if(dist===1)errors.push({type:'portal-pair-adjacent',portalId:id});
+  const ao=openings(a)[0],bo=openings(b)[0];
+  if(dist===1&&ao!==undefined&&bo!==undefined&&
+     a.x+DX[ao]===b.x&&a.y+DY[ao]===b.y&&
+     b.x+DX[bo]===a.x&&b.y+DY[bo]===a.y){
+   errors.push({type:'portal-pair-facing',portalId:id});
+  }
+ }
+ return errors;
+}
+function coordKey(x,y){return x+','+y;}
 function bit(tile){const id=Number.isInteger(tile.keyId)&&tile.keyId>0?tile.keyId:1;return (1<<(id-1))>>>0;}
 function simulate(level){
  const tiles=level.tiles||[],map=new Map(),coord=(x,y)=>x+','+y;
  for(const tile of tiles)map.set(coord(tile.x,tile.y),tile);
  const source=tiles.find(t=>t.t==='source');
  const targets=tiles.filter(t=>t.t==='target');
- const portalGroups=new Map(),errors=[];
+ const errors=validatePortals(level);
+ const portalGroups=new Map();
  for(const tile of tiles){
-  if(tile.t!=='portal')continue;
-  if(tile.portalId===undefined||tile.portalId===null||tile.portalId===''){
-   errors.push({type:'portal-id-missing',x:tile.x,y:tile.y});
-   continue;
-  }
+  if(tile.t!=='portal'||tile.portalId===undefined||tile.portalId===null||String(tile.portalId).trim()==='')continue;
   const id=String(tile.portalId);
   if(!portalGroups.has(id))portalGroups.set(id,[]);
   portalGroups.get(id).push(tile);
  }
  const portalPairs=new Map();
- for(const [id,pair] of portalGroups){
-  if(pair.length!==2){
-   errors.push({type:'portal-pair-count',portalId:id,count:pair.length,tiles:pair.map(t=>({x:t.x,y:t.y}))});
-  }else{
+ for(const pair of portalGroups.values()){
+  if(pair.length===2){
    portalPairs.set(coord(pair[0].x,pair[0].y),pair[1]);
    portalPairs.set(coord(pair[1].x,pair[1].y),pair[0]);
   }
  }
- const queue=[],visited=new Set(),edges=[],traces=[],reached=new Set(),rejectedTargets=[],dead=[],hits=[],passedHackers=[],portalTransitions=[];
+ const queue=[],visited=new Set(),edges=[],traces=[],reached=new Set(),rejectedTargets=[],dead=[],hits=[],passedHackers=[],portalTransitions=[],portalActivated=new Set();
  let maxDistance=0,collectedKeys=0;
  const result=()=>({
   won:!!source&&targets.length>0&&targets.every(t=>reached.has(coord(t.x,t.y)))&&errors.length===0,
-  edges,traces,reached,rejectedTargets,dead,hits,passedHackers,portalTransitions,errors,visited,maxDistance,collectedKeys
+  edges,traces,reached,rejectedTargets,dead,hits,passedHackers,portalTransitions,portalActivated,errors,visited,maxDistance,collectedKeys
  });
  if(!source){errors.push({type:'source-missing'});return result();}
  for(const d of openings(source)){
@@ -109,6 +136,8 @@ function simulate(level){
     dead.push({x:q.x,y:q.y,d:q.from,reason:'invalid-portal-pair',portalId:tile.portalId,keys,infected});
     continue;
    }
+   portalActivated.add(coord(tile.x,tile.y));
+   portalActivated.add(coord(mate.x,mate.y));
    const mateOps=openings(mate);
    if(mateOps.length!==1){
     dead.push({x:mate.x,y:mate.y,d:-1,reason:'invalid-portal-opening',portalId:tile.portalId,keys,infected});
@@ -157,5 +186,5 @@ function toggleSwitch(level,x,y){
  if(!sw||sw.linkId===undefined)return {...level,tiles:(level.tiles||[]).map(t=>({...t}))};
  return toggleGates(level,sw.linkId);
 }
-window.NL_CORE_SIM={DIR,DX,DY,openings,simulate,toggleGates,toggleSwitch};
+window.NL_CORE_SIM={DIR,DX,DY,openings,validatePortals,simulate,toggleGates,toggleSwitch};
 })();
