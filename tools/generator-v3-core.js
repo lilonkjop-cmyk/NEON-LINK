@@ -128,7 +128,12 @@ function matchesTargetSides(level,wanted){
  return assign(0);
 }
 function emptyBounds(settings){
- const cells=settings.cols*settings.rows,capacity=Math.max(0,cells-settings.wallCount-6);
+ const cells=settings.cols*settings.rows;
+ // Feasibility is derived from the requested puzzle structure, not a fixed reserve.
+ // Keep one source, every target, at least one rotatable route tile, and the minimum
+ // number of new cells required by each requested false branch.
+ const minimumNetwork=1+settings.targetCount+1+(settings.falseBranchCount*settings.falseBranchLength);
+ const capacity=Math.max(0,cells-settings.wallCount-minimumNetwork);
  if(settings.emptyMode==='exact'){
   if(settings.emptyCount>capacity)throw Error('Запрошено слишком много пустых клеток для размера поля и числа стен.');
   return {min:settings.emptyCount,max:settings.emptyCount,mode:'exact'};
@@ -141,6 +146,33 @@ function emptyBounds(settings){
  const min=Math.min(capacity,Math.max(1,Math.round(cells*0.08)));
  const max=Math.min(capacity,Math.max(min,Math.round(cells*0.16)));
  return {min,max,mode:'auto'};
+}
+function candidateMetrics(level,settings){
+ const tiles=level.tiles||[],sim=window.NL_CORE_SIM.simulate(rotateSolved(level));
+ const pathDepths=signalRoute(level,sim).map(p=>Math.max(0,p.length-1));
+ const rotatable=tiles.filter(t=>['straight','corner','tee'].includes(t.t));
+ const rotations=rotatable.filter(t=>Number.isInteger(t.sol)&&t.rot!==t.sol).length;
+ const corners=tiles.filter(t=>t.t==='corner').length,tees=tiles.filter(t=>t.t==='tee').length;
+ const branchLengths=(level.design?.falseBranches||[]).map(b=>b.length||0);
+ const cells=level.cols*level.rows,empties=tiles.filter(t=>t.t==='empty').length,walls=tiles.filter(t=>t.t==='obstacle').length;
+ const density=(tiles.length-empties-walls)/Math.max(1,cells);
+ const longestPath=pathDepths.length?Math.max(...pathDepths):0;
+ const averagePath=pathDepths.length?pathDepths.reduce((a,b)=>a+b,0)/pathDepths.length:0;
+ // Two separate heuristics: puzzle challenge and physical interaction burden.
+ const difficulty= Math.round(Math.max(0,Math.min(100,
+  8+rotations*1.35+tees*2.2+corners*.45+branchLengths.reduce((a,b)=>a+b,0)*.32+
+  longestPath*.55+(settings.wallCount||0)*.8+(settings.targetCount-1)*3
+ )));
+ const interactionLoad=Math.round(Math.max(0,Math.min(100,
+  rotations*2.15+Math.max(0,rotatable.length-rotations)*.12+
+  (settings.cols*settings.rows>35?8:0)+(settings.targetCount-1)*5
+ )));
+ const readability=Math.round(Math.max(0,Math.min(100,100-density*38-
+  Math.max(0,tees-4)*2-Math.max(0,branchLengths.length-2)*2)));
+ return {rotationsRequired:rotations,rotatableTiles:rotatable.length,corners,tees,
+  branchLengths,signalPathLengths:pathDepths,averageSignalPath:Number(averagePath.toFixed(1)),
+  longestSignalPath:longestPath,emptyCells:empties,walls,density:Number(density.toFixed(3)),
+  estimatedDifficulty:difficulty,interactionLoad,readability};
 }
 function makeBaseCandidate(settings,seed){
  if(!window.NL_GENERATOR_V3_TOPOLOGY)throw Error('Не загружен независимый V3 topology engine (generator-v3-topology.js).');
@@ -167,6 +199,9 @@ function makeBaseCandidate(settings,seed){
  level.design.v3EmptyPolicy={mode:bounds.mode,min:bounds.min,max:bounds.max,actual:actualEmpty};
  level.report=level.report||{};
  level.report.emptyMode=bounds.mode;level.report.emptyCount=actualEmpty;
+ const metrics=candidateMetrics(level,settings);
+ level.report.metrics=metrics;
+ level.design.quality={difficulty:metrics.estimatedDifficulty,interactionLoad:metrics.interactionLoad,readability:metrics.readability,kind:'heuristic-not-human-judgement'};
  return level;
 }
 function generateBatch(input,seed,count=4){
@@ -186,7 +221,13 @@ function generateBatch(input,seed,count=4){
   else variants.push(candidate);
  }
  if(variants.length!==count)throw Error('V3 создал '+variants.length+' из '+count+' требуемых вариантов. '+errors.join(' '));
- return {seed:root,settings,variants,selection:{method:'Independent V3 seeded topology generation',emptyPolicy:emptyBounds(settings),targetSidesStrict:!!settings.targetSides}};
+ const profile=settings.profile;
+ variants.sort((a,b)=>{
+  const fit=v=>Math.abs(v.report.metrics.estimatedDifficulty-profile.difficulty.preferred)*0.7+
+   Math.max(0,v.report.metrics.interactionLoad-58)*0.45+Math.abs(v.report.metrics.readability-76)*0.12;
+  return fit(a)-fit(b);
+ });
+ return {seed:root,settings,variants,selection:{method:'Independent V3 seeded topology generation; heuristic campaign-fit ranking',emptyPolicy:emptyBounds(settings),targetSidesStrict:!!settings.targetSides,ranking:'difficulty fit + interaction load + readability; metrics are heuristic'}};
 }
 window.NL_GENERATOR_V3_CORE={validateSettings,candidateMechanicPlacement,signalRoute,rotateSolved,generateBatch,matchesTargetSides};
 
