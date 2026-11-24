@@ -214,8 +214,27 @@ function generateBatch(input,seed,count=4){
   let candidate=null,lastError=null;
   for(let attempt=0;attempt<35&&!candidate;attempt++){
    const variantSeed=root+'|V3|'+i+'|'+attempt;
-   try{candidate=makeBaseCandidate(settings,variantSeed);}
-   catch(e){lastError=e;}
+   try{
+   candidate=makeBaseCandidate(settings,variantSeed);
+   if(requested.size){
+    const placed=candidateMechanicPlacement(candidate,{
+     key:requested.has('keys'),hacker:requested.has('hackers'),locked:requested.has('locked'),
+     virus:requested.has('virus'),antivirus:requested.has('antivirus'),switchGate:wantsSwitchGate,
+     keyId:1
+    });
+    candidate=placed.level;
+    const validation=window.NL_GENERATOR_V3_VALIDATOR.validate(candidate,{
+     targetCount:settings.targetCount,wallCount:settings.wallCount,
+     emptyMode:settings.emptyMode,emptyCount:settings.emptyCount,
+     emptyMin:settings.emptyMin,emptyMax:settings.emptyMax,
+     allowedMechanics:settings.allowedMechanics,requireUnsolvedStart:true
+    });
+    if(!validation.valid)throw Error('Механики не прошли проверку: '+validation.errors.map(e=>e.code+': '+e.message).join('; '));
+    candidate.validation=validation;
+    candidate.report.mechanicPlacements=placed.placements;
+    candidate.report.mechanics=[...requested];
+   }
+  }catch(e){lastError=e;candidate=null;}
   }
   if(!candidate)errors.push('Вариант '+(i+1)+': '+(lastError?.message||'не удалось построить подходящую топологию'));
   else variants.push(candidate);
