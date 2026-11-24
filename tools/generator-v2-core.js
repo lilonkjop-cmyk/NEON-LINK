@@ -122,7 +122,7 @@ for(const i of p.nodes){if(i===source||targets.includes(i))continue;const ns=adj
     if(!active[a]||term.has(a)||portalUsedNodes.has(a)||tiles[a].t==='cross')continue;
     for(const b of adj[a]){
      if(b<=a||!active[b]||term.has(b)||portalUsedNodes.has(b)||tiles[b].t==='cross')continue;
-     if(s.falsePortalEnabled&&!falseExitJunctions.has(a)&&!falseExitJunctions.has(b))continue;
+     if(s.falsePortalEnabled&&pairIndex===0&&!falseExitJunctions.has(a)&&!falseExitJunctions.has(b))continue;
      const freeA=neighbors(a,c,h).filter(o=>!reserved.has(o.i)&&!portalUsedCells.has(o.i));
      const freeB=neighbors(b,c,h).filter(o=>!reserved.has(o.i)&&!portalUsedCells.has(o.i));
      for(const ca of freeA)for(const cb of freeB){
