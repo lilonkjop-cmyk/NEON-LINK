@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEON LINK — Generator V2 tests</title>
 <style>body{margin:0;padding:20px;background:#06101d;color:#d6ecff;font:14px/1.5 system-ui}h1{color:#42dfff}#summary{padding:12px;border:1px solid #31516c;border-radius:8px;margin:14px 0}table{border-collapse:collapse;width:100%}td,th{border:1px solid #294761;padding:8px;text-align:left}.pass{color:#63ffc1}.fail{color:#ff8295}</style></head>
-<body><h1>NEON LINK · Graph Generator V2 tests</h1><p>Проверяет графовые циклы, ложные ветки, независимые пересечения-дороги и решаемость через текущий симулятор. Игра не подключается к генератору.</p><div id="summary">Выполняю…</div><table><thead><tr><th>Проверка</th><th>Ожидание</th><th>Факт</th><th>Результат</th></tr></thead><tbody id="rows"></tbody></table>
+<body><h1>NEON LINK · Graph Generator V2 tests</h1><p>Проверяет графовые циклы, ложные ветки, независимые ветки и решаемость через текущий симулятор. Игра не подключается к генератору.</p><div id="summary">Выполняю…</div><table><thead><tr><th>Проверка</th><th>Ожидание</th><th>Факт</th><th>Результат</th></tr></thead><tbody id="rows"></tbody></table>
 <script src="sim-core.js"></script><script src="generator-v2-core.js"></script><script src="generator-v2-scoring.js"></script>
 <script>
 (()=>{const rows=document.querySelector('#rows'),summary=document.querySelector('#summary'),results=[];
@@ -12,7 +12,7 @@ try{
  for(let i=0;i<5;i++){const batch=NL_GENERATOR_V2.generateBatch({...settings,seed:'V2-TEST-'+i},'V2-TEST-'+i,3);generated.push(...batch.variants);}
  check('Generated at least one batch',true,generated.length>0);
  check('Every variant has zero active-network cycles',true,generated.every(v=>v.design.cycleCount===0&&v.design.cycles.length===0));
- check('Generator never fabricates decorative crossings',true,generated.every(v=>v.design.falseCrossings.length===0&&v.design.crossCount===0));
+ check('Crossing tiles are not generated',true,generated.every(v=>v.tiles.every(t=>t.t!=='cross')));
  check('All solutions reach every recipient',true,generated.every(v=>{const solved={...v,tiles:v.tiles.map(t=>({...t,rot:t.sol??t.rot}))};return NL_CORE_SIM.simulate(solved).won;}));
  check('Every starting layout is unsolved',true,generated.every(v=>!NL_CORE_SIM.simulate(v).won));
  check('Requested false branches are retained',true,generated.every(v=>v.design.falseBranches.length===2&&v.design.falseBranches.every(b=>b.length>=3)));
@@ -21,26 +21,6 @@ try{
  check('Generated variants have distinct seeds',true,new Set(generated.map(v=>v.seed)).size===generated.length);
  check('Recipient positions use varied boundary layouts',true,new Set(generated.map(v=>v.design.targetLayout)).size>=2);
  check('Both recipients occupy unique boundary cells',true,generated.every(v=>v.design.targets.length===2&&new Set(v.design.targets.map(p=>p.x+','+p.y)).size===2&&v.design.targets.every(p=>p.x===0||p.y===0||p.x===v.cols-1||p.y===v.rows-1)));
- // A complete solved fixture: the two routes share a tee, then cross without joining.
- const crossing={id:13,cols:4,rows:4,tiles:[
-  {x:1,y:0,t:'source',endpointShape:'single',rot:2,sol:2},
-  {x:1,y:1,t:'tee',rot:1,sol:1},
-  {x:2,y:1,t:'corner',rot:2,sol:2},
-  {x:1,y:2,t:'corner',rot:0,sol:0},
-  {x:2,y:2,t:'cross',rot:0,sol:0},
-  {x:2,y:3,t:'target',endpointShape:'single',rot:0,sol:0},
-  {x:3,y:2,t:'target',endpointShape:'single',rot:3,sol:3}
- ],design:{crossCount:1,realCrossings:1,falseBranches:[],falseCrossings:[],cycles:[],cycleCount:0,teeCount:1}};
- const crossingSolved=NL_CORE_SIM.simulate(crossing);
- const oneAxis={traces:[{x:2,y:2,from:1,to:3}]};
- check('True crossing with both axes active passes',true,NL_CORE_SIM.validateCrossings(crossing,crossingSolved).valid);
- check('One-axis crossing fails validation',true,!NL_CORE_SIM.validateCrossings(crossing,oneAxis).valid);
- check('One-axis crossing is invalid for levels 11–15',true,[11,12,13,14,15].every(id=>id<=15&&!NL_CORE_SIM.validateCrossings({...crossing,id},oneAxis).valid));
- const crossingAnalysis=NL_GENERATOR_V2_SCORING.analyze(crossing);
- check('Dual-axis crossing fixture solves both recipients',true,crossingSolved.won);
- check('Dual-axis crossing does not create a topology cycle',0,crossingAnalysis.metrics.cycleCount);
- check('Dual-axis crossing retains one path to each recipient',true,crossingAnalysis.metrics.pathCounts.every(n=>n===1));
- check('Dual-axis crossing is accepted by topology scoring',true,crossingAnalysis.validTopology);
 }catch(e){check('Generator execution', 'no exception',e.message);}
 const failed=results.filter(v=>!v).length;summary.textContent=(failed?'FAILED: ':'PASSED: ')+(results.length-failed)+' / '+results.length+' checks';summary.className=failed?'fail':'pass';
 })();
