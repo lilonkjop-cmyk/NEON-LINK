@@ -28,7 +28,7 @@ svg.board{display:block;width:100%;height:auto;max-height:360px}
 <h1>NEON LINK · GRAPH GENERATOR V2</h1>
 <p class="intro">Визуальный просмотр шести головоломок. Это отдельный инструмент: он не меняет игру, уровни или старый конструктор.</p>
 <div class="toolbar">
-<label for="profile">Профиль уровня</label><select id="profile" style="background:#061321;border:1px solid var(--line);border-radius:8px;padding:9px 10px;color:var(--text)"><option value="11">Уровень 11</option><option value="12">Уровень 12</option><option value="13">Уровень 13</option><option value="14">Уровень 14</option><option value="15">Уровень 15</option></select><label for="seed">Seed набора</label><input id="seed" value="NEON11-CANDIDATES-1" maxlength="60">
+<label for="profile">Профиль уровня</label><select id="profile" style="background:#061321;border:1px solid var(--line);border-radius:8px;padding:9px 10px;color:var(--text)"><option value="11">Уровень 11</option><option value="12">Уровень 12</option><option value="13">Уровень 13</option><option value="14">Уровень 14</option><option value="15">Уровень 15</option><option value="16">Уровень 16 · портал</option><option value="17">Уровень 17 · ложный выход</option><option value="18">Уровень 18 · практика</option><option value="19">Уровень 19 · две пары</option><option value="20">Уровень 20 · мини-босс</option></select><label for="seed">Seed набора</label><input id="seed" value="NEON11-CANDIDATES-1" maxlength="60">
 <button id="generate">Сгенерировать 6 вариантов</button><button id="newBatch" title="Создать новый Seed и сразу сгенерировать набор">↻ Новый набор</button>
 <span class="status" id="status">Готов к генерации</span>
 </div>
@@ -51,7 +51,7 @@ svg.board{display:block;width:100%;height:auto;max-height:360px}
 const $=id=>document.getElementById(id),cards=$('cards'),status=$('status'),error=$('error');
 const DIR=NL_CORE_SIM.DIR;
 const DX=NL_CORE_SIM.DX,DY=NL_CORE_SIM.DY;
-const colors={wire:'#49dcff',solution:'#65ffc0',cross:'#ff78b7',stub:'#ff9dca',source:'#49dcff',target:'#65ffc0',obstacle:'#52677b'};
+const colors={wire:'#49dcff',solution:'#65ffc0',cross:'#ff78b7',stub:'#ff9dca',source:'#49dcff',target:'#65ffc0',obstacle:'#52677b',portal:['#43cfff','#69f0a8']};
 let variants=[];
 function dirs(tile){return NL_CORE_SIM.openings(tile);}
 function line(x1,y1,x2,y2,color,width=4){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+color+'" stroke-width="'+width+'" stroke-linecap="round" />';}
@@ -78,7 +78,7 @@ function renderBoard(level,solved){
    for(const d of ds)out+=line(cx,cy,cx+DX[d]*21,cy+DY[d]*21,wireColor, t.t==='stub'?3:4);
    if(ds.length>1)out+='<circle cx="'+cx+'" cy="'+cy+'" r="3.5" fill="'+wireColor+'"/>';
   }
-  if(t.t==='source'){
+  if(t.t==='portal'){const pairIndex=String(t.portalId||'').endsWith('2')?1:0,color=colors.portal[pairIndex];out+='<circle cx="'+cx+'" cy="'+cy+'" r="15" fill="#071827" stroke="'+color+'" stroke-width="4"/><circle cx="'+cx+'" cy="'+cy+'" r="9" fill="none" stroke="'+color+'" stroke-width="1.5" stroke-dasharray="3 3"/><text x="'+cx+'" y="'+(cy+4)+'" text-anchor="middle" font-size="11" font-weight="700" fill="'+color+'">'+(pairIndex+1)+'</text>'; }else if(t.t==='source'){
    out+='<circle cx="'+cx+'" cy="'+cy+'" r="10" fill="#0c3850" stroke="'+colors.source+'" stroke-width="2.5"/><circle cx="'+cx+'" cy="'+cy+'" r="3" fill="'+colors.source+'"/>';
   }else if(t.t==='target'){
    out+='<circle cx="'+cx+'" cy="'+cy+'" r="10" fill="#103c32" stroke="'+colors.target+'" stroke-width="2.5"/><circle cx="'+cx+'" cy="'+cy+'" r="4" fill="'+colors.target+'"/>';
