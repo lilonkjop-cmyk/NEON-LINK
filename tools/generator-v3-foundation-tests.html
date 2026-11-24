@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEON LINK — V3 campaign and validator tests</title><style>body{background:#071321;color:#d9efff;font:14px/1.5 system-ui;padding:20px}h1{color:#48dcff}#summary{padding:12px;border:1px solid #345;margin:12px 0}li{margin:5px 0}.pass{color:#65ffc0}.fail{color:#ff8295}</style></head><body><h1>NEON LINK · V3 foundation tests</h1><div id="summary">Проверка…</div><ol id="results"></ol><script src="sim-core.js"></script><script src="generator-v3-campaign.js"></script><script src="generator-v3-mechanics.js"></script><script src="generator-v3-validator.js"></script><script>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEON LINK — V3 campaign and validator tests</title><style>body{background:#071321;color:#d9efff;font:14px/1.5 system-ui;padding:20px}h1{color:#48dcff}#summary{padding:12px;border:1px solid #345;margin:12px 0}li{margin:5px 0}.pass{color:#65ffc0}.fail{color:#ff8295}</style></head><body><h1>NEON LINK · V3 foundation tests</h1><div id="summary">Проверка…</div><ol id="results"></ol><script src="sim-core.js"></script><script src="generator-v3-campaign.js"></script><script src="generator-v3-mechanics.js"></script><script src="generator-v3-validator.js"></script><script src="generator-v3-topology.js"></script><script src="generator-v3-core.js"></script><script>
 (()=>{
 const out=document.querySelector('#results'),summary=document.querySelector('#summary'),checks=[];
 function check(name,ok,detail=''){checks.push(!!ok);const li=document.createElement('li');li.className=ok?'pass':'fail';li.textContent=(ok?'PASS — ':'FAIL — ')+name+(detail?' · '+detail:'');out.appendChild(li);}
@@ -14,6 +14,28 @@ const badHacker={cols:3,rows:1,tiles:[{x:0,y:0,t:'source'},{x:1,y:0,t:'straight'
 check('Hacker requires matching Key ID',NL_GENERATOR_V3_MECHANICS.validate(badHacker).errors.some(e=>e.code==='hacker-without-key'));
 const locked=NL_GENERATOR_V3_MECHANICS.setLocked({x:1,y:1,t:'corner',rot:0,sol:1});
 check('Locked is represented as a player-control property',locked.locked===true);
+
+// Independent topology and batch-generation regression checks.
+const baseSettings={levelId:11,cols:6,rows:4,targetCount:1,emptyMode:'auto',wallCount:0,falseBranchCount:0,scramblePercent:50};
+try{
+ const a=NL_GENERATOR_V3_CORE.generateBatch(baseSettings,'browser-foundation-seed',4);
+ const b=NL_GENERATOR_V3_CORE.generateBatch(baseSettings,'browser-foundation-seed',4);
+ check('Independent V3 topology returns 4 candidates',a.variants.length===4,String(a.variants.length));
+ check('Same seed/settings are deterministic',JSON.stringify(a.variants)===JSON.stringify(b.variants));
+}catch(e){check('Independent V3 topology batch',false,e.message);}
+const mechanicCases=[
+ {id:21,mechanics:['keys'],name:'Key/Hacker'},
+ {id:26,mechanics:['locked'],name:'Locked'},
+ {id:31,mechanics:['virus'],name:'Virus/Antivirus'},
+ {id:36,mechanics:['switches'],name:'Switch/Gate'}
+];
+for(const item of mechanicCases){
+ try{
+  const settings={...baseSettings,levelId:item.id,cols:8,rows:5,mechanics:item.mechanics};
+  const batch=NL_GENERATOR_V3_CORE.generateBatch(settings,'browser-mechanic-'+item.name,4);
+  check(item.name+' mechanic batch validates',batch.variants.length===4&&batch.variants.every(v=>v.validation.valid));
+ }catch(e){check(item.name+' mechanic batch validates',false,e.message);}
+}
 const failCount=checks.filter(x=>!x).length;
 summary.textContent=(failCount?'FAILED ':'PASSED ')+(checks.length-failCount)+' / '+checks.length+' checks';
 summary.className=failCount?'fail':'pass';
