@@ -36,6 +36,16 @@ for(const item of mechanicCases){
   check(item.name+' mechanic batch validates',batch.variants.length===4&&batch.variants.every(v=>v.validation.valid));
  }catch(e){check(item.name+' mechanic batch validates',false,e.message);}
 }
+
+// Portal virtual-edge regression checks (V3).
+for(const portalPairCount of [1,2]){
+ try{
+  const settings={levelId:portalPairCount===1?16:19,cols:8,rows:5,targetCount:2,emptyMode:'auto',wallCount:1,falseBranchCount:1,falseBranchLength:3,scramblePercent:50,mechanics:['portals'],portalPairCount};
+  const batch=NL_GENERATOR_V3_CORE.generateBatch(settings,'browser-portal-'+portalPairCount,4);
+  check('V3 portal '+portalPairCount+' pair batch validates',batch.variants.length===4&&batch.variants.every(v=>v.validation.valid&&v.tiles.filter(t=>t.t==='portal').length===portalPairCount*2));
+  check('V3 portal '+portalPairCount+' pairs activate in solved signal',batch.variants.every(v=>{const solved=NL_GENERATOR_V3_VALIDATOR.solvedState(v);const sim=NL_CORE_SIM.simulate(solved);return sim.won&&sim.portalActivated.size===portalPairCount*2&&sim.portalTransitions.length>=portalPairCount;}));
+ }catch(e){check('V3 portal '+portalPairCount+' pair batch validates',false,e.message);}
+}
 const failCount=checks.filter(x=>!x).length;
 summary.textContent=(failCount?'FAILED ':'PASSED ')+(checks.length-failCount)+' / '+checks.length+' checks';
 summary.className=failCount?'fail':'pass';
