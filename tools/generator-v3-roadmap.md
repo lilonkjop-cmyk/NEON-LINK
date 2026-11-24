@@ -245,3 +245,15 @@ The generator is an authoring tool, not an autonomous game designer. The scope i
 Do not continue building novelty scoring, structural duplicate dashboards, readability scoring, interaction-load ranking, or broad "fun/interest" heuristics unless the user explicitly asks. The standalone quality-analysis file may remain as parked reference code, but it is no longer part of the core generation pipeline. Do not spend time on a visual editor yet.
 
 Immediate priority is to start authoring the actual campaign: generate small batches, inspect/select candidates, and only then save approved level data under the user's explicit direction. The progression audit is advisory and never blocks generation. Existing runtime and approved levels 1–20 remain protected.
+
+
+## Playable V3 preview — 25 Nov 2026
+
+User clarified that generated candidates must be playable inside the real NEON LINK presentation, using the existing graphics rather than an ASCII/SVG mock-up. Added `tools/generator-v3-game-preview.html` as an isolated opt-in test page.
+
+- Reuses the actual runtime renderer, input handler, simulator, config, SVG assets and audio.
+- Generates four deterministic V3 candidates for each base-profile level 1–10 and keeps generated batches in page memory.
+- Includes level/variant selectors, restart and previous/next navigation.
+- Deliberately does not load `js/main.js` or `js/storage.js`; it does not touch normal progression, save data, or approved levels 1–20.
+- This is a playable preview, not a campaign integration or a visual editor.
+- Browser playtesting is still required; do not describe the page as browser-verified until it has actually been opened and tested.
