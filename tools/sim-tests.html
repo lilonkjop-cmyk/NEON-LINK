@@ -139,6 +139,35 @@ body{margin:0;padding:20px;background:#07101d;color:#d9edff;font:14px system-ui}
  const noId={id:919,cols:2,rows:1,tiles:[{x:0,y:0,t:'source'},{x:1,y:0,t:'portal',rot:3}]};
  check('Portal without portalId is rejected',true,NL_CORE_SIM.simulate(noId).errors.some(e=>e.type==='portal-id-missing'));
 
+ // Both ends count as activated even when the remote exit is blocked.
+ check('Blocked portal exit still activates both endpoints',2,wallResult.portalActivated.size);
+ check('Blocked portal exit records completed teleport',1,wallResult.portalTransitions.length);
+
+ // A portal cannot be entered from a neighbor unless the physical openings face each other.
+ const noInput={id:921,cols:3,rows:1,tiles:[
+  {x:0,y:0,t:'source'},{x:1,y:0,t:'portal',portalId:'no-input',rot:1},
+  {x:2,y:0,t:'portal',portalId:'no-input',rot:1}
+ ]};
+ const noInputResult=NL_CORE_SIM.simulate(noInput);
+ check('Portal without matching incoming opening is not activated',0,noInputResult.portalActivated.size);
+
+ const adjacentPair={id:922,cols:2,rows:1,tiles:[
+  {x:0,y:0,t:'portal',portalId:'adj',rot:1},{x:1,y:0,t:'portal',portalId:'adj',rot:3}
+ ]};
+ check('Adjacent portal pair is rejected',true,NL_CORE_SIM.validatePortals(adjacentPair).some(e=>e.type==='portal-pair-adjacent'));
+ check('Adjacent facing portal pair is rejected',true,NL_CORE_SIM.validatePortals(adjacentPair).some(e=>e.type==='portal-pair-facing'));
+
+ const badOpening={id:923,cols:2,rows:1,tiles:[
+  {x:0,y:0,t:'portal',portalId:'bad',rot:0,wire:'tee'},
+  {x:1,y:0,t:'portal',portalId:'bad',rot:0,wire:'tee'}
+ ]};
+ check('Portal must have exactly one opening',true,NL_CORE_SIM.validatePortals(badOpening).some(e=>e.type==='portal-opening-count'));
+
+ const duplicateCell={id:924,cols:2,rows:1,tiles:[
+  {x:0,y:0,t:'portal',portalId:'dup',rot:1},{x:0,y:0,t:'portal',portalId:'dup',rot:3}
+ ]};
+ check('Overlapping portal cells are rejected',true,NL_CORE_SIM.validatePortals(duplicateCell).some(e=>e.type==='duplicate-coordinate'));
+
  // A closed route returns through a portal to the exact same visited state.
  const portalLoop={id:920,cols:5,rows:4,tiles:[
   {x:0,y:1,t:'source'},
