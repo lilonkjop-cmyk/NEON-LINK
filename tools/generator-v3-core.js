@@ -154,6 +154,19 @@ function makeBaseCandidate(settings,seed){
  if(actualEmpty<bounds.min||actualEmpty>bounds.max)throw Error('Пустые клетки вне выбранного режима: допустимо '+bounds.min+'–'+bounds.max+', получено '+actualEmpty+'.');
  if(actualWalls!==settings.wallCount)throw Error('Количество стен не совпало: запрошено '+settings.wallCount+', получено '+actualWalls+'.');
  if(!matchesTargetSides(level,settings.targetSides))throw Error('Получатели не соответствуют targetSides.');
+ if(!window.NL_GENERATOR_V3_VALIDATOR)throw Error('Не загружен обязательный V3 validator.');
+ const validation=window.NL_GENERATOR_V3_VALIDATOR.validate(level,{
+  targetCount:settings.targetCount,
+  wallCount:settings.wallCount,
+  emptyMode:settings.emptyMode,
+  emptyCount:settings.emptyCount,
+  emptyMin:settings.emptyMin,
+  emptyMax:settings.emptyMax,
+  allowedMechanics:settings.allowedMechanics,
+  requireUnsolvedStart:true
+ });
+ if(!validation.valid)throw Error('V3 validator отклонил кандидата: '+validation.errors.map(e=>e.code+': '+e.message).join('; '));
+ level.validation=validation;
  level.design=level.design||{};
  level.design.v3EmptyPolicy={mode:bounds.mode,min:bounds.min,max:bounds.max,actual:actualEmpty};
  level.report=level.report||{};
