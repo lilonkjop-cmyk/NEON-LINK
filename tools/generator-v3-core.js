@@ -34,12 +34,12 @@ function validateSettings(settings){
  if(!['auto','range','exact'].includes(s.emptyMode))throw Error('emptyMode должен быть auto, range или exact.');
  if(s.emptyMode==='exact'&&(!Number.isInteger(s.emptyCount)||s.emptyCount<0))throw Error('В режиме exact укажи целое неотрицательное emptyCount.');
  if(s.emptyMode==='range'&&(!Number.isInteger(s.emptyMin)||!Number.isInteger(s.emptyMax)||s.emptyMin<0||s.emptyMax<s.emptyMin))throw Error('В режиме range укажи корректные emptyMin и emptyMax.');
- if(s.levelId<1||s.levelId>50)throw Error('V3 поддерживает кампанию от 1 до 50.');
+ if(s.levelId<1)throw Error('Номер уровня должен быть положительным.');
  if(s.cols<4||s.cols>10||s.rows<3||s.rows>8)throw Error('Размер поля должен быть от 4×3 до 10×8.');
  if(![1,2].includes(s.targetCount))throw Error('Поддерживается один или два получателя.');
  if(s.targetSides!==null&&(!Array.isArray(s.targetSides)||s.targetSides.length!==s.targetCount||s.targetSides.some(x=>!['top','right','bottom','left'].includes(x))))throw Error('targetSides должен содержать сторону для каждого получателя: top, right, bottom или left.');
  if(!Number.isFinite(s.scramblePercent)||s.scramblePercent<1||s.scramblePercent>100)throw Error('scramblePercent должен быть от 1 до 100.');
- const profile=window.NL_GENERATOR_V3_CAMPAIGN.getProfile(s.levelId);
+ const profile=s.levelId<=50?window.NL_GENERATOR_V3_CAMPAIGN.getProfile(s.levelId):window.NL_GENERATOR_V3_CAMPAIGN.getEndlessProfile(s.levelId);
  const allowed=profile.availableMechanics;
  if(s.mechanics&&s.mechanics.some(m=>!allowed.includes(m)))throw Error('В настройках запрошена механика, которая ещё не открыта на этом уровне.');
  return {...s,profile,allowedMechanics:allowed};
@@ -210,6 +210,11 @@ function makeBaseCandidate(settings,seed){
  level.design.quality={difficulty:metrics.estimatedDifficulty,interactionLoad:metrics.interactionLoad,readability:metrics.readability,kind:'heuristic-not-human-judgement'};
  return level;
 }
+function generateCampaignLevel(levelId,seed,count=6,overrides={}){
+ const profile=levelId<=50?window.NL_GENERATOR_V3_CAMPAIGN.getProfile(levelId):window.NL_GENERATOR_V3_CAMPAIGN.getEndlessProfile(levelId);
+ const settings={...profile.recommendedBoard,levelId,emptyMode:'auto',mechanics:profile.recommendedMechanics.slice(),...overrides};
+ return generateBatch(settings,seed??('NEON-CAMPAIGN-'+levelId),count);
+}
 function generateBatch(input,seed,count=4){
  const settings=validateSettings(input);
  if(!window.NL_GENERATOR_V3_TOPOLOGY)throw Error('Для базовой топологии требуется подключить generator-v3-topology.js.');
@@ -260,6 +265,6 @@ function generateBatch(input,seed,count=4){
  });
  return {seed:root,settings,variants,selection:{method:'Independent V3 seeded topology generation; heuristic campaign-fit ranking',emptyPolicy:emptyBounds(settings),targetSidesStrict:!!settings.targetSides,ranking:'difficulty fit + interaction load + readability; metrics are heuristic'}};
 }
-window.NL_GENERATOR_V3_CORE={validateSettings,candidateMechanicPlacement,signalRoute,rotateSolved,generateBatch,matchesTargetSides};
+window.NL_GENERATOR_V3_CORE={validateSettings,candidateMechanicPlacement,signalRoute,rotateSolved,generateBatch,generateCampaignLevel,matchesTargetSides};
 
 })();
