@@ -3,21 +3,15 @@
 const clone=v=>JSON.parse(JSON.stringify(v));
 function solvedState(level){
  const out=clone(level);
- out.tiles=out.tiles.map(t=>({...t,rot:Number.isInteger(t.sol)?t.sol:t.rot}));
- return out;
-}
-function switchSolvedState(level){
- const out=clone(level);
- // The switch puzzle's intended state is the open-gate state. The authored start must be closed.
- out.tiles=out.tiles.map(t=>t.t==='gate'?{...t,open:true}:{...t});
+ // The intended Switch state is the state that opens its linked Gate group.
+ out.tiles=out.tiles.map(t=>({...t,rot:Number.isInteger(t.sol)?t.sol:t.rot,...(t.t==='gate'?{open:true}:{})}));
  return out;
 }
 function count(level,type){return (level.tiles||[]).filter(t=>t.t===type).length;}
 function validate(level,settings={}){
- const errors=[],warnings=[];
- const fail=(code,message,meta={})=>errors.push({code,message,...meta});
- const tiles=level.tiles||[],n=level.cols*level.rows;
- if(!Number.isInteger(level.cols)||!Number.isInteger(level.rows)||level.cols<1||level.rows<1)fail('board-size','Размер поля некорректен.');
+ const errors=[],warnings=[],fail=(code,message,meta={})=>errors.push({code,message,...meta});
+ const tiles=level.tiles||[],validSize=Number.isInteger(level.cols)&&Number.isInteger(level.rows)&&level.cols>0&&level.rows>0;
+ if(!validSize)fail('board-size','Размер поля некорректен.');
  const seen=new Set();
  for(const t of tiles){
   const k=t.x+','+t.y;
@@ -25,8 +19,11 @@ function validate(level,settings={}){
   seen.add(k);
   if(!Number.isInteger(t.x)||!Number.isInteger(t.y)||t.x<0||t.y<0||t.x>=level.cols||t.y>=level.rows)fail('out-of-board','Плитка за пределами поля.',{x:t.x,y:t.y});
  }
- if(tiles.length!==n)fail('board-coverage','Массив должен содержать запись для каждой клетки.',{expected:n,actual:tiles.length});
- for(let y=0;y<level.rows;y++)for(let x=0;x<level.cols;x++)if(!seen.has(x+','+y))fail('missing-cell','В массиве отсутствует клетка.',{x,y});
+ if(validSize){
+  const expected=level.cols*level.rows;
+  if(tiles.length!==expected)fail('board-coverage','Массив должен содержать запись для каждой клетки.',{expected,actual:tiles.length});
+  for(let y=0;y<level.rows;y++)for(let x=0;x<level.cols;x++)if(!seen.has(x+','+y))fail('missing-cell','В массиве отсутствует клетка.',{x,y});
+ }
  const sources=count(level,'source'),targets=count(level,'target');
  if(sources!==1)fail('source-count','Должен быть ровно один источник.',{actual:sources});
  if(settings.targetCount!==undefined&&targets!==settings.targetCount)fail('target-count','Количество получателей не совпадает с настройкой.',{expected:settings.targetCount,actual:targets});
@@ -36,6 +33,19 @@ function validate(level,settings={}){
   const portals=tiles.filter(t=>t.t==='portal'),groups=new Map();
   for(const t of portals){const id=String(t.portalId??'');if(!groups.has(id))groups.set(id,[]);groups.get(id).push(t);}
   if(groups.size!==settings.portalPairCount||[...groups.values()].some(g=>g.length!==2))fail('portal-pair-count','Количество пар порталов не совпадает с настройкой.',{expected:settings.portalPairCount,actual:groups.size});
+ }
+ const groups=new Map();
+ for(const t of tiles)if(t.t==='switch'||t.t==='gate'){
+  const id=String(t.linkId??'');
+  if(!groups.has(id))groups.set(id,{switches:[],gates:[]});
+  groups.get(id)[t.t==='switch'?'switches':'gates'].push(t);
+ }
+ for(const [linkId,g] of groups){
+  if(!linkId)continue;
+  if(!g.switches.length)fail('gate-without-switch','У Gate-группы нет Switch.',{linkId});
+  if(!g.gates.length)fail('switch-without-gate','У Switch-группы нет Gate.',{linkId});
+  if(g.gates.some(t=>t.open!==false))fail('gate-start-state','Все Gate должны начинать закрытыми.',{linkId});
+  if(g.switches.some(t=>t.state!==false))fail('switch-start-state','Switch должен начинать в неправильном положении.',{linkId});
  }
  if(window.NL_GENERATOR_V3_MECHANICS){
   const mechanics=window.NL_GENERATOR_V3_MECHANICS.validate(level,{allowedMechanics:settings.allowedMechanics});
@@ -47,9 +57,9 @@ function validate(level,settings={}){
   if(!solution.won)fail('solution-failed','Симулятор не подтвердил решение.',{simErrors:solution.errors,rejectedTargets:solution.rejectedTargets});
   const start=window.NL_CORE_SIM.simulate(level);
   if(start.won)fail('start-already-solved','Стартовая раскладка уже решена.');
-  if(settings.requireUnsolvedStart!==false&&start.won)fail('invalid-start','Начальная конфигурация должна быть нерешённой.');
+  if(settings.requireUnsolvedStart!==false&&!start.won&&solution.won===false)fail('invalid-solution','Не удалось подтвердить целевое решение.');
  }
  return {valid:errors.length===0,errors,warnings,stats:{sources,targets,walls:count(level,'obstacle'),empties:count(level,'empty'),portals:count(level,'portal'),cells:tiles.length}};
 }
-window.NL_GENERATOR_V3_VALIDATOR={validate,solvedState,switchSolvedState};
+window.NL_GENERATOR_V3_VALIDATOR={validate,solvedState};
 })();
