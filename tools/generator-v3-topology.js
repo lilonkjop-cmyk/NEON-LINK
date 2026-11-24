@@ -1,0 +1,68 @@
+(() => {
+'use strict';
+const DIR={N:0,E:1,S:2,W:3},DX=[0,1,0,-1],DY=[-1,0,1,0];
+const idx=(x,y,c)=>y*c+x,xy=(i,c)=>({x:i%c,y:Math.floor(i/c)});
+function hashSeed(v){let h=2166136261;for(const ch of String(v)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
+function rngFor(seed){let a=hashSeed(seed);return()=>{a+=0x6D2B79F5;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
+function shuffle(a,r){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+function neighbors(i,c,h){const p=xy(i,c),out=[];for(let d=0;d<4;d++){const x=p.x+DX[d],y=p.y+DY[d];if(x>=0&&y>=0&&x<c&&y<h)out.push({i:idx(x,y,c),d});}return out;}
+function boundary(c,h,side='random'){const out=[];for(let y=0;y<h;y++)for(let x=0;x<c;x++)if((x===0||y===0||x===c-1||y===h-1)&&(side==='random'||(side==='top'&&y===0)||(side==='right'&&x===c-1)||(side==='bottom'&&y===h-1)||(side==='left'&&x===0)))out.push(idx(x,y,c));return out;}
+function sides(i,c,h){const p=xy(i,c),a=[];if(p.y===0)a.push('top');if(p.x===c-1)a.push('right');if(p.y===h-1)a.push('bottom');if(p.x===0)a.push('left');return a;}
+function direction(a,b,c){const A=xy(a,c),B=xy(b,c);if(B.x>A.x)return DIR.E;if(B.x<A.x)return DIR.W;if(B.y>A.y)return DIR.S;return DIR.N;}
+function rotateFor(type,dirs){const base={straight:[1,3],corner:[0,1],tee:[0,1,3]};for(let r=0;r<4;r++){const ds=base[type].map(d=>(d+r)%4);if(ds.length===dirs.length&&dirs.every(d=>ds.includes(d)))return r;}throw Error('Не удалось вычислить ориентацию '+type+'.');}
+function wrongRotation(type,sol,r){const base={straight:[1,3],corner:[0,1],tee:[0,1,3]};const key=n=>base[type].map(d=>(d+n)%4).sort().join(',');const options=[0,1,2,3].filter(n=>key(n)!==key(sol));return options[Math.floor(r()*options.length)];}
+function makeTree(c,h,r){const n=c*h,adj=Array.from({length:n},()=>[]),seen=new Uint8Array(n),stack=[Math.floor(r()*n)];seen[stack[0]]=1;while(stack.length){const v=stack[stack.length-1],opts=neighbors(v,c,h).filter(o=>!seen[o.i]);if(!opts.length){stack.pop();continue;}const w=opts[Math.floor(r()*opts.length)].i;seen[w]=1;adj[v].push(w);adj[w].push(v);stack.push(w);}return adj;}
+function prune(adj,terminals){const active=new Uint8Array(adj.length);active.fill(1);const degree=adj.map(a=>a.length),q=[];for(let i=0;i<adj.length;i++)if(!terminals.has(i)&&degree[i]<=1)q.push(i);for(let k=0;k<q.length;k++){const v=q[k];if(!active[v]||terminals.has(v)||degree[v]>1)continue;active[v]=0;for(const n of adj[v])if(active[n]){degree[n]--;if(!terminals.has(n)&&degree[n]===1)q.push(n);}}return{active,degree,nodes:adj.map((_,i)=>i).filter(i=>active[i])};}
+function pathToActive(adj,start,active){const parent=new Int32Array(adj.length);parent.fill(-2);parent[start]=-1;const q=[start];for(let k=0;k<q.length;k++){const v=q[k];if(active[v]){const p=[];for(let a=v;a!==-1;a=parent[a])p.push(a);return p.reverse();}for(const n of adj[v])if(parent[n]===-2){parent[n]=v;q.push(n);}}return null;}
+function targetPicks(c,h,source,count,r,requested){const candidates=shuffle(boundary(c,h).filter(i=>i!==source),r);const out=[];for(const t of candidates){if(requested&&!sides(t,c,h).includes(requested[out.length]||requested[requested.length-1]))continue;if(out.every(a=>a!==t&&!sides(a,c,h).some(s=>sides(t,c,h).includes(s))))out.push(t);if(out.length===count)return out;}return null;}
+function make(settings,seed){
+ const r=rngFor(seed),c=settings.cols,h=settings.rows,n=c*h,sourceOptions=shuffle(boundary(c,h,settings.sourceSide||'random'),r);
+ for(const source of sourceOptions){
+  const targets=targetPicks(c,h,source,settings.targetCount,r,settings.targetSides);
+  if(!targets)continue;
+  const terminals=new Set([source,...targets]);let chosen=null;
+  for(let attempt=0;attempt<90&&!chosen;attempt++){
+   const adj=makeTree(c,h,r),decoys=[],paths=[];let p=prune(adj,terminals),ok=true;
+   for(let b=0;b<settings.falseBranchCount;b++){
+    const candidates=[];
+    for(let i=0;i<n;i++){if(terminals.has(i)||adj[i].length!==1)continue;const path=pathToActive(adj,i,p.active);if(!path||path.length-1<settings.falseBranchLength)continue;
+     const attach=path[path.length-1],branch=path.slice(0,-1),overlap=paths.reduce((sum,e)=>sum+e.path.slice(0,-1).filter(x=>branch.includes(x)).length,0);
+     const score=Math.min(path.length-1,settings.falseBranchLength+3)-overlap*2;
+     candidates.push({leaf:i,path,score,attach});
+    }
+    if(!candidates.length){ok=false;break;}
+    candidates.sort((a,b)=>b.score-a.score);const shortlist=candidates.slice(0,Math.max(1,Math.ceil(candidates.length*.35))),pick=shortlist[Math.floor(r()*shortlist.length)];
+    decoys.push(pick.leaf);paths.push({leaf:pick.leaf,path:pick.path});terminals.add(pick.leaf);p=prune(adj,terminals);
+   }
+   if(!ok||[source,...targets,...decoys].some(i=>p.degree[i]!==1)||p.nodes.some(i=>p.degree[i]>3))continue;
+   if(p.nodes.some(i=>p.degree[i]===0))continue;
+   chosen={adj,p,decoys,paths};
+  }
+  if(!chosen)continue;
+  const {adj,p,decoys,paths}=chosen,tiles=Array.from({length:n},(_,i)=>({...xy(i,c),t:'empty'})),put=(i,o)=>tiles[i]={...xy(i,c),...o};
+  const sourceNb=adj[source].find(i=>p.active[i]),sd=direction(source,sourceNb,c);put(source,{t:'source',endpointShape:'single',rot:sd,sol:sd});
+  for(const t of targets){const nb=adj[t].find(i=>p.active[i]),d=direction(t,nb,c);put(t,{t:'target',endpointShape:'single',rot:d,sol:d});}
+  for(const i of p.nodes){if(terminals.has(i))continue;const ds=adj[i].filter(j=>p.active[j]).map(j=>direction(i,j,c));const type=ds.length===3?'tee':ds.length===2?(ds[0]%2===ds[1]%2?'straight':'corner'):'stub';if(type==='stub')continue;const sol=rotateFor(type,ds);put(i,{t:type,rot:sol,sol});}
+  for(const d of decoys){const nb=adj[d].find(i=>p.active[i]),dir=direction(d,nb,c);put(d,{t:'stub',rot:dir,sol:dir});}
+  const reserved=new Set(p.nodes),free=shuffle(Array.from({length:n},(_,i)=>i).filter(i=>!reserved.has(i)),r);
+  if(free.length<settings.wallCount)continue;
+  const walls=free.slice(0,settings.wallCount);for(const i of walls)put(i,{t:'obstacle'});
+  const empty=tiles.filter(t=>t.t==='empty').length,bounds=settings.emptyBounds;
+  if(empty<bounds.min||empty>bounds.max)continue;
+  const rotatable=p.nodes.filter(i=>!terminals.has(i)&&['straight','corner','tee'].includes(tiles[i].t));
+  if(!rotatable.length)continue;
+  const scramble=Math.max(1,Math.round(rotatable.length*settings.scramblePercent/100));
+  const scrambled=shuffle(rotatable,r).slice(0,Math.min(scramble,rotatable.length));
+  for(const i of scrambled)tiles[i].rot=wrongRotation(tiles[i].t,tiles[i].sol,r);
+  const branches=paths.map(({path})=>({path:path.map(i=>xy(i,c)),length:path.length-1}));
+  const level={id:settings.levelId,cols:c,rows:h,seed,tiles,design:{source:xy(source,c),targets:targets.map(i=>xy(i,c)),falseBranches:branches,cycles:[],cycleCount:0,teeCount:tiles.filter(t=>t.t==='tee').length,emptyCount:empty,wallCount:walls.length,geometry:'v3-independent-tree'},report:{solved:true,startSolved:false,targets:targets.length,cycles:0,branchLengths:branches.map(b=>b.length),scrambled:scrambled.length,rotatable:rotatable.length,emptyCount:empty}};
+  const solved={...level,tiles:tiles.map(t=>({...t,rot:t.sol??t.rot}))};
+  const sim=window.NL_CORE_SIM.simulate(solved),start=window.NL_CORE_SIM.simulate(level);
+  if(!sim.won||start.won)continue;
+  return level;
+ }
+ throw Error('V3 topology не нашла допустимую сеть с заданными ограничениями; попробуйте увеличить поле или изменить число веток/пустот.');
+}
+function generate(settings,seed,count=1){const variants=[],errors=[];for(let i=0;i<count;i++){let candidate=null,last=null;for(let a=0;a<100&&!candidate;a++){try{candidate=make(settings,String(seed)+'|v3top|'+i+'|'+a);}catch(e){last=e;}}if(candidate)variants.push(candidate);else errors.push(last?.message||'Не удалось построить топологию.');}if(variants.length!==count)throw Error('V3 topology создала '+variants.length+' из '+count+' кандидатов. '+errors.join(' '));return{variants};}
+window.NL_GENERATOR_V3_TOPOLOGY={generate,make};
+})();
