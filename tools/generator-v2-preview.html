@@ -36,11 +36,11 @@ svg.board{display:block;width:100%;height:auto;max-height:360px}
 <div class="legend">
 <span><i class="dot" style="background:#49dcff"></i>Wi-Fi</span>
 <span><i class="dot" style="background:#65ffc0"></i>Получатель</span>
-<span><i class="dot" style="background:#65ffc0"></i>Решённый маршрут</span>
+
 <span>Кнопка на карточке переключает стартовую раскладку и решение.</span>
 </div>
 <section class="grid" id="cards"></section>
-<p class="note">Крестовины показываются только при подтверждённом прохождении сигнала по обеим независимым осям. Если корректное пересечение не найдено, генератор пропускает его.</p>
+
 <p><a href="generator-v2-tests.html" style="color:#56dfff">Открыть технические тесты V2 →</a></p>
 </main>
 <script src="sim-core.js"></script>
@@ -51,7 +51,7 @@ svg.board{display:block;width:100%;height:auto;max-height:360px}
 const $=id=>document.getElementById(id),cards=$('cards'),status=$('status'),error=$('error');
 const DIR=NL_CORE_SIM.DIR;
 const DX=NL_CORE_SIM.DX,DY=NL_CORE_SIM.DY;
-const colors={wire:'#49dcff',solution:'#65ffc0',cross:'#ff78b7',stub:'#ff9dca',source:'#49dcff',target:'#65ffc0',obstacle:'#52677b',portal:['#43cfff','#69f0a8']};
+const colors={wire:'#49dcff',solution:'#65ffc0',cross:'#49dcff',stub:'#ff9dca',source:'#49dcff',target:'#65ffc0',obstacle:'#52677b',portal:['#43cfff','#69f0a8']};
 let variants=[];
 function dirs(tile){return NL_CORE_SIM.openings(tile);}
 function line(x1,y1,x2,y2,color,width=4){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+color+'" stroke-width="'+width+'" stroke-linecap="round" />';}
@@ -68,7 +68,6 @@ function renderBoard(level,solved){
   const rot=solved?(Number.isInteger(t.sol)?t.sol:t.rot):t.rot;
   const current={...t,rot},ds=dirs(current),isCross=t.t==='cross';
   let wireColor=solved?colors.solution:colors.wire;
-  if(isCross)wireColor=solved?colors.solution:colors.wire;
   if(t.t==='stub')wireColor=colors.stub;
   // Independent straight channels for a cross: render as two separate lines.
   if(isCross){
@@ -97,7 +96,7 @@ function card(level,index){
  const el=document.createElement('article');el.className='card';
  el.innerHTML='<div class="cardhead"><h2>Вариант '+(index+1)+'</h2><span class="seed">seed: '+level.seed+'</span></div>'+
  '<div class="boardwrap">'+renderBoard(level,false)+'</div>'+
- '<div class="meta"><span class="pill">Сложность: '+analysis.score+'/100 · '+analysis.fit+'</span><span class="pill">'+level.cols+' × '+level.rows+'</span><span class="pill">Получатели: '+({ 'same-side':'одна сторона', 'adjacent':'соседние стороны', 'opposite':'противоположные стороны', 'mixed':'разные стороны' }[level.design.targetLayout]||level.design.targetLayout)+'</span><span class="pill">Расстояние: '+(level.design.targetSpacing??'—')+'</span><span class="pill">циклы в активной сети: '+analysis.metrics.cycleCount+'</span><span class="pill">пути к получателям: '+analysis.metrics.pathCounts.join(' / ')+'</span><span class="pill">ветки независимы: '+(analysis.metrics.targetsIndependent?'да':'нет')+'</span><span class="pill">ложные ветки: '+level.design.falseBranches.length+'</span><span class="pill">крестовины: реальные '+analysis.metrics.realCrossings+' из '+(level.design.crossCount||0)+'</span><span class="pill">тройники: '+level.design.teeCount+'</span><span class="pill">крестовины: '+level.design.crossCount+'</span></div>'+
+ '<div class="meta"><span class="pill">Сложность: '+analysis.score+'/100 · '+analysis.fit+'</span><span class="pill">'+level.cols+' × '+level.rows+'</span><span class="pill">Получатели: '+({ 'same-side':'одна сторона', 'adjacent':'соседние стороны', 'opposite':'противоположные стороны', 'mixed':'разные стороны' }[level.design.targetLayout]||level.design.targetLayout)+'</span><span class="pill">Расстояние: '+(level.design.targetSpacing??'—')+'</span><span class="pill">циклы в активной сети: '+analysis.metrics.cycleCount+'</span><span class="pill">пути к получателям: '+analysis.metrics.pathCounts.join(' / ')+'</span><span class="pill">ветки независимы: '+(analysis.metrics.targetsIndependent?'да':'нет')+'</span><span class="pill">ложные ветки: '+level.design.falseBranches.length+'</span><span class="pill">тройники: '+level.design.teeCount+'</span></div>'+
  '<div class="cardfoot"><small class="check">'+(analysis.validTopology?'✓ Топология проверена':'⚠ Ошибка топологии')+' · '+(solvedOk?'решение подтверждено симулятором':'решение не подтверждено')+(analysis.warnings.length?'<br>⚠ '+analysis.warnings.join(' '):'')+'</small><button class="mode">Показать решение</button></div>';
  let solved=false;const board=el.querySelector('.boardwrap'),btn=el.querySelector('button');
  btn.addEventListener('click',()=>{solved=!solved;board.innerHTML=renderBoard(level,solved);btn.textContent=solved?'Показать старт':'Показать решение';});
