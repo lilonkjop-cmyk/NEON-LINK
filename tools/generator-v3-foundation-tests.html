@@ -57,6 +57,18 @@ try{
 }catch(e){check('Campaign and endless API',false,e.message);}
 check('All 50 recommendations respect unlock schedule',C.profileIds.every(id=>C.getProfile(id).recommendedMechanics.every(m=>C.getProfile(id).availableMechanics.includes(m))));
 try{
+ const logicCases=[
+  {id:21,mechanics:['keys'],name:'Key/Hacker route order'},
+  {id:26,mechanics:['locked'],name:'Locked starts solved'},
+  {id:31,mechanics:['virus'],name:'Virus/Antivirus route order'},
+  {id:36,mechanics:['switches'],name:'Switch/Gate initial and solution states'}
+ ];
+ for(const item of logicCases){
+  const batch=NL_GENERATOR_V3_CORE.generateBatch({...baseSettings,levelId:item.id,cols:8,rows:5,targetCount:1,mechanics:item.mechanics},'logical-check-'+item.id,4);
+  check(item.name+' logical validation',batch.variants.length===4&&batch.variants.every(v=>v.validation.valid));
+ }
+}catch(e){check('Mechanic-specific logical validation',false,e.message);}
+try{
  const q=NL_GENERATOR_V3_CORE.generateBatch({...baseSettings,levelId:6},'quality-regression-seed',4);
  check('Quality scoring ranks every candidate',!!q.quality&&q.variants.every(v=>Number.isFinite(v.report.quality.batchScore)));
  check('Quality report includes diversity analysis',Number.isFinite(q.quality.diversityScore)&&Array.isArray(q.quality.nearDuplicatePairs));
