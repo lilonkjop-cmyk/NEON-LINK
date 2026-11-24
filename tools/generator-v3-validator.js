@@ -28,7 +28,10 @@ function validate(level,settings={}){
  if(sources!==1)fail('source-count','Должен быть ровно один источник.',{actual:sources});
  if(settings.targetCount!==undefined&&targets!==settings.targetCount)fail('target-count','Количество получателей не совпадает с настройкой.',{expected:settings.targetCount,actual:targets});
  if(settings.wallCount!==undefined&&count(level,'obstacle')!==settings.wallCount)fail('wall-count','Количество стен не совпадает с настройкой.',{expected:settings.wallCount,actual:count(level,'obstacle')});
- if(settings.emptyCount!==undefined&&count(level,'empty')!==settings.emptyCount)fail('empty-count','Итоговое количество пустых клеток не совпадает с настройкой.',{expected:settings.emptyCount,actual:count(level,'empty')});
+ const actualEmpty=count(level,'empty');
+ if(settings.emptyMode==='exact'&&actualEmpty!==settings.emptyCount)fail('empty-count','Итоговое количество пустых клеток не совпадает с точной настройкой.',{expected:settings.emptyCount,actual:actualEmpty});
+ if(settings.emptyMode==='range'&&(actualEmpty<settings.emptyMin||actualEmpty>settings.emptyMax))fail('empty-range','Количество пустых клеток вне заданного диапазона.',{min:settings.emptyMin,max:settings.emptyMax,actual:actualEmpty});
+ if(settings.emptyMode==='auto'&&level.design&&level.design.v3EmptyPolicy&&(actualEmpty<level.design.v3EmptyPolicy.min||actualEmpty>level.design.v3EmptyPolicy.max))fail('empty-auto-range','Количество пустых клеток вне автоматически рассчитанного диапазона.',{min:level.design.v3EmptyPolicy.min,max:level.design.v3EmptyPolicy.max,actual:actualEmpty});
  if(settings.portalPairCount!==undefined){
   const portals=tiles.filter(t=>t.t==='portal'),groups=new Map();
   for(const t of portals){const id=String(t.portalId??'');if(!groups.has(id))groups.set(id,[]);groups.get(id).push(t);}
@@ -57,7 +60,7 @@ function validate(level,settings={}){
   if(!solution.won)fail('solution-failed','Симулятор не подтвердил решение.',{simErrors:solution.errors,rejectedTargets:solution.rejectedTargets});
   const start=window.NL_CORE_SIM.simulate(level);
   if(start.won)fail('start-already-solved','Стартовая раскладка уже решена.');
-  if(settings.requireUnsolvedStart!==false&&!start.won&&solution.won===false)fail('invalid-solution','Не удалось подтвердить целевое решение.');
+  // A failed intended solution is already reported by solution-failed above; do not duplicate it.
  }
  return {valid:errors.length===0,errors,warnings,stats:{sources,targets,walls:count(level,'obstacle'),empties:count(level,'empty'),portals:count(level,'portal'),cells:tiles.length}};
 }
