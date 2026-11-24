@@ -279,15 +279,19 @@ function generateCampaign(levelIds=Array.from({length:50},(_,i)=>i+1),seed='NEON
   }catch(e){failures.push({levelId:id,error:e.message});}
  }
  if(failures.length)throw Error('Кампания не собрана полностью: '+levels.length+'/'+levelIds.length+' уровней. '+failures.map(x=>'Уровень '+x.levelId+': '+x.error).join(' || '));
- const representatives=levels.map(row=>({levelId:row.levelId,level:row.candidates[0]}));
  const repeats=[];
- if(window.NL_GENERATOR_V3_QUALITY)for(let i=0;i<representatives.length;i++)for(let j=i+1;j<representatives.length;j++){
-  const a=representatives[i],b=representatives[j],similarity=window.NL_GENERATOR_V3_QUALITY.similarity(a.level,b.level);
-  if(similarity>=.82)repeats.push({levelA:a.levelId,levelB:b.levelId,similarity});
+ let checkedPairs=0;
+ if(window.NL_GENERATOR_V3_QUALITY)for(let i=0;i<levels.length;i++)for(let j=i+1;j<levels.length;j++){
+  const A=levels[i],B=levels[j];
+  for(let ai=0;ai<A.candidates.length;ai++)for(let bi=0;bi<B.candidates.length;bi++){
+   checkedPairs++;
+   const similarity=window.NL_GENERATOR_V3_QUALITY.similarity(A.candidates[ai],B.candidates[bi]);
+   if(similarity>=.82)repeats.push({levelA:A.levelId,candidateA:ai+1,levelB:B.levelId,candidateB:bi+1,similarity});
+  }
  }
  return {seed:String(seed),levelCount:levels.length,candidateCountPerLevel:count,levels,
-  campaignAudit:{nearDuplicateRepresentativePairs:repeats,checkedPairs:representatives.length*(representatives.length-1)/2,
-   note:'Сравниваются лучшие кандидаты каждого уровня; повтор отмечается для авторского просмотра и не удаляется автоматически.'},
+  campaignAudit:{nearDuplicatePairs:repeats,checkedPairs,comparedCandidateCount:levels.reduce((n,l)=>n+l.candidates.length,0),
+   note:'Сравниваются все пары кандидатов между разными уровнями; повтор отмечается для авторского просмотра и не удаляется автоматически.'},
   status:'all-levels-generated-and-validated'};
 }
 window.NL_GENERATOR_V3_CORE={validateSettings,candidateMechanicPlacement,signalRoute,rotateSolved,generateBatch,generateCampaignLevel,generateCampaign,matchesTargetSides};
