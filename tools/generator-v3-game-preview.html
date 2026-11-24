@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#030914">
+<title>NEON LINK — V3 Playtest</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030914}
+#game{position:fixed;inset:0}
+#screen{display:block;width:100%;height:100%;touch-action:manipulation}
+#testbar{position:fixed;z-index:5;left:10px;right:10px;bottom:10px;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:9px 11px;border:1px solid #28628d;border-radius:13px;background:rgba(3,13,27,.94);color:#c8f5ff;font:13px system-ui,sans-serif;box-shadow:0 5px 24px #0008}
+#testbar label{display:flex;gap:5px;align-items:center}
+#testbar select,#testbar button{font:600 13px system-ui,sans-serif;color:#dff8ff;background:#10304a;border:1px solid #34718d;border-radius:8px;padding:8px 10px}
+#testbar button{cursor:pointer}
+#teststatus{color:#65ffc0;min-width:90px;text-align:center}
+#error{position:fixed;z-index:8;top:12px;left:12px;right:12px;display:none;padding:12px;border-radius:10px;background:#351321;color:#ffdce5;border:1px solid #a64b68;font:13px/1.4 system-ui,sans-serif;white-space:pre-wrap}
+@media(max-width:520px){#testbar{left:6px;right:6px;bottom:6px;gap:5px;padding:7px}#testbar select,#testbar button{padding:7px 8px;font-size:12px}#teststatus{width:100%;order:5}}
+</style>
+</head>
+<body>
+<main id="game"><canvas id="screen" aria-label="NEON LINK V3 test game"></canvas></main>
+<div id="error"></div>
+<nav id="testbar" aria-label="Инструменты тестирования">
+<label>Уровень <select id="level"></select></label>
+<label>Вариант <select id="variant"><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option></select></label>
+<button id="restart">↻ Заново</button>
+<button id="prev">←</button><button id="next">Следующий →</button>
+<span id="teststatus">V3 · тест</span>
+</nav>
+<script src="../js/config.js"></script>
+<script src="../js/rng.js"></script>
+<script src="../js/sim.js"></script>
+<script src="../js/audio.js"></script>
+<script src="../js/sdk_stub.js"></script>
+<script src="../js/render.js"></script>
+<script src="../js/input.js"></script>
+<script src="sim-core.js"></script>
+<script src="generator-v3-campaign.js"></script>
+<script src="generator-v3-mechanics.js"></script>
+<script src="generator-v3-validator.js"></script>
+<script src="generator-v3-topology.js"></script>
+<script src="generator-v3-core.js"></script>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id),canvas=$('screen'),status=$('teststatus'),error=$('error');
+const state={level:null,sim:null,phase:'play',phaseAt:0,levelPulseStartedAt:0,sound:true,won:false,debug:false,fps:0,seed:null};
+const cache=new Map();let raf=0;
+for(let i=1;i<=10;i++){const o=document.createElement('option');o.value=String(i);o.textContent=String(i);$('level').appendChild(o);}
+function batchFor(id){
+ if(cache.has(id))return cache.get(id);
+ const seed='NEON-LINK-V3-PLAYTEST-BASE-'+id;
+ const batch=NL_GENERATOR_V3_CORE.generateCampaignLevel(id,seed,4);
+ cache.set(id,batch);return batch;
+}
+function load(){
+ try{
+  error.style.display='none';
+  const id=Number($('level').value),variant=Number($('variant').value),batch=batchFor(id);
+  const level=JSON.parse(JSON.stringify(batch.variants[variant]));
+  level.id=id;
+  state.level=level;state.seed=level.seed;state.phase='play';state.phaseAt=performance.now();state.levelPulseStartedAt=performance.now();state.won=false;
+  refresh();
+  status.textContent='Уровень '+id+' · вариант '+(variant+1)+' · V3';
+ }catch(e){error.textContent='Не удалось подготовить уровень V3.\n'+(e&&e.stack||e);error.style.display='block';status.textContent='Ошибка';}
+}
+function refresh(){state.sim=NL_SIM.simulate(state.level);if(state.sim.won&&state.phase==='play'){state.won=true;state.phase='win';state.phaseAt=performance.now();status.textContent='✓ Решено! Следующий уровень доступен';}}
+function rotate(tile){if(tile.locked)return;tile.rot=(tile.rot+1)%4;const l=NL_RENDER.layout();NL_RENDER.ring((l?.x||0)+(tile.x+.5)*(l?.tile||50),(l?.y||0)+(tile.y+.5)*(l?.tile||50),performance.now());refresh();}
+function sound(){state.sound=!state.sound;NL_AUDIO.setMuted(!state.sound);}
+function restart(){load();}
+function next(){const n=Math.min(10,Number($('level').value)+1);$('level').value=String(n);load();}
+function prev(){const n=Math.max(1,Number($('level').value)-1);$('level').value=String(n);load();}
+NL_RENDER.init(canvas);NL_INPUT.bind(canvas,()=>state,{restart,sound,rotate});
+$('level').addEventListener('change',load);$('variant').addEventListener('change',load);
+$('restart').addEventListener('click',restart);$('next').addEventListener('click',next);$('prev').addEventListener('click',prev);
+function frame(now){if(state.phase==='win'&&now-state.phaseAt>=NL_CONFIG.WIN_TRAVEL_MS)state.phase='next';NL_RENDER.render(state,now);raf=requestAnimationFrame(frame);}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;}else if(!raf)raf=requestAnimationFrame(frame);});
+$('level').value='1';$('variant').value='0';NL_AUDIO.setMuted(false);load();raf=requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
