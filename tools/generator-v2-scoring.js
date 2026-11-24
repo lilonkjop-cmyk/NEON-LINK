@@ -66,7 +66,7 @@ function routeTopology(level, solved){
   const common=paths.length>1?paths[0].filter(v=>paths.slice(1).every(p=>p.includes(v))):[];
   const branchDepth=Math.max(0,common.length-1);
   const targetsIndependent=targets.length===2&&paths.every(p=>p.length>0)&&!paths[0].includes(goals[1])&&!paths[1].includes(goals[0])&&common.length>=2&&common.length<Math.min(paths[0].length,paths[1].length);
-  let nonEssential=0;for(const v of routeNodes){const blocked=new Set([v]);const seen=new Set([start]),queue=[start];for(let h=0;h<queue.length;h++)for(const n of graph.get(queue[h])||[])if(!blocked.has(n)&&!seen.has(n)){seen.add(n);queue.push(n);}if(goals.some(g=>!seen.has(g)))continue;nonEssential++;}
+  let nonEssential=0;for(const v of routeNodes){if(v===start)continue;const blocked=new Set([v]);const seen=new Set([start]),queue=[start];for(let h=0;h<queue.length;h++)for(const n of graph.get(queue[h])||[])if(!blocked.has(n)&&!seen.has(n)){seen.add(n);queue.push(n);}if(goals.some(g=>!seen.has(g)))continue;nonEssential++;}
   return {targetDistances:distances,sharedEdges:shared,independentRoutes:targets.length===2&&targetsIndependent?2:1,branchDepth,targetSpacing:spacing,cycleCount,pathCounts,requiredTiles:routeNodes.size-nonEssential,nonEssentialTiles:nonEssential,targetsIndependent,tree};
 }
 function clockwiseTurns(tile){
