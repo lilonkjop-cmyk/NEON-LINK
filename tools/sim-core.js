@@ -31,6 +31,10 @@ function validatePortals(level){
   if(!groups.has(id))groups.set(id,[]);
   groups.get(id).push(tile);
   if(openings(tile).length!==1)errors.push({type:'portal-opening-count',portalId:id,x:tile.x,y:tile.y,count:openings(tile).length});
+  const overlay=tile.over||tile.overlay;
+  const overlayType=typeof overlay==='string'?overlay:overlay?.type;
+  if(overlayType)errors.push({type:'portal-overlay-forbidden',portalId:id,x:tile.x,y:tile.y,overlay:overlayType});
+  if(tile.t==='portal'&&(tile.wire!==undefined||tile.endpointShape!==undefined))errors.push({type:'portal-not-standalone',portalId:id,x:tile.x,y:tile.y});
  }
  for(const [id,pair] of groups){
   if(pair.length!==2){
