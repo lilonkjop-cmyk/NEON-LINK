@@ -1,0 +1,121 @@
+# NEON LINK Generator V3 — audit and migration plan
+
+Status: audit of the current tools completed; implementation plan only. This document is internal to the authoring tools. It does not change game runtime or authored levels.
+
+## 1. Current repository layout
+
+The `tools/` directory contains:
+- `generator-v2-core.js` — deterministic graph-based generator, currently focused on ordinary wires, dead-end branches and 1–2 portal pairs.
+- `generator-v2-scoring.js` — topology analysis, warnings, 0–100 heuristic score and fixed profiles for levels 11–20.
+- `sim-core.js` — standalone authoring simulator; supports ordinary wires, endpoints, keys, hackers, virus, antivirus, gates, switches and portals.
+- `generator-v2-preview.html` — V2-only visual preview for profiles 11–20.
+- `generator-v2-tests.html`, `generator-v2-portal-tests.html`, `generator-v2-scoring-tests.html` — separate regression suites for graph generation, portals and scoring.
+- `constructor.html`, `generator-core.js`, `generator-smart.js` — older constructor/generator path. The constructor still loads the legacy core/smart generator, not V2.
+- `generator-tests.html`, `generator-smart-tests.html`, `sim-tests.html` — legacy/simulator regression pages.
+- `approved-v2-levels-11-15.json` — authored/approved data; treat as read-only.
+
+## 2. What V2 already does
+
+- Deterministic seeded RNG and reproducible batches.
+- Builds a connected grid tree, prunes it to the active solution skeleton, and can add attached dead-end branches.
+- Supports one or two boundary recipients and checks their branch separation.
+- Assigns solution rotations, scrambles a requested percentage of rotatable route tiles, and rejects solved starts.
+- Supports 1–2 portal pairs by replacing a physical tree edge with a virtual portal connection.
+- Runs the authoring simulator against the solved and scrambled boards.
+- Provides topology metrics: cycle count, path counts, recipient independence, route distances and non-essential route cells.
+- Provides candidate ranking by a fixed difficulty interval.
+
+## 3. Confirmed gaps and stale assumptions
+
+1. V2 is not yet a campaign generator. Its core only constructs base wire topology plus portals. Key/Hacker, Locked, Virus/Antivirus, Switch/Gate are simulated elsewhere but are not placed or reasoned about by V2 generation.
+2. Profiles stop at level 20 and encode fixed settings. They do not model a cumulative unlocked-mechanics pool or the author's five-level rhythm (gentle introduction, then four proper puzzles).
+3. The V2 preview is a separate page; the main `constructor.html` still loads `sim-core.js`, `generator-core.js` and `generator-smart.js`. It is not the V2 workbench.
+4. The older constructor exposes Cross options and old level 11–15 assumptions. Cross is deprecated by the author and must not be offered by the new campaign generator.
+5. `generator-v2-core.js` explicitly rejects cycles and supports only base topology plus portals. This is acceptable as a V2 constraint, but the next architecture must validate the full logical graph after adding mechanics.
+6. The core initializes every board cell as empty, then places a requested number of additional empty cells and walls. Therefore `emptyCount` is currently the number of deliberately reserved extra empties, not the final total of empty cells. This needs an explicit, unambiguous setting in V3; the author's rule is that a requested exact empty count must be preserved.
+7. V2's false-portal setting is used to constrain portal placement near a dead-end branch, but the generator does not yet perform a robust counterfactual test that removing the portal pair changes the puzzle's solution structure.
+8. Existing score components are mostly base-topology metrics. They do not measure mechanic dependencies, state transitions, switch-group logic, key/hacker order, infection/cleaning order, or diversity of mechanic combinations.
+9. Current test pages cover useful cases, but there is no single campaign-wide suite, no cross-level mechanic unlock validation, and no systematic checks for requested settings, exact empties, diversity, or difficulty progression from 1 to 50.
+10. Current profile language and score targets are legacy assumptions. In particular, old profile 12 is labelled “first cycle” while its settings specify zero cycles; do not carry those labels forward.
+
+## 4. Preserve
+
+- V2 seeded RNG and deterministic batch identity.
+- Grid coordinate/direction helpers and tree-based base-route generation.
+- Portal-as-virtual-edge concept and current portal simulator regression coverage.
+- Solution-first generation and start-state scrambling.
+- Simulator-driven acceptance, explicit errors, and candidate batches.
+- Topology analysis concepts: path uniqueness, cycle detection, target independence, required/non-essential tiles.
+- The existing V2 code and approved data remain available as a stable reference; do not rewrite them in place while V3 is being built.
+
+## 5. V3 architecture
+
+Build V3 as a separate toolchain under `tools/`, then replace neither V2 nor the game runtime until V3 passes regression and author review.
+
+Proposed modules:
+- `generator-v3-campaign.js`: 1–50 campaign profiles, five-level cadence, unlock schedule, per-level mechanic pool and difficulty targets.
+- `generator-v3-core.js`: seeded generation orchestration, candidate retries, solution-first construction and batch output.
+- `generator-v3-topology.js`: base grid graph, route tree, recipient branching, false branches, portal virtual edges, topology and cycle analysis.
+- `generator-v3-mechanics.js`: placement and constraints for portals, Key/Hacker, Locked, Virus/Antivirus, Switch/Gate.
+- `generator-v3-validator.js`: exact settings, solvability, unsolved start, mechanic correctness, no forbidden overlaps, meaningful mechanic participation, no accidental empty cells, and explicit failure diagnostics.
+- `generator-v3-scoring.js`: 0–100 explainable score with separate topology, manipulation, mechanic dependency, visual load and campaign-fit components.
+- `generator-v3-diversity.js`: structural signatures and distance between candidates and previously authored campaign levels.
+- `generator-v3-preview.html`: new workbench using V3 only; no runtime dependency.
+- `generator-v3-tests.html` plus focused mechanic regression pages.
+
+Keep `sim-core.js` as the shared authoring simulation reference unless audit/testing reveals a specific simulator defect. Do not modify `js/sim.js` or runtime as part of generator work.
+
+## 6. Campaign cadence
+
+- 1–10: base wire language; retain existing authored content as reference.
+- 11–15: junctions, walls and richer route geometry. First level of a new mechanic group is a gentle introduction; following four are full puzzles.
+- 16–20: portals. Level 16 is a gentle introduction; 17–20 are proper puzzles.
+- 21–25: Key/Hacker introduced gently, then combined with portals and known topology.
+- 26–30: additional key/hacker patterns and Locked; combinations draw from all unlocked mechanics.
+- 31–35: Virus/Antivirus introduced gently; later levels may combine with Key/Hacker, Locked and portals.
+- 36–40: Switch/Gate introduced gently; subsequent levels may combine any earlier mechanics.
+- 41–50: boss finale built from varied subsets of already introduced mechanics. No mandatory new mechanic. Challenging but fair, not a pile-up of every mechanic in every level.
+
+Base wire shapes are one common language, not separate mechanic unlocks. A mechanic's first level in its five-level group should be an approachable demonstration; the next four should be real puzzles with gradual escalation. Mechanics accumulate in the available pool, but each level uses a deliberate subset.
+
+## 7. Author-defined mechanics constraints
+
+- Portal: paired standalone one-opening tiles, bidirectional; preserve key mask and infection state. Do not combine with overlays/endpoints/switches/gates. Existing V2 pair rules remain baseline.
+- Key: adds its keyId to the current signal branch; key is not consumed; branch splits copy state.
+- Hacker: blocks signals without the matching keyId; must be a real dependency, not decorative.
+- Locked: prevents player rotation only; does not change signal simulation.
+- Virus: sets infected=true; signal continues.
+- Antivirus: sets infected=false; keys remain unchanged; infected targets reject the signal.
+- Switch: player-operated toggle, initially in the wrong state for the level; repeated presses alternate states.
+- Gate: all gates sharing linkId change together; correct switch state opens them, wrong state closes them. V3 must validate the solved board with the correct switch state and confirm the initial state is wrong.
+- Do not silently invent extra rules for multiple switch groups; validate only the explicitly supported schema until the existing simulator and author confirm the intended behavior.
+
+## 8. Mandatory V3 acceptance gates
+
+- Deterministic output for the same seed and settings.
+- Exact requested number of recipients, walls, portal pairs, mechanic elements, and exact final empty-cell count.
+- All recipients receive a clean signal in the intended solution.
+- Start state is not already solved.
+- Requested scramble is respected or a precise technical deviation is reported; never silently lower it.
+- Every requested false branch is attached and functional, not decorative.
+- Every special mechanic participates meaningfully in the puzzle's logic.
+- Portal pairs are valid and are part of the logical topology; no cycles in the active solution graph.
+- Key/Hacker IDs match and each Hacker has a reachable matching key on the same signal branch.
+- Virus/Antivirus order is logically valid; infected targets reject infected signal.
+- Switch/Gate starts in the wrong switch state, and the intended solution works after the player toggles it correctly.
+- Locked tiles remain logically rotatable in the solution but cannot be changed by the player in the play state.
+- No Cross tiles are generated or exposed in the V3 UI.
+- 4–6 valid candidates are returned; otherwise provide explicit failure details.
+- Difficulty and diversity are measured across the full campaign, not only within a single batch.
+- No runtime or approved campaign file is modified by generator development.
+
+## 9. Migration sequence
+
+1. Add the V3 campaign data and mechanics schema without changing V2.
+2. Implement the V3 validator against the existing authoring simulator and add regression tests.
+3. Reuse and extract V2 base topology and portal construction into V3 topology helpers.
+4. Add mechanic placement one family at a time: Key/Hacker, Locked, Virus/Antivirus, then Switch/Gate.
+5. Add campaign-wide scoring and diversity.
+6. Build the V3 preview/workbench, keeping the old constructor and V2 preview intact.
+7. Run seeded stress batches and all regression suites; inspect generated boards and solutions.
+8. Only after the user approves candidate levels, export level data. No automatic replacement of levels 1–20.
