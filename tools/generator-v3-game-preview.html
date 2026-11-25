@@ -58,7 +58,7 @@ function batchFor(id){
  const settings={sourceSide:'left',targetSides:['right']};
  if(beginner){
   settings.targetCount=1;settings.wallCount=0;settings.falseBranchCount=0;
-  settings.scramblePercent=[0,18,23,28][id];
+  settings.scramblePercent=[0,12,18,24][id];
  }
  const batch=NL_GENERATOR_V3_CORE.generateCampaignLevel(id,seed,4,settings);
  cache.set(id,batch);return batch;
