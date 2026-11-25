@@ -257,3 +257,14 @@ User clarified that generated candidates must be playable inside the real NEON L
 - Deliberately does not load `js/main.js` or `js/storage.js`; it does not touch normal progression, save data, or approved levels 1–20.
 - This is a playable preview, not a campaign integration or a visual editor.
 - Browser playtesting is still required; do not describe the page as browser-verified until it has actually been opened and tested.
+
+
+## Preview feedback update — 25 Nov 2026
+
+User feedback: first V3 levels should teach gently, and the start/source and receiver/router endpoints were difficult to identify.
+
+- Preview levels 1–3 now use a gentle tutorial-only override: source on left, one target on right, no walls or false branches, scramble 12% / 18% / 24%. Normal campaign profiles and approved levels are untouched.
+- Existing renderer tutorial pointer now appears on levels 1–3.
+- Fixed icon sprite sheet URL to resolve relative to `js/render.js`, rather than relative to the nested preview document.
+- Added clear WI-FI and ROUTER endpoint captions with distinct cyan/green outlines.
+- Browser visual QA remains outstanding and must be confirmed by the user after pulling.
