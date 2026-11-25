@@ -50,7 +50,7 @@ const $=id=>document.getElementById(id),canvas=$('screen'),status=$('teststatus'
 const state={level:null,sim:null,phase:'play',phaseAt:0,levelPulseStartedAt:0,sound:true,won:false,debug:false,fps:0,seed:null};
 const cache=new Map();let raf=0;
 window.addEventListener('error',e=>{error.textContent='Ошибка игрового предпросмотра: '+(e.message||'неизвестная ошибка')+'\\n'+(e.filename||'')+':'+(e.lineno||'');error.style.display='block';status.textContent='Ошибка';});
-for(let i=11;i<=30;i++){const o=document.createElement('option');o.value=String(i);o.textContent=String(i)+(i===21?' · обучение (черновик)':i===25||i===30?' · мини-босс':'');$('level').appendChild(o);}
+for(let i=11;i<=30;i++){const o=document.createElement('option');o.value=String(i);o.textContent=String(i)+(i===21?' · Key/Hacker':i===25||i===30?' · мини-босс':'');$('level').appendChild(o);}
 function campaignSettings(id){
  const plans={
  21:{cols:8,rows:5,targetCount:2,wallCount:1,falseBranchCount:2,falseBranchLength:3,scramblePercent:52,sourceSide:'left',targetSides:['right','bottom'],mechanics:['keys']},
@@ -140,7 +140,7 @@ function load(){
   if(!Number.isInteger(level.world))level.world=0;
   state.level=level;state.seed=level.seed;state.phase='play';state.phaseAt=performance.now();state.levelPulseStartedAt=performance.now();state.won=false;
   refresh();
-  const note=id===21?' · tutorial ещё дорабатывается':id>=29?' · 2 пары порталов + ключи/хакеры':id>=26?' · 2 пары ключ/хакер':'';
+  const note=id>=29?' · 2 пары порталов + ключи/хакеры':id>=26?' · 2 пары ключ/хакер':'';
   status.textContent='Уровень '+id+' · вариант '+(variant+1)+' · V3'+note;
  }catch(e){error.textContent='Не удалось подготовить уровень V3.\\n'+(e&&e.stack||e);error.style.display='block';status.textContent='Ошибка';}
 }
