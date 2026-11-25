@@ -40,6 +40,7 @@ function drawPortal(t,l,now,state){
  ctx.restore();
 }
 function drawOverlay(t,l){
+ const overlay=t.over||t.overlay,overlayType=typeof overlay==='string'?overlay:overlay&&overlay.type;
  const c=center(t,l),s=l.tile;
  ctx.save();
  ctx.translate(c.x,c.y);
@@ -48,7 +49,7 @@ function drawOverlay(t,l){
  ctx.beginPath();ctx.arc(0,0,s*.285,0,Math.PI*2);ctx.fill();
  ctx.strokeStyle='rgba(74,163,240,.5)';ctx.lineWidth=Math.max(1,s*.012);
  ctx.beginPath();ctx.arc(0,0,s*.285,0,Math.PI*2);ctx.stroke();
- if(t.over==='key'){
+ if(overlayType==='key'){
   // Gold key: unmistakable round bow, long shaft and two teeth.
   const gold='#ffb02e',shine='#fff1cf';
   ctx.lineCap='round';ctx.lineJoin='round';
@@ -123,7 +124,8 @@ function render(state,now){if(!canvas)return;const level=state.level,l=ensureLay
   ctx.fillStyle='rgba(5,19,35,.78)';ctx.strokeStyle=C.border;ctx.lineWidth=1.4;roundRect(x+2,y+2,l.tile-4,l.tile-4,8);ctx.fill();ctx.stroke();
   if(t.t==='straight'||t.t==='corner'||t.t==='tee'||t.t==='cross'||t.t==='stub')drawWire(t,l,!!(state.sim&&state.sim.visited&&Array.from(state.sim.visited).some(v=>v.startsWith(t.x+','+t.y+','))));
   if(t.t==='portal')drawPortal(t,l,now,state);
-  if(t.over==='key'||t.over==='hacker')drawOverlay(t,l);
+  const overlay=t.over||t.overlay,overlayType=typeof overlay==='string'?overlay:overlay&&overlay.type;
+  if(overlayType==='key'||overlayType==='hacker')drawOverlay(t,l);
   if(state.debug&&(t.t==='straight'||t.t==='corner'||t.t==='tee'||t.t==='stub'))drawDebugSol(t,l);
  }
  if(state.phase==='win')drawWinWave(state,l,now);else drawPulses(state,l,now);
