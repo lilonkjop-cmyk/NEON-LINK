@@ -48,6 +48,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030914}
 const $=id=>document.getElementById(id),canvas=$('screen'),status=$('teststatus'),error=$('error');
 const state={level:null,sim:null,phase:'play',phaseAt:0,levelPulseStartedAt:0,sound:true,won:false,debug:false,fps:0,seed:null};
 const cache=new Map();let raf=0;
+window.addEventListener('error',e=>{error.textContent='Ошибка игрового предпросмотра: '+(e.message||'неизвестная ошибка')+'\\n'+(e.filename||'')+':'+(e.lineno||'');error.style.display='block';status.textContent='Ошибка';});
+
 for(let i=1;i<=10;i++){const o=document.createElement('option');o.value=String(i);o.textContent=String(i);$('level').appendChild(o);}
 function batchFor(id){
  if(cache.has(id))return cache.get(id);
@@ -61,6 +63,8 @@ function load(){
   const id=Number($('level').value),variant=Number($('variant').value),batch=batchFor(id);
   const level=JSON.parse(JSON.stringify(batch.variants[variant]));
   level.id=id;
+  // V3 candidates do not carry campaign world metadata; the runtime renderer requires it for the palette.
+  if(!Number.isInteger(level.world))level.world=0;
   state.level=level;state.seed=level.seed;state.phase='play';state.phaseAt=performance.now();state.levelPulseStartedAt=performance.now();state.won=false;
   refresh();
   status.textContent='Уровень '+id+' · вариант '+(variant+1)+' · V3';
