@@ -34,7 +34,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030914}
 <script src="../js/sim.js"></script>
 <script src="../js/audio.js"></script>
 <script src="../js/sdk_stub.js"></script>
-<script>window.NL_PREVIEW_ALLOW_PORTRAIT=true;</script>\n<script src="../js/render.js"></script>
+<script>window.NL_PREVIEW_ALLOW_PORTRAIT=true;</script>
+<script src="../js/render.js"></script>
 <script src="../js/input.js"></script>
 <script src="sim-core.js"></script>
 <script src="generator-v3-campaign.js"></script>
@@ -49,38 +50,85 @@ const $=id=>document.getElementById(id),canvas=$('screen'),status=$('teststatus'
 const state={level:null,sim:null,phase:'play',phaseAt:0,levelPulseStartedAt:0,sound:true,won:false,debug:false,fps:0,seed:null};
 const cache=new Map();let raf=0;
 window.addEventListener('error',e=>{error.textContent='Ошибка игрового предпросмотра: '+(e.message||'неизвестная ошибка')+'\\n'+(e.filename||'')+':'+(e.lineno||'');error.style.display='block';status.textContent='Ошибка';});
-
-for(let i=11;i<=20;i++){const o=document.createElement('option');o.value=String(i);o.textContent=String(i);$('level').appendChild(o);}
+for(let i=11;i<=30;i++){const o=document.createElement('option');o.value=String(i);o.textContent=String(i)+(i===21?' · обучение (черновик)':i===25||i===30?' · мини-босс':'');$('level').appendChild(o);}
+function campaignSettings(id){
+ const plans={
+ 21:{cols:8,rows:5,targetCount:2,wallCount:1,falseBranchCount:2,falseBranchLength:3,scramblePercent:52,sourceSide:'left',targetSides:['right','bottom'],mechanics:['keys']},
+ 22:{cols:8,rows:5,targetCount:2,wallCount:1,falseBranchCount:2,falseBranchLength:3,scramblePercent:54,sourceSide:'left',targetSides:['right','bottom'],mechanics:['keys']},
+ 23:{cols:8,rows:5,targetCount:2,wallCount:1,falseBranchCount:2,falseBranchLength:4,scramblePercent:56,sourceSide:'left',targetSides:['right','bottom'],mechanics:['keys']},
+ 24:{cols:8,rows:6,targetCount:2,wallCount:1,falseBranchCount:2,falseBranchLength:4,scramblePercent:58,sourceSide:'left',targetSides:['right','bottom'],mechanics:['keys','portals'],portalPairCount:1},
+ 25:{cols:9,rows:6,targetCount:2,wallCount:2,falseBranchCount:2,falseBranchLength:4,scramblePercent:62,sourceSide:'left',targetSides:['right','bottom'],mechanics:['keys','portals'],portalPairCount:1},
+ 26:{cols:8,rows:6,targetCount:2,wallCount:1,falseBranchCount:2,falseBranchLength:4,scramblePercent:58,sourceSide:'left',targetSides:['right','bottom'],mechanics:['keys','locked']},
+ 27:{cols:8,rows:6,targetCount:2,wallCount:2,falseBranchCount:2,falseBranchLength:4,scramblePercent:60,sourceSide:'left',targetSides:['right','bottom'],mechanics:['keys','locked']},
+ 28:{cols:9,rows:6,targetCount:2,wallCount:2,falseBranchCount:2,falseBranchCount:2,falseBranchLength:5,scramblePercent:62,sourceSide:'left',targetSides:['right','bottom'],mechanics:['keys','locked','portals'],portalPairCount:1},
+ 29:{cols:9,rows:6,targetCount:2,wallCount:2,falseBranchCount:2,falseBranchLength:5,scramblePercent:64,sourceSide:'left',targetSides:['right','bottom'],mechanics:['keys','locked','portals'],portalPairCount:2},
+ 30:{cols:9,rows:6,targetCount:2,wallCount:3,falseBranchCount:2,falseBranchLength:5,scramblePercent:66,sourceSide:'left',targetSides:['right','bottom'],mechanics:['keys','locked','portals'],portalPairCount:2}
+ };
+ return plans[id];
+}
+function addSecondKeyPair(level){
+ const sim=NL_CORE_SIM.simulate(NL_GENERATOR_V3_CORE.rotateSolved(level));
+ if(!sim.won)throw Error('Не подтверждено базовое решение перед размещением второй пары ключ/хакер.');
+ const paths=NL_GENERATOR_V3_CORE.signalRoute(level,sim);
+ if(paths.length<2)throw Error('Для второй пары ключ/хакер не найден второй маршрут к получателю.');
+ const first=new Set(paths[0]),path=paths.find((p,i)=>i>0&&p.some(k=>!first.has(k)));
+ if(!path)throw Error('Не найден маршрутный участок, отдельный от первого получателя.');
+ const map=new Map(level.tiles.map(t=>[t.x+','+t.y,t]));
+ const usable=path.map(k=>map.get(k)).filter(t=>t&&['straight','corner','tee'].includes(t.t)&&!t.over&&!t.overlay&&!t.locked);
+ if(usable.length<2)throw Error('Во втором маршруте недостаточно свободных плиток для пары keyId 2.');
+ const divergence=path.findIndex(k=>!first.has(k));
+ const ordered=usable.filter(t=>path.indexOf(t.x+','+t.y)>=divergence);
+ if(ordered.length<2)throw Error('После разделения маршрутов не осталось места для второй пары.');
+ const key=ordered[0],hacker=ordered[ordered.length-1];
+ if(key===hacker)throw Error('Не удалось разнести второй ключ и хакер.');
+ Object.assign(key,NL_GENERATOR_V3_MECHANICS.applyOverlay(key,'key',{keyId:2}));
+ Object.assign(hacker,NL_GENERATOR_V3_MECHANICS.applyOverlay(hacker,'hacker',{keyId:2}));
+ const profile=NL_GENERATOR_V3_CAMPAIGN.getProfile(level.id);
+ const validation=NL_GENERATOR_V3_VALIDATOR.validate(level,{allowedMechanics:profile.availableMechanics});
+ if(!validation.valid)throw Error('Вторая пара keyId 2 не прошла проверку: '+validation.errors.map(e=>e.code).join(', '));
+ const solved=NL_CORE_SIM.simulate(NL_GENERATOR_V3_CORE.rotateSolved(level));
+ if(!solved.won||!solved.passedHackers.some(h=>h.keyId===2)||!((solved.collectedKeys>>>1)&1))throw Error('Симулятор не подтвердил сбор второго ключа и проход второго хакера.');
+ level.validation=validation;
+ level.report=level.report||{};
+ level.report.mechanicPlacements=level.report.mechanicPlacements||{};
+ level.report.mechanicPlacements.keyId2=[{x:key.x,y:key.y}];
+ level.report.mechanicPlacements.hackerId2=[{x:hacker.x,y:hacker.y}];
+ return level;
+}
+function generateCampaignBatch(id){
+ const settings=campaignSettings(id);
+ // 26–30 need two independent key/hacker pairs. Retry deterministic batches if a topology
+ // does not provide enough room on the second route; never weaken the mechanic checks.
+ for(let attempt=0;attempt<(id>=26?16:1);attempt++){
+  const seed='NEON-LINK-V3-PLAYTEST-BASE-'+id+(attempt?'|PAIR-2-TRY-'+attempt:'');
+  try{
+   const batch=NL_GENERATOR_V3_CORE.generateCampaignLevel(id,seed,4,settings);
+   if(id>=26)batch.variants=batch.variants.map(addSecondKeyPair);
+   return batch;
+  }catch(e){if(attempt===(id>=26?15:0))throw e;}
+ }
+ throw Error('Не удалось собрать проверенную партию кандидатов.');
+}
 function batchFor(id){
  if(cache.has(id))return cache.get(id);
- const seed='NEON-LINK-V3-PLAYTEST-BASE-'+id;
- const profile=NL_GENERATOR_V3_CAMPAIGN.getProfile(id);
- const board=profile.recommendedBoard;
- const settings={
-  ...board,
-  sourceSide:'left',
-  targetSides:board.targetCount===2?['right','bottom']:['right']
- };
-
- // 11–15: развитие геометрии — от первой короткой ложной ветки
- // к двум осмысленным ответвлениям и более плотной топологии.
- if(id===14)Object.assign(settings,{falseBranchCount:2,falseBranchLength:2});
- if(id===15)Object.assign(settings,{falseBranchCount:2,falseBranchLength:3});
-
- // 16: первое спокойное знакомство с телепортом.
- // 17: самостоятельное применение одной пары без лишних отвлечений.
- // 18–20: постепенное сочетание портала с развилками, стенами и двумя целями.
- const portalPlans={
-  16:{cols:6,rows:4,targetCount:1,wallCount:0,falseBranchCount:0,falseBranchLength:3,scramblePercent:22,targetSides:['right']},
-  17:{cols:7,rows:5,targetCount:1,wallCount:0,falseBranchCount:0,falseBranchLength:3,scramblePercent:38,targetSides:['right']},
-  18:{cols:6,rows:5,targetCount:1,wallCount:0,falseBranchCount:1,falseBranchLength:2,scramblePercent:48,targetSides:['right']},
-  19:{cols:6,rows:5,targetCount:2,wallCount:1,falseBranchCount:1,falseBranchLength:3,scramblePercent:48,targetSides:['right','bottom']},
-  20:{cols:7,rows:5,targetCount:2,wallCount:2,falseBranchCount:2,falseBranchLength:3,scramblePercent:55,targetSides:['right','bottom']}
- };
- if(id>=16&&id<=20){
-  Object.assign(settings,portalPlans[id],{mechanics:['portals'],portalPairCount:1});
- }
- const batch=NL_GENERATOR_V3_CORE.generateCampaignLevel(id,seed,4,settings);
+ let batch;
+ if(id<=20){
+  const seed='NEON-LINK-V3-PLAYTEST-BASE-'+id;
+  const profile=NL_GENERATOR_V3_CAMPAIGN.getProfile(id);
+  const board=profile.recommendedBoard;
+  const settings={...board,sourceSide:'left',targetSides:board.targetCount===2?['right','bottom']:['right']};
+  if(id===14)Object.assign(settings,{falseBranchCount:2,falseBranchLength:2});
+  if(id===15)Object.assign(settings,{falseBranchCount:2,falseBranchLength:3});
+  const portalPlans={
+   16:{cols:6,rows:4,targetCount:1,wallCount:0,falseBranchCount:0,falseBranchLength:3,scramblePercent:22,targetSides:['right']},
+   17:{cols:7,rows:5,targetCount:1,wallCount:0,falseBranchCount:0,falseBranchLength:3,scramblePercent:38,targetSides:['right']},
+   18:{cols:6,rows:5,targetCount:1,wallCount:0,falseBranchCount:1,falseBranchLength:2,scramblePercent:48,targetSides:['right']},
+   19:{cols:6,rows:5,targetCount:2,wallCount:1,falseBranchCount:1,falseBranchLength:3,scramblePercent:48,targetSides:['right','bottom']},
+   20:{cols:7,rows:5,targetCount:2,wallCount:2,falseBranchCount:2,falseBranchLength:3,scramblePercent:55,targetSides:['right','bottom']}
+  };
+  if(id>=16&&id<=20)Object.assign(settings,portalPlans[id],{mechanics:['portals'],portalPairCount:1});
+  batch=NL_GENERATOR_V3_CORE.generateCampaignLevel(id,seed,4,settings);
+ }else batch=generateCampaignBatch(id);
  cache.set(id,batch);return batch;
 }
 function load(){
@@ -89,25 +137,38 @@ function load(){
   const id=Number($('level').value),variant=Number($('variant').value),batch=batchFor(id);
   const level=JSON.parse(JSON.stringify(batch.variants[variant]));
   level.id=id;
-  // V3 candidates do not carry campaign world metadata; the runtime renderer requires it for the palette.
   if(!Number.isInteger(level.world))level.world=0;
   state.level=level;state.seed=level.seed;state.phase='play';state.phaseAt=performance.now();state.levelPulseStartedAt=performance.now();state.won=false;
   refresh();
-  status.textContent='Уровень '+id+' · вариант '+(variant+1)+' · V3';
- }catch(e){error.textContent='Не удалось подготовить уровень V3.\n'+(e&&e.stack||e);error.style.display='block';status.textContent='Ошибка';}
+  const note=id===21?' · tutorial ещё дорабатывается':id>=26?' · 2 пары ключ/хакер':id>=29?' · 2 пары порталов':'';
+  status.textContent='Уровень '+id+' · вариант '+(variant+1)+' · V3'+note;
+ }catch(e){error.textContent='Не удалось подготовить уровень V3.\\n'+(e&&e.stack||e);error.style.display='block';status.textContent='Ошибка';}
 }
 function refresh(){state.sim=NL_SIM.simulate(state.level);if(state.sim.won&&state.phase==='play'){state.won=true;state.phase='win';state.phaseAt=performance.now();status.textContent='✓ Решено! Следующий уровень доступен';}}
 function rotate(tile){if(tile.locked)return;tile.rot=(tile.rot+1)%4;const l=NL_RENDER.layout();NL_RENDER.ring((l?.x||0)+(tile.x+.5)*(l?.tile||50),(l?.y||0)+(tile.y+.5)*(l?.tile||50),performance.now());refresh();}
 function sound(){state.sound=!state.sound;NL_AUDIO.setMuted(!state.sound);}
 function restart(){load();}
-function next(){const n=Math.min(20,Number($('level').value)+1);$('level').value=String(n);load();}
-function prev(){const n=Math.max(1,Number($('level').value)-1);$('level').value=String(n);load();}
+function next(){const n=Math.min(30,Number($('level').value)+1);$('level').value=String(n);load();}
+function prev(){const n=Math.max(11,Number($('level').value)-1);$('level').value=String(n);load();}
+function drawLockedMarks(){
+ if(!state.level)return;
+ const l=NL_RENDER.layout();if(!l)return;
+ const c=canvas.getContext('2d');c.save();
+ for(const t of state.level.tiles)if(t.locked){
+  const x=l.x+(t.x+.5)*l.tile,y=l.y+(t.y+.5)*l.tile,s=l.tile;
+  c.fillStyle='rgba(3,10,23,.92)';c.strokeStyle='#ffc86b';c.lineWidth=Math.max(1.5,s*.025);
+  c.beginPath();c.arc(x+s*.27,y-s*.27,s*.16,0,Math.PI*2);c.fill();c.stroke();
+  c.beginPath();c.arc(x+s*.27,y-s*.29,s*.065,Math.PI,Math.PI*2);c.stroke();
+  c.fillStyle='#ffe2a6';c.font='bold '+Math.max(8,s*.13)+'px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('L',x+s*.27,y-s*.27);
+ }
+ c.restore();
+}
 NL_RENDER.init(canvas);NL_INPUT.bind(canvas,()=>state,{restart,sound,rotate});
 $('level').addEventListener('change',load);$('variant').addEventListener('change',load);
 $('restart').addEventListener('click',restart);$('next').addEventListener('click',next);$('prev').addEventListener('click',prev);
-function frame(now){if(state.phase==='win'&&now-state.phaseAt>=NL_CONFIG.WIN_TRAVEL_MS)state.phase='next';NL_RENDER.render(state,now);raf=requestAnimationFrame(frame);}
+function frame(now){if(state.phase==='win'&&now-state.phaseAt>=NL_CONFIG.WIN_TRAVEL_MS)state.phase='next';NL_RENDER.render(state,now);drawLockedMarks();raf=requestAnimationFrame(frame);}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;}else if(!raf)raf=requestAnimationFrame(frame);});
-$('level').value='11';$('variant').value='0';NL_AUDIO.setMuted(false);load();raf=requestAnimationFrame(frame);
+$('level').value='21';$('variant').value='0';NL_AUDIO.setMuted(false);load();raf=requestAnimationFrame(frame);
 })();
 </script>
 </body>
