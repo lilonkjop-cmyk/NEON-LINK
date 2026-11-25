@@ -25,7 +25,7 @@ function make(settings,seed){
    const adj=makeTree(c,h,r),decoys=[],paths=[];let p=prune(adj,terminals),ok=true;
    for(let b=0;b<settings.falseBranchCount;b++){
     const candidates=[];
-    for(let i=0;i<n;i++){if(terminals.has(i)||adj[i].length!==1)continue;const path=pathToActive(adj,i,p.active);if(!path||path.length-1<settings.falseBranchLength)continue;
+    for(let i=0;i<n;i++){if(terminals.has(i)||adj[i].length!==1)continue;const path=pathToActive(adj,i,p.active);if(!path||path.length-1<settings.falseBranchLength||path.length-1>settings.falseBranchLength+2)continue;
      const attach=path[path.length-1],branch=path.slice(0,-1),overlap=paths.reduce((sum,e)=>sum+e.path.slice(0,-1).filter(x=>branch.includes(x)).length,0);
      const score=Math.min(path.length-1,settings.falseBranchLength+3)-overlap*2;
      candidates.push({leaf:i,path,score,attach});
