@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 const C=NL_CONFIG.colors;
-let canvas,ctx,bg=null,bgWorld=-1,layout=null,layoutKey='';const rings=[];const iconSheet=new Image();iconSheet.src='neon_icons.svg';
+let canvas,ctx,bg=null,bgWorld=-1,layout=null,layoutKey='';const rings=[];const iconSheet=new Image();iconSheet.src=new URL('../neon_icons.svg',document.currentScript.src).href;
 function resize(){const d=Math.min(window.devicePixelRatio||1,NL_CONFIG.DPR_MAX),w=innerWidth,h=innerHeight;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);layout=null;layoutKey='';bg=null;bgWorld=-1;}
 function makeLayout(level){const w=innerWidth,h=innerHeight,margin=36,top=74,bottom=36;const tile=Math.max(34,Math.min((w-margin*2)/level.cols,(h-top-bottom)/level.rows,118));const gw=tile*level.cols,gh=tile*level.rows;return {w,h,tile,x:(w-gw)/2,y:top+(h-top-bottom-gh)/2};}
 function background(level,l){const world=level.world||0;if(bg&&bg.width===l.w&&bg.height===l.h&&bgWorld===world)return bg;const b=document.createElement('canvas');b.width=Math.ceil(l.w);b.height=Math.ceil(l.h);const g=b.getContext('2d'),p=NL_CONFIG.palette[level.world%NL_CONFIG.palette.length];g.fillStyle=p.bg;g.fillRect(0,0,b.width,b.height);g.strokeStyle=p.line;g.lineWidth=1;
@@ -95,13 +95,31 @@ function drawEndpointIcon(t,x,y,size,won){
   const c=center(t,{x,y,tile:size});drawNode(t,{x,y,tile:size},won);
  }
 }
+function drawEndpointCaption(t,x,y,size){
+ const source=t.t==='source',label=source?'WI-FI':'ROUTER';
+ const color=source?'#48dfff':'#65ffc0';
+ ctx.save();
+ const font=Math.max(8,Math.min(11,size*.17));
+ ctx.font='bold '+font+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+ const w=Math.min(size-4,ctx.measureText(label).width+10),h=Math.max(13,font+5);
+ const bx=x+(size-w)/2,by=y+size-h-2;
+ ctx.fillStyle='rgba(2,10,23,.94)';ctx.strokeStyle=color;ctx.lineWidth=1;
+ ctx.beginPath();ctx.roundRect(bx,by,w,h,4);ctx.fill();ctx.stroke();
+ ctx.fillStyle=color;ctx.fillText(label,x+size/2,by+h/2+.3);
+ ctx.restore();
+}
 function drawNode(t,l,won){const c=center(t,l),r=l.tile*.29;ctx.save();ctx.fillStyle='#071b2b';ctx.strokeStyle=t.t==='source'?C.source:(won?C.targetOn:C.target);ctx.lineWidth=3;ctx.beginPath();ctx.arc(c.x,c.y,r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle=ctx.strokeStyle;ctx.font='bold '+Math.round(l.tile*.27)+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t.t==='source'?'⌁':(won?'✓':'◎'),c.x,c.y+1);ctx.restore();}
 function render(state,now){if(!canvas)return;const level=state.level,l=ensureLayout(level);ctx.clearRect(0,0,l.w,l.h);ctx.drawImage(background(level,l),0,0);
  ctx.fillStyle='#b9eaff';ctx.font='600 13px Arial';ctx.textAlign='left';ctx.fillText('LEVEL '+level.id,20,28);if(state.debug)drawDebugHud(state,l);
  drawButton(26,52,'↻');drawButton(l.w-26,52,state.sound?'◖':'◗');
  if(l.w<l.h&&!window.NL_PREVIEW_ALLOW_PORTRAIT){drawRotate(l);return;}
  for(const t of level.tiles){const x=l.x+t.x*l.tile,y=l.y+t.y*l.tile;if(t.t==='empty')continue;
-  if(t.t==='source'||t.t==='target'){drawEndpointPorts(t,x,y,l.tile);drawEndpointIcon(t,x,y,l.tile,t.t==='target'&&targetActivated(state,t,now));continue;}
+  if(t.t==='source'||t.t==='target'){
+   drawEndpointPorts(t,x,y,l.tile);
+   drawEndpointIcon(t,x,y,l.tile,t.t==='target'&&targetActivated(state,t,now));
+   drawEndpointCaption(t,x,y,l.tile);
+   continue;
+  }
   ctx.fillStyle='rgba(5,19,35,.78)';ctx.strokeStyle=C.border;ctx.lineWidth=1.4;roundRect(x+2,y+2,l.tile-4,l.tile-4,8);ctx.fill();ctx.stroke();
   if(t.t==='straight'||t.t==='corner'||t.t==='tee'||t.t==='cross'||t.t==='stub')drawWire(t,l,!!(state.sim&&state.sim.visited&&Array.from(state.sim.visited).some(v=>v.startsWith(t.x+','+t.y+','))));
   if(t.t==='portal')drawPortal(t,l,now,state);
@@ -110,7 +128,7 @@ function render(state,now){if(!canvas)return;const level=state.level,l=ensureLay
  }
  if(state.phase==='win')drawWinWave(state,l,now);else drawPulses(state,l,now);
  if(state.phase==='complete'){ctx.fillStyle='#b7faff';ctx.font='bold 42px Arial';ctx.textAlign='center';ctx.fillText('✓',l.w/2,l.h/2);}
- if(level.id===1&&state.phase==='play')drawTutorial(level,l,now);
+ if(level.id<=3&&state.phase==='play')drawTutorial(level,l,now);
  drawRings(ctx,now);
 }
 function drawDebugHud(state,l){
