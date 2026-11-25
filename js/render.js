@@ -14,7 +14,7 @@ function drawWire(t,l,active){
  ctx.save();ctx.translate(c.x,c.y);ctx.strokeStyle=active?C.active:C.wire;ctx.lineCap='round';ctx.lineJoin='round';
  const width=Math.max(3,l.tile*.055);ctx.lineWidth=width+5;ctx.globalAlpha=.17;wirePath(t,ops,s);ctx.stroke();
  ctx.globalAlpha=1;ctx.lineWidth=width;wirePath(t,ops,s);ctx.stroke();
- if(t.t==='tee'||t.t==='stub'||t.t==='cross'){const d=t.t==='stub'?ops[0]:-1;ctx.fillStyle=active?C.active:C.wire;ctx.beginPath();ctx.arc(d<0?0:NLX(d,s),d<0?0:NLY(d,s),Math.max(2,l.tile*(t.t==='stub'?.065:.045)),0,Math.PI*2);ctx.fill();}
+ if(t.t==='tee'||t.t==='cross'){ctx.fillStyle=active?C.active:C.wire;ctx.beginPath();ctx.arc(0,0,Math.max(2,l.tile*.045),0,Math.PI*2);ctx.fill();}
  ctx.restore();
 }
 function wirePath(t,ops,s){
