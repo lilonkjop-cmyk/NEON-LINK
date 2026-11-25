@@ -46,7 +46,8 @@ function recommendedMechanics(id){
 }
 function recommendedBoard(id){
  if(id<=10)return {cols:6,rows:4,targetCount:1,wallCount:0,falseBranchCount:id>=6?1:0,falseBranchLength:3,scramblePercent:Math.min(65,35+id*2)};
- if(id<=15)return {cols:7,rows:5,targetCount:id>=13?2:1,wallCount:id===11?0:id<=13?1:2,falseBranchCount:id>=13?1:0,falseBranchLength:3,scramblePercent:45+Math.min(15,id-11)*2};
+ if(id<=12)return {cols:6,rows:4,targetCount:1,wallCount:id===11?0:1,falseBranchCount:1,falseBranchLength:2,scramblePercent:42+(id-11)*4};
+ if(id<=15)return {cols:6,rows:5,targetCount:2,wallCount:id===13?1:2,falseBranchCount:1,falseBranchLength:2+(id-13),scramblePercent:48+(id-13)*4};
  if(id<=20)return {cols:7,rows:5,targetCount:2,wallCount:1,falseBranchCount:id>=18?1:0,falseBranchLength:3,scramblePercent:48+(id-16)*3};
  if(id<=30)return {cols:8,rows:5,targetCount:2,wallCount:1,falseBranchCount:1,falseBranchLength:3,scramblePercent:52+(id-21)*2};
  if(id<=40)return {cols:8,rows:6,targetCount:2,wallCount:2,falseBranchCount:1,falseBranchLength:3,scramblePercent:55+(id-31)*2};
