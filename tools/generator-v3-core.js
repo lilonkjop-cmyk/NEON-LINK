@@ -78,17 +78,17 @@ function candidateMechanicPlacement(level,mechanicOptions={}){
   const seedText=String(base.seed||base.id||'');
   let seedHash=0;for(let i=0;i<seedText.length;i++)seedHash=(seedHash*31+seedText.charCodeAt(i))>>>0;
   const branchCandidates=p.map((k,index)=>({index,tile:byCoord.get(k)})).filter(v=>
-   v.index>=Math.max(divergence,4)&&v.index<=p.length-4&&v.tile&&
+   v.index>=Math.max(divergence,3)&&v.index<=p.length-3&&v.tile&&
    ['straight','corner','tee'].includes(v.tile.t)&&!v.tile.locked&&!overlay(v.tile)
   );
-  const keyCandidates=branchCandidates.filter(v=>branchCandidates.some(h=>h.index>=v.index+3));
+  const keyCandidates=branchCandidates.filter(v=>branchCandidates.some(h=>h.index>=v.index+2));
   if(!keyCandidates.length)throw Error('На отдельной ветви нет места для разнесённой пары Key/Hacker.');
   const key=keyCandidates[seedHash%keyCandidates.length].tile;
   Object.assign(key,window.NL_GENERATOR_V3_MECHANICS.applyOverlay(key,'key',{keyId:opts.keyId||1}));
   occupied.add(coord(key.x,key.y));placed.key=[{x:key.x,y:key.y}];
   if(opts.hacker){
    const keyIndex=p.indexOf(coord(key.x,key.y));
-   const later=branchCandidates.filter(v=>v.index>=keyIndex+3&&!occupied.has(coord(v.tile.x,v.tile.y)));
+   const later=branchCandidates.filter(v=>v.index>=keyIndex+2&&!occupied.has(coord(v.tile.x,v.tile.y)));
    if(!later.length)throw Error('После Key нет достаточно удалённой плитки для Hacker.');
    const h=later[Math.floor((later.length-1)*0.55)].tile;
    Object.assign(h,window.NL_GENERATOR_V3_MECHANICS.applyOverlay(h,'hacker',{keyId:opts.keyId||1}));
