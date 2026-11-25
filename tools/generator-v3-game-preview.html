@@ -54,10 +54,11 @@ for(let i=11;i<=20;i++){const o=document.createElement('option');o.value=String(
 function batchFor(id){
  if(cache.has(id))return cache.get(id);
  const seed='NEON-LINK-V3-PLAYTEST-BASE-'+id;
- const settings={sourceSide:'left',targetSides:['right']};
+ const profile=NL_GENERATOR_V3_CAMPAIGN.getProfile(id);
+ const settings={sourceSide:'left',targetSides:profile.recommendedBoard.targetCount===2?['right','bottom']:['right']};
  // Level 16 is the first portal tutorial: one receiver, one portal pair, no walls/decoys, gentle scramble.
  if(id===16){
-  Object.assign(settings,{cols:7,rows:5,targetCount:1,wallCount:0,falseBranchCount:0,scramblePercent:22,mechanics:['portals'],portalPairCount:1});
+  Object.assign(settings,{cols:6,rows:4,targetCount:1,wallCount:0,falseBranchCount:0,scramblePercent:22,targetSides:['right'],mechanics:['portals'],portalPairCount:1});
  }
  const batch=NL_GENERATOR_V3_CORE.generateCampaignLevel(id,seed,4,settings);
  cache.set(id,batch);return batch;
