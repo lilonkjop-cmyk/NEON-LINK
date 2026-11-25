@@ -54,7 +54,13 @@ for(let i=1;i<=10;i++){const o=document.createElement('option');o.value=String(i
 function batchFor(id){
  if(cache.has(id))return cache.get(id);
  const seed='NEON-LINK-V3-PLAYTEST-BASE-'+id;
- const batch=NL_GENERATOR_V3_CORE.generateCampaignLevel(id,seed,4);
+ const beginner=id<=3;
+ const settings={sourceSide:'left',targetSides:['right']};
+ if(beginner){
+  settings.targetCount=1;settings.wallCount=0;settings.falseBranchCount=0;
+  settings.scramblePercent=[0,18,23,28][id];
+ }
+ const batch=NL_GENERATOR_V3_CORE.generateCampaignLevel(id,seed,4,settings);
  cache.set(id,batch);return batch;
 }
 function load(){
