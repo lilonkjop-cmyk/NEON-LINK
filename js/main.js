@@ -4,7 +4,7 @@ const canvas=document.getElementById('screen'),saved=NL_STORAGE.load(),query=new
 const state={level:null,sim:null,phase:'play',phaseAt:0,sound:saved.sound,won:false,debug:query.get('debug')==='1',fps:0,seed:null};
 let raf=0,fpsFrames=0,fpsStamp=0;
 function loadLevel(id){
- state.level=id<=10?NL_LEVELS.get(id):(id<=20?NL_LEVELS_APPROVED.get(id):NL_GENERATOR.generate(id));
+ state.level=id<=10?NL_LEVELS_V3_APPROVED.get(id):(id<=20?NL_LEVELS_APPROVED.get(id):NL_GENERATOR.generate(id));
  state.seed=state.level.seed||0;
  state.phase='play';state.phaseAt=performance.now();state.levelPulseStartedAt=performance.now();state.won=false;refresh();
 }
