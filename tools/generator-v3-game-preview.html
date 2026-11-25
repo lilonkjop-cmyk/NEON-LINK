@@ -55,10 +55,30 @@ function batchFor(id){
  if(cache.has(id))return cache.get(id);
  const seed='NEON-LINK-V3-PLAYTEST-BASE-'+id;
  const profile=NL_GENERATOR_V3_CAMPAIGN.getProfile(id);
- const settings={sourceSide:'left',targetSides:profile.recommendedBoard.targetCount===2?['right','bottom']:['right']};
- // Level 16 is the first portal tutorial: one receiver, one portal pair, no walls/decoys, gentle scramble.
- if(id===16){
-  Object.assign(settings,{cols:6,rows:4,targetCount:1,wallCount:0,falseBranchCount:0,scramblePercent:22,targetSides:['right'],mechanics:['portals'],portalPairCount:1});
+ const board=profile.recommendedBoard;
+ const settings={
+  ...board,
+  sourceSide:'left',
+  targetSides:board.targetCount===2?['right','bottom']:['right']
+ };
+
+ // 11–15: развитие геометрии — от первой короткой ложной ветки
+ // к двум осмысленным ответвлениям и более плотной топологии.
+ if(id===14)Object.assign(settings,{falseBranchCount:2,falseBranchLength:2});
+ if(id===15)Object.assign(settings,{falseBranchCount:2,falseBranchLength:3});
+
+ // 16: первое спокойное знакомство с телепортом.
+ // 17: самостоятельное применение одной пары без лишних отвлечений.
+ // 18–20: постепенное сочетание портала с развилками, стенами и двумя целями.
+ const portalPlans={
+  16:{cols:6,rows:4,targetCount:1,wallCount:0,falseBranchCount:0,falseBranchLength:3,scramblePercent:22,targetSides:['right']},
+  17:{cols:7,rows:5,targetCount:1,wallCount:0,falseBranchCount:0,falseBranchLength:3,scramblePercent:38,targetSides:['right']},
+  18:{cols:7,rows:5,targetCount:2,wallCount:1,falseBranchCount:1,falseBranchLength:3,scramblePercent:54,targetSides:['right','bottom']},
+  19:{cols:7,rows:5,targetCount:2,wallCount:1,falseBranchCount:1,falseBranchLength:4,scramblePercent:58,targetSides:['right','bottom']},
+  20:{cols:7,rows:5,targetCount:2,wallCount:2,falseBranchCount:2,falseBranchLength:3,scramblePercent:62,targetSides:['right','bottom']}
+ };
+ if(id>=16&&id<=20){
+  Object.assign(settings,portalPlans[id],{mechanics:['portals'],portalPairCount:1});
  }
  const batch=NL_GENERATOR_V3_CORE.generateCampaignLevel(id,seed,4,settings);
  cache.set(id,batch);return batch;
@@ -80,7 +100,7 @@ function refresh(){state.sim=NL_SIM.simulate(state.level);if(state.sim.won&&stat
 function rotate(tile){if(tile.locked)return;tile.rot=(tile.rot+1)%4;const l=NL_RENDER.layout();NL_RENDER.ring((l?.x||0)+(tile.x+.5)*(l?.tile||50),(l?.y||0)+(tile.y+.5)*(l?.tile||50),performance.now());refresh();}
 function sound(){state.sound=!state.sound;NL_AUDIO.setMuted(!state.sound);}
 function restart(){load();}
-function next(){const n=Math.min(10,Number($('level').value)+1);$('level').value=String(n);load();}
+function next(){const n=Math.min(20,Number($('level').value)+1);$('level').value=String(n);load();}
 function prev(){const n=Math.max(1,Number($('level').value)-1);$('level').value=String(n);load();}
 NL_RENDER.init(canvas);NL_INPUT.bind(canvas,()=>state,{restart,sound,rotate});
 $('level').addEventListener('change',load);$('variant').addEventListener('change',load);
