@@ -50,15 +50,14 @@ const state={level:null,sim:null,phase:'play',phaseAt:0,levelPulseStartedAt:0,so
 const cache=new Map();let raf=0;
 window.addEventListener('error',e=>{error.textContent='Ошибка игрового предпросмотра: '+(e.message||'неизвестная ошибка')+'\\n'+(e.filename||'')+':'+(e.lineno||'');error.style.display='block';status.textContent='Ошибка';});
 
-for(let i=1;i<=10;i++){const o=document.createElement('option');o.value=String(i);o.textContent=String(i);$('level').appendChild(o);}
+for(let i=11;i<=20;i++){const o=document.createElement('option');o.value=String(i);o.textContent=String(i);$('level').appendChild(o);}
 function batchFor(id){
  if(cache.has(id))return cache.get(id);
  const seed='NEON-LINK-V3-PLAYTEST-BASE-'+id;
- const beginner=id<=3;
  const settings={sourceSide:'left',targetSides:['right']};
- if(beginner){
-  settings.targetCount=1;settings.wallCount=0;settings.falseBranchCount=0;
-  settings.scramblePercent=[0,12,18,24][id];
+ // Level 16 is the first portal tutorial: one receiver, one portal pair, no walls/decoys, gentle scramble.
+ if(id===16){
+  Object.assign(settings,{cols:7,rows:5,targetCount:1,wallCount:0,falseBranchCount:0,scramblePercent:22,mechanics:['portals'],portalPairCount:1});
  }
  const batch=NL_GENERATOR_V3_CORE.generateCampaignLevel(id,seed,4,settings);
  cache.set(id,batch);return batch;
@@ -87,7 +86,7 @@ $('level').addEventListener('change',load);$('variant').addEventListener('change
 $('restart').addEventListener('click',restart);$('next').addEventListener('click',next);$('prev').addEventListener('click',prev);
 function frame(now){if(state.phase==='win'&&now-state.phaseAt>=NL_CONFIG.WIN_TRAVEL_MS)state.phase='next';NL_RENDER.render(state,now);raf=requestAnimationFrame(frame);}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;}else if(!raf)raf=requestAnimationFrame(frame);});
-$('level').value='1';$('variant').value='0';NL_AUDIO.setMuted(false);load();raf=requestAnimationFrame(frame);
+$('level').value='11';$('variant').value='0';NL_AUDIO.setMuted(false);load();raf=requestAnimationFrame(frame);
 })();
 </script>
 </body>
