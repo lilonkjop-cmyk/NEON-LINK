@@ -68,17 +68,30 @@ function candidateMechanicPlacement(level,mechanicOptions={}){
   return tile;
  }
  if(opts.key||opts.hacker){
-  const shared=paths[0].filter(k=>paths.every(p=>p.includes(k)));
-  const sharedTiles=shared.map(k=>byCoord.get(k)).filter(t=>t&&['straight','corner','tee'].includes(t.t)&&!overlay(t));
-  if(!sharedTiles.length)throw Error('Не найден общий участок маршрута для Key.');
-  const key=sharedTiles[Math.min(1,sharedTiles.length-1)];
+  // Keep the Key/Hacker pair on one target-specific branch, not on the mandatory shared trunk.
+  // This lets the other target branch receive signal without first collecting the key.
+  const p=paths[0];
+  if(!p||paths.length<2)throw Error('Для Key/Hacker требуется минимум два маршрута к получателям.');
+  let divergence=0;
+  while(divergence<p.length&&paths.every(route=>route[divergence]===p[divergence]))divergence++;
+  if(divergence>=p.length-2)throw Error('У выбранного маршрута нет отдельной ветви для Key/Hacker.');
+  const seedText=String(base.seed||base.id||'');
+  let seedHash=0;for(let i=0;i<seedText.length;i++)seedHash=(seedHash*31+seedText.charCodeAt(i))>>>0;
+  const branchCandidates=p.map((k,index)=>({index,tile:byCoord.get(k)})).filter(v=>
+   v.index>=Math.max(divergence,4)&&v.index<=p.length-4&&v.tile&&
+   ['straight','corner','tee'].includes(v.tile.t)&&!v.tile.locked&&!overlay(v.tile)
+  );
+  const keyCandidates=branchCandidates.filter(v=>branchCandidates.some(h=>h.index>=v.index+3));
+  if(!keyCandidates.length)throw Error('На отдельной ветви нет места для разнесённой пары Key/Hacker.');
+  const key=keyCandidates[seedHash%keyCandidates.length].tile;
   Object.assign(key,window.NL_GENERATOR_V3_MECHANICS.applyOverlay(key,'key',{keyId:opts.keyId||1}));
   occupied.add(coord(key.x,key.y));placed.key=[{x:key.x,y:key.y}];
   if(opts.hacker){
-   const p=paths[0],keyIndex=p.indexOf(coord(key.x,key.y));
-   const later=choose(p.slice(keyIndex+1));
-   if(!later.length)throw Error('После Key нет свободной плитки для Hacker.');
-   const h=later[0];Object.assign(h,window.NL_GENERATOR_V3_MECHANICS.applyOverlay(h,'hacker',{keyId:opts.keyId||1}));
+   const keyIndex=p.indexOf(coord(key.x,key.y));
+   const later=branchCandidates.filter(v=>v.index>=keyIndex+3&&!occupied.has(coord(v.tile.x,v.tile.y)));
+   if(!later.length)throw Error('После Key нет достаточно удалённой плитки для Hacker.');
+   const h=later[Math.floor((later.length-1)*0.55)].tile;
+   Object.assign(h,window.NL_GENERATOR_V3_MECHANICS.applyOverlay(h,'hacker',{keyId:opts.keyId||1}));
    occupied.add(coord(h.x,h.y));placed.hacker=[{x:h.x,y:h.y}];
   }
  }
