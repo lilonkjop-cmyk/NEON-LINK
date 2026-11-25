@@ -10,7 +10,7 @@ function boundary(c,h,side='random'){const out=[];for(let y=0;y<h;y++)for(let x=
 function sides(i,c,h){const p=xy(i,c),a=[];if(p.y===0)a.push('top');if(p.x===c-1)a.push('right');if(p.y===h-1)a.push('bottom');if(p.x===0)a.push('left');return a;}
 function direction(a,b,c){const A=xy(a,c),B=xy(b,c);if(B.x>A.x)return DIR.E;if(B.x<A.x)return DIR.W;if(B.y>A.y)return DIR.S;return DIR.N;}
 function rotateFor(type,dirs){const base={straight:[1,3],corner:[0,1],tee:[0,1,3]};for(let r=0;r<4;r++){const ds=base[type].map(d=>(d+r)%4);if(ds.length===dirs.length&&dirs.every(d=>ds.includes(d)))return r;}throw Error('Не удалось вычислить ориентацию '+type+'.');}
-function wrongRotation(type,sol,r){const base={straight:[1,3],corner:[0,1],tee:[0,1,3]};const key=n=>base[type].map(d=>(d+n)%4).sort().join(',');const options=[0,1,2,3].filter(n=>key(n)!==key(sol));return options[Math.floor(r()*options.length)];}
+function wrongRotation(type,sol,r){const base={straight:[1,3],corner:[0,1],tee:[0,1,3],stub:[0]};const key=n=>base[type].map(d=>(d+n)%4).sort().join(',');const options=[0,1,2,3].filter(n=>key(n)!==key(sol));return options[Math.floor(r()*options.length)];}
 function makeTree(c,h,r){const n=c*h,adj=Array.from({length:n},()=>[]),seen=new Uint8Array(n),stack=[Math.floor(r()*n)];seen[stack[0]]=1;while(stack.length){const v=stack[stack.length-1],opts=neighbors(v,c,h).filter(o=>!seen[o.i]);if(!opts.length){stack.pop();continue;}const w=opts[Math.floor(r()*opts.length)].i;seen[w]=1;adj[v].push(w);adj[w].push(v);stack.push(w);}return adj;}
 function prune(adj,terminals){const active=new Uint8Array(adj.length);active.fill(1);const degree=adj.map(a=>a.length),q=[];for(let i=0;i<adj.length;i++)if(!terminals.has(i)&&degree[i]<=1)q.push(i);for(let k=0;k<q.length;k++){const v=q[k];if(!active[v]||terminals.has(v)||degree[v]>1)continue;active[v]=0;for(const n of adj[v])if(active[n]){degree[n]--;if(!terminals.has(n)&&degree[n]===1)q.push(n);}}return{active,degree,nodes:adj.map((_,i)=>i).filter(i=>active[i])};}
 function pathToActive(adj,start,active){const parent=new Int32Array(adj.length);parent.fill(-2);parent[start]=-1;const q=[start];for(let k=0;k<q.length;k++){const v=q[k];if(active[v]){const p=[];for(let a=v;a!==-1;a=parent[a])p.push(a);return p.reverse();}for(const n of adj[v])if(parent[n]===-2){parent[n]=v;q.push(n);}}return null;}
@@ -87,7 +87,7 @@ function make(settings,seed){
   const walls=free.slice(0,settings.wallCount);for(const i of walls)put(i,{t:'obstacle'});
   const empty=tiles.filter(t=>t.t==='empty').length,bounds=settings.emptyBounds;
   if(empty<bounds.min||empty>bounds.max)continue;
-  const rotatable=p.nodes.filter(i=>!terminals.has(i)&&['straight','corner','tee'].includes(tiles[i].t));
+  const rotatable=p.nodes.filter(i=>!terminals.has(i)&&['straight','corner','tee'].includes(tiles[i].t)).concat(decoys);
   if(!rotatable.length)continue;
   const scramble=Math.max(1,Math.round(rotatable.length*settings.scramblePercent/100));
   const scrambled=shuffle(rotatable,r).slice(0,Math.min(scramble,rotatable.length));
