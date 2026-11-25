@@ -76,16 +76,16 @@ function addSecondKeyPair(level){
  let divergence=0;while(divergence<path.length&&paths.every(route=>route[divergence]===path[divergence]))divergence++;
  const map=new Map(level.tiles.map(t=>[t.x+','+t.y,t]));
  const branch=path.map((k,index)=>({index,tile:map.get(k)})).filter(v=>
-  v.index>=Math.max(divergence,4)&&v.index<=path.length-4&&v.tile&&
+  v.index>=Math.max(divergence,3)&&v.index<=path.length-3&&v.tile&&
   ['straight','corner','tee'].includes(v.tile.t)&&!v.tile.over&&!v.tile.overlay&&!v.tile.locked
  );
  const seedText=String(level.seed||level.id||'');let seedHash=0;
  for(let i=0;i<seedText.length;i++)seedHash=(seedHash*31+seedText.charCodeAt(i))>>>0;
- const keyCandidates=branch.filter(v=>branch.some(h=>h.index>=v.index+3));
+ const keyCandidates=branch.filter(v=>branch.some(h=>h.index>=v.index+2));
  if(!keyCandidates.length)throw Error('На второй отдельной ветви нет места для разнесённой пары keyId 2.');
  const key=keyCandidates[seedHash%keyCandidates.length].tile;
  Object.assign(key,NL_GENERATOR_V3_MECHANICS.applyOverlay(key,'key',{keyId:2}));
- const later=branch.filter(v=>v.index>=path.indexOf(key.x+','+key.y)+3&&!v.tile.over&&!v.tile.overlay);
+ const later=branch.filter(v=>v.index>=path.indexOf(key.x+','+key.y)+2&&!v.tile.over&&!v.tile.overlay);
  if(!later.length)throw Error('На второй ветви нет достаточно удалённого места для Hacker keyId 2.');
  const hacker=later[Math.floor((later.length-1)*0.55)].tile;
  Object.assign(hacker,NL_GENERATOR_V3_MECHANICS.applyOverlay(hacker,'hacker',{keyId:2}));
