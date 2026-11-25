@@ -73,9 +73,9 @@ function batchFor(id){
  const portalPlans={
   16:{cols:6,rows:4,targetCount:1,wallCount:0,falseBranchCount:0,falseBranchLength:3,scramblePercent:22,targetSides:['right']},
   17:{cols:7,rows:5,targetCount:1,wallCount:0,falseBranchCount:0,falseBranchLength:3,scramblePercent:38,targetSides:['right']},
-  18:{cols:7,rows:5,targetCount:2,wallCount:1,falseBranchCount:1,falseBranchLength:3,scramblePercent:54,targetSides:['right','bottom']},
-  19:{cols:7,rows:5,targetCount:2,wallCount:1,falseBranchCount:1,falseBranchLength:4,scramblePercent:58,targetSides:['right','bottom']},
-  20:{cols:7,rows:5,targetCount:2,wallCount:2,falseBranchCount:2,falseBranchLength:3,scramblePercent:62,targetSides:['right','bottom']}
+  18:{cols:6,rows:5,targetCount:1,wallCount:0,falseBranchCount:1,falseBranchLength:2,scramblePercent:48,targetSides:['right']},
+  19:{cols:6,rows:5,targetCount:2,wallCount:1,falseBranchCount:1,falseBranchLength:3,scramblePercent:48,targetSides:['right','bottom']},
+  20:{cols:7,rows:5,targetCount:2,wallCount:2,falseBranchCount:2,falseBranchLength:3,scramblePercent:55,targetSides:['right','bottom']}
  };
  if(id>=16&&id<=20){
   Object.assign(settings,portalPlans[id],{mechanics:['portals'],portalPairCount:1});
