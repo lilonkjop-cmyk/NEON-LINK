@@ -43,20 +43,33 @@ function make(settings,seed){
   const sourceNb=adj[source].find(i=>p.active[i]),sd=direction(source,sourceNb,c);put(source,{t:'source',endpointShape:'single',rot:sd,sol:sd});
   for(const t of targets){const nb=adj[t].find(i=>p.active[i]),d=direction(t,nb,c);put(t,{t:'target',endpointShape:'single',rot:d,sol:d});}
   for(const i of p.nodes){if(terminals.has(i))continue;const ds=adj[i].filter(j=>p.active[j]).map(j=>direction(i,j,c));const type=ds.length===3?'tee':ds.length===2?(ds[0]%2===ds[1]%2?'straight':'corner'):'stub';if(type==='stub')continue;const sol=rotateFor(type,ds);put(i,{t:type,rot:sol,sol});}
+  const decoyBufferCells=new Set();
   for(const d of decoys){
-    const nb=adj[d].find(i=>p.active[i]),dir=direction(d,nb,c),pos=xy(d,c);
-    const sideDirs=[(dir+1)%4,(dir+3)%4].filter(extra=>{
-     const x=pos.x+DX[extra],y=pos.y+DY[extra];
-     if(x<0||y<0||x>=c||y>=h)return false;
-     const cell=idx(x,y,c);
-     return !p.active[cell]&&!terminals.has(cell);
-    });
-    if(sideDirs.length&&r()<.55){
-     const extra=sideDirs[Math.floor(r()*sideDirs.length)],dirs=[dir,extra],sol=rotateFor('corner',dirs);
-     put(d,{t:'corner',rot:sol,sol,decoyEnd:true});
-    }else put(d,{t:'stub',rot:dir,sol:dir,decoyEnd:true});
+   const nb=adj[d].find(i=>p.active[i]),dir=direction(d,nb,c),pos=xy(d,c);
+   const isClearOutward=extra=>{
+    const x=pos.x+DX[extra],y=pos.y+DY[extra];
+    if(x<0||y<0||x>=c||y>=h)return true;
+    const cell=idx(x,y,c);
+    return !p.active[cell]&&!terminals.has(cell);
+   };
+   const opposite=(dir+2)%4,perpendicular=[(dir+1)%4,(dir+3)%4];
+   const choices=[{type:'stub',dirs:[dir]}];
+   const clearSides=perpendicular.filter(isClearOutward);
+   if(clearSides.length){
+    const extra=clearSides[Math.floor(r()*clearSides.length)];
+    choices.push({type:'corner',dirs:[dir,extra]});
    }
-  const reserved=new Set(p.nodes),portalPairs=[];
+   if(clearSides.length===2)choices.push({type:'tee',dirs:[dir,...perpendicular]});
+   if(isClearOutward(opposite))choices.push({type:'straight',dirs:[dir,opposite]});
+   const choice=choices[Math.floor(r()*choices.length)];
+   const sol=choice.type==='stub'?dir:rotateFor(choice.type,choice.dirs);
+   put(d,{t:choice.type,rot:sol,sol,decoyEnd:true});
+   for(const extra of choice.dirs.filter(x=>x!==dir)){
+    const x=pos.x+DX[extra],y=pos.y+DY[extra];
+    if(x>=0&&y>=0&&x<c&&y<h)decoyBufferCells.add(idx(x,y,c));
+   }
+  }
+  const reserved=new Set([...p.nodes,...decoyBufferCells]),portalPairs=[];
  if(settings.portalsEnabled||settings.portalPairCount>0){
   const pairCount=settings.portalPairCount||1,usedNodes=new Set(),usedCells=new Set();
   for(let pairIndex=0;pairIndex<pairCount;pairIndex++){
