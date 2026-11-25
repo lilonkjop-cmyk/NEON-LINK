@@ -268,3 +268,16 @@ User feedback: first V3 levels should teach gently, and the start/source and rec
 - Fixed icon sprite sheet URL to resolve relative to `js/render.js`, rather than relative to the nested preview document.
 - Added clear WI-FI and ROUTER endpoint captions with distinct cyan/green outlines.
 - Browser visual QA remains outstanding and must be confirmed by the user after pulling.
+
+
+## Approved V3 levels integrated — 25 Nov 2026
+
+The user explicitly approved the ten previewed V3 levels and authorized replacing campaign levels 1–10 with these exact selections:
+
+- L1 variant 1; L2 variant 4; L3 variant 3; L4 variant 1; L5 variant 2; L6–L10 variant 1.
+- Exact deterministic preview seeds/settings were reused to regenerate the selected candidates into `js/levels_v3_approved.js`.
+- L1–L3 retain their gentle tutorial settings (single target, source left, no walls/false branches, scramble 12/18/24%). L4–L10 retain their chosen topology, including decoy branches where generated.
+- All ten passed V3 validation. Runtime simulator checks confirm each begins unsolved and the solution orientation wins.
+- `index.html` loads the new approved data file; `js/main.js` now selects it for levels 1–10.
+- Existing `js/levels_manual.js` remains present but is no longer used by the main loader for levels 1–10. Levels 11–20 remain on their existing approved data; higher levels unchanged.
+- Treat `js/levels_v3_approved.js` as locked approved content. Do not regenerate, rebalance, or alter it without explicit user approval.
