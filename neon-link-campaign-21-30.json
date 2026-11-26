@@ -1,0 +1,6061 @@
+{
+  "format": "NEON-LINK-approved-campaign-v1",
+  "sessionSeed": "0mf3cfm",
+  "exportedAt": "2026-11-26T21:53:14.290Z",
+  "levels": [
+    {
+      "id": 21,
+      "variant": 1,
+      "seed": "NEON-LINK-V3-PLAYTEST-BASE-21|SESSION-0mf3cfm|V3|0|21|v3top|0|0",
+      "settings": {
+        "levelId": 21,
+        "cols": 8,
+        "rows": 5,
+        "targetCount": 2,
+        "sourceSide": "left",
+        "targetSides": [
+          "right",
+          "bottom"
+        ],
+        "emptyMode": "auto",
+        "emptyCount": null,
+        "emptyMin": null,
+        "emptyMax": null,
+        "wallCount": 1,
+        "falseBranchCount": 2,
+        "falseBranchLength": 3,
+        "scramblePercent": 52,
+        "seed": "NEON-V3",
+        "mechanics": [
+          "keys"
+        ],
+        "secondKeyPair": false,
+        "profile": {
+          "levelId": 21,
+          "group": "keys",
+          "groupName": "Ключи и хакеры",
+          "groupIndex": 1,
+          "introduction": true,
+          "introduces": [
+            "keys",
+            "hackers"
+          ],
+          "unlockedMechanics": [
+            "junctions",
+            "walls",
+            "portals",
+            "keys",
+            "hackers"
+          ],
+          "availableMechanics": [
+            "junctions",
+            "walls",
+            "portals",
+            "keys",
+            "hackers"
+          ],
+          "finale": false,
+          "difficulty": {
+            "min": 32,
+            "max": 41,
+            "preferred": 37
+          },
+          "cadence": "gentle-introduction",
+          "recommendedMechanics": [
+            "keys"
+          ],
+          "recommendedBoard": {
+            "cols": 8,
+            "rows": 5,
+            "targetCount": 2,
+            "wallCount": 1,
+            "falseBranchCount": 1,
+            "falseBranchLength": 3,
+            "scramblePercent": 52
+          },
+          "recommendedSecondKeyPair": false,
+          "generation": {
+            "candidateCount": 6,
+            "allowCycles": false,
+            "requireCleanTargets": true,
+            "emptyMode": "auto"
+          }
+        },
+        "allowedMechanics": [
+          "junctions",
+          "walls",
+          "portals",
+          "keys",
+          "hackers"
+        ]
+      },
+      "level": {
+        "id": 21,
+        "cols": 8,
+        "rows": 5,
+        "seed": "NEON-LINK-V3-PLAYTEST-BASE-21|SESSION-0mf3cfm|V3|0|21|v3top|0|0",
+        "tiles": [
+          {
+            "x": 0,
+            "y": 0,
+            "t": "source",
+            "endpointShape": "single",
+            "rot": 2,
+            "sol": 2
+          },
+          {
+            "x": 1,
+            "y": 0,
+            "t": "corner",
+            "rot": 0,
+            "sol": 1
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "t": "straight",
+            "rot": 3,
+            "sol": 0
+          },
+          {
+            "x": 3,
+            "y": 0,
+            "t": "tee",
+            "rot": 0,
+            "sol": 2
+          },
+          {
+            "x": 4,
+            "y": 0,
+            "t": "corner",
+            "rot": 2,
+            "sol": 2
+          },
+          {
+            "x": 5,
+            "y": 0,
+            "t": "corner",
+            "rot": 0,
+            "sol": 1
+          },
+          {
+            "x": 6,
+            "y": 0,
+            "t": "straight",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 7,
+            "y": 0,
+            "t": "corner",
+            "rot": 1,
+            "sol": 2
+          },
+          {
+            "x": 0,
+            "y": 1,
+            "t": "straight",
+            "rot": 0,
+            "sol": 1
+          },
+          {
+            "x": 1,
+            "y": 1,
+            "t": "corner",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 2,
+            "y": 1,
+            "t": "corner",
+            "rot": 1,
+            "sol": 2
+          },
+          {
+            "x": 3,
+            "y": 1,
+            "t": "straight",
+            "rot": 0,
+            "sol": 1
+          },
+          {
+            "x": 4,
+            "y": 1,
+            "t": "straight",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 5,
+            "y": 1,
+            "t": "stub",
+            "rot": 0,
+            "sol": 0,
+            "decoyEnd": true
+          },
+          {
+            "x": 6,
+            "y": 1,
+            "t": "corner",
+            "rot": 2,
+            "sol": 1
+          },
+          {
+            "x": 7,
+            "y": 1,
+            "t": "tee",
+            "rot": 3,
+            "sol": 3
+          },
+          {
+            "x": 0,
+            "y": 2,
+            "t": "tee",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 1,
+            "y": 2,
+            "t": "straight",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 2,
+            "y": 2,
+            "t": "corner",
+            "rot": 3,
+            "sol": 3
+          },
+          {
+            "x": 3,
+            "y": 2,
+            "t": "straight",
+            "rot": 0,
+            "sol": 1,
+            "over": {
+              "type": "key",
+              "keyId": 1
+            },
+            "keyId": 1
+          },
+          {
+            "x": 4,
+            "y": 2,
+            "t": "corner",
+            "rot": 2,
+            "sol": 0
+          },
+          {
+            "x": 5,
+            "y": 2,
+            "t": "straight",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 6,
+            "y": 2,
+            "t": "corner",
+            "rot": 3,
+            "sol": 3
+          },
+          {
+            "x": 7,
+            "y": 2,
+            "t": "target",
+            "endpointShape": "single",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 0,
+            "y": 3,
+            "t": "corner",
+            "rot": 1,
+            "sol": 0
+          },
+          {
+            "x": 1,
+            "y": 3,
+            "t": "corner",
+            "rot": 2,
+            "sol": 2
+          },
+          {
+            "x": 2,
+            "y": 3,
+            "t": "obstacle"
+          },
+          {
+            "x": 3,
+            "y": 3,
+            "t": "corner",
+            "rot": 3,
+            "sol": 0
+          },
+          {
+            "x": 4,
+            "y": 3,
+            "t": "corner",
+            "rot": 2,
+            "sol": 2,
+            "over": {
+              "type": "hacker",
+              "keyId": 1
+            },
+            "keyId": 1
+          },
+          {
+            "x": 5,
+            "y": 3,
+            "t": "empty"
+          },
+          {
+            "x": 6,
+            "y": 3,
+            "t": "empty"
+          },
+          {
+            "x": 7,
+            "y": 3,
+            "t": "empty"
+          },
+          {
+            "x": 0,
+            "y": 4,
+            "t": "straight",
+            "rot": 0,
+            "sol": 0,
+            "decoyEnd": true
+          },
+          {
+            "x": 1,
+            "y": 4,
+            "t": "corner",
+            "rot": 2,
+            "sol": 3
+          },
+          {
+            "x": 2,
+            "y": 4,
+            "t": "target",
+            "endpointShape": "single",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 3,
+            "y": 4,
+            "t": "straight",
+            "rot": 3,
+            "sol": 0
+          },
+          {
+            "x": 4,
+            "y": 4,
+            "t": "corner",
+            "rot": 1,
+            "sol": 3
+          },
+          {
+            "x": 5,
+            "y": 4,
+            "t": "empty"
+          },
+          {
+            "x": 6,
+            "y": 4,
+            "t": "empty"
+          },
+          {
+            "x": 7,
+            "y": 4,
+            "t": "empty"
+          }
+        ],
+        "design": {
+          "source": {
+            "x": 0,
+            "y": 0
+          },
+          "targets": [
+            {
+              "x": 7,
+              "y": 2
+            },
+            {
+              "x": 2,
+              "y": 4
+            }
+          ],
+          "falseBranches": [
+            {
+              "path": [
+                {
+                  "x": 5,
+                  "y": 1
+                },
+                {
+                  "x": 5,
+                  "y": 0
+                },
+                {
+                  "x": 6,
+                  "y": 0
+                },
+                {
+                  "x": 7,
+                  "y": 0
+                },
+                {
+                  "x": 7,
+                  "y": 1
+                }
+              ],
+              "length": 4
+            },
+            {
+              "path": [
+                {
+                  "x": 0,
+                  "y": 4
+                },
+                {
+                  "x": 1,
+                  "y": 4
+                },
+                {
+                  "x": 1,
+                  "y": 3
+                },
+                {
+                  "x": 0,
+                  "y": 3
+                },
+                {
+                  "x": 0,
+                  "y": 2
+                }
+              ],
+              "length": 4
+            }
+          ],
+          "portals": [],
+          "portalPairCount": 0,
+          "cycles": [],
+          "cycleCount": 0,
+          "teeCount": 3,
+          "emptyCount": 6,
+          "wallCount": 1,
+          "geometry": "v3-independent-tree",
+          "v3EmptyPolicy": {
+            "mode": "auto",
+            "min": 3,
+            "max": 6,
+            "actual": 6
+          },
+          "quality": {
+            "difficulty": 59,
+            "interactionLoad": 49,
+            "readability": 69,
+            "kind": "heuristic-not-human-judgement"
+          }
+        },
+        "report": {
+          "solved": true,
+          "startSolved": false,
+          "targets": 2,
+          "cycles": 0,
+          "branchLengths": [
+            4,
+            4
+          ],
+          "scrambled": 16,
+          "rotatable": 30,
+          "emptyCount": 6,
+          "portalPairs": 0,
+          "emptyMode": "auto",
+          "metrics": {
+            "rotationsRequired": 16,
+            "rotatableTiles": 29,
+            "corners": 16,
+            "tees": 3,
+            "branchLengths": [
+              4,
+              4
+            ],
+            "signalPathLengths": [
+              16,
+              17
+            ],
+            "averageSignalPath": 16.5,
+            "longestSignalPath": 17,
+            "emptyCells": 6,
+            "walls": 1,
+            "density": 0.825,
+            "estimatedDifficulty": 59,
+            "interactionLoad": 49,
+            "readability": 69
+          },
+          "mechanicPlacements": {
+            "key": [
+              {
+                "x": 3,
+                "y": 2
+              }
+            ],
+            "hacker": [
+              {
+                "x": 4,
+                "y": 3
+              }
+            ]
+          },
+          "mechanics": [
+            "keys",
+            "hackers"
+          ]
+        },
+        "validation": {
+          "valid": true,
+          "errors": [],
+          "warnings": [],
+          "stats": {
+            "sources": 1,
+            "targets": 2,
+            "walls": 1,
+            "empties": 6,
+            "portals": 0,
+            "cells": 40
+          }
+        }
+      }
+    },
+    {
+      "id": 22,
+      "variant": 3,
+      "seed": "NEON-LINK-V3-PLAYTEST-BASE-22|SESSION-0mf3cfm|V3|2|4|v3top|0|7",
+      "settings": {
+        "levelId": 22,
+        "cols": 8,
+        "rows": 5,
+        "targetCount": 2,
+        "sourceSide": "left",
+        "targetSides": [
+          "right",
+          "bottom"
+        ],
+        "emptyMode": "auto",
+        "emptyCount": null,
+        "emptyMin": null,
+        "emptyMax": null,
+        "wallCount": 1,
+        "falseBranchCount": 2,
+        "falseBranchLength": 3,
+        "scramblePercent": 54,
+        "seed": "NEON-V3",
+        "mechanics": [
+          "keys"
+        ],
+        "secondKeyPair": false,
+        "profile": {
+          "levelId": 22,
+          "group": "keys",
+          "groupName": "Ключи и хакеры",
+          "groupIndex": 2,
+          "introduction": false,
+          "introduces": [],
+          "unlockedMechanics": [
+            "junctions",
+            "walls",
+            "portals",
+            "keys",
+            "hackers"
+          ],
+          "availableMechanics": [
+            "junctions",
+            "walls",
+            "portals",
+            "keys",
+            "hackers"
+          ],
+          "finale": false,
+          "difficulty": {
+            "min": 38,
+            "max": 47,
+            "preferred": 43
+          },
+          "cadence": "full-puzzle",
+          "recommendedMechanics": [
+            "keys"
+          ],
+          "recommendedBoard": {
+            "cols": 8,
+            "rows": 5,
+            "targetCount": 2,
+            "wallCount": 1,
+            "falseBranchCount": 1,
+            "falseBranchLength": 3,
+            "scramblePercent": 54
+          },
+          "recommendedSecondKeyPair": false,
+          "generation": {
+            "candidateCount": 6,
+            "allowCycles": false,
+            "requireCleanTargets": true,
+            "emptyMode": "auto"
+          }
+        },
+        "allowedMechanics": [
+          "junctions",
+          "walls",
+          "portals",
+          "keys",
+          "hackers"
+        ]
+      },
+      "level": {
+        "id": 22,
+        "cols": 8,
+        "rows": 5,
+        "seed": "NEON-LINK-V3-PLAYTEST-BASE-22|SESSION-0mf3cfm|V3|2|4|v3top|0|7",
+        "tiles": [
+          {
+            "x": 0,
+            "y": 0,
+            "t": "source",
+            "endpointShape": "single",
+            "rot": 2,
+            "sol": 2
+          },
+          {
+            "x": 1,
+            "y": 0,
+            "t": "corner",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "t": "corner",
+            "rot": 1,
+            "sol": 2
+          },
+          {
+            "x": 3,
+            "y": 0,
+            "t": "obstacle"
+          },
+          {
+            "x": 4,
+            "y": 0,
+            "t": "corner",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 5,
+            "y": 0,
+            "t": "straight",
+            "rot": 3,
+            "sol": 0
+          },
+          {
+            "x": 6,
+            "y": 0,
+            "t": "tee",
+            "rot": 2,
+            "sol": 2
+          },
+          {
+            "x": 7,
+            "y": 0,
+            "t": "empty"
+          },
+          {
+            "x": 0,
+            "y": 1,
+            "t": "tee",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 1,
+            "y": 1,
+            "t": "corner",
+            "rot": 0,
+            "sol": 3
+          },
+          {
+            "x": 2,
+            "y": 1,
+            "t": "corner",
+            "rot": 3,
+            "sol": 0
+          },
+          {
+            "x": 3,
+            "y": 1,
+            "t": "corner",
+            "rot": 2,
+            "sol": 2
+          },
+          {
+            "x": 4,
+            "y": 1,
+            "t": "corner",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 5,
+            "y": 1,
+            "t": "corner",
+            "rot": 0,
+            "sol": 2
+          },
+          {
+            "x": 6,
+            "y": 1,
+            "t": "corner",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 7,
+            "y": 1,
+            "t": "corner",
+            "rot": 2,
+            "sol": 2
+          },
+          {
+            "x": 0,
+            "y": 2,
+            "t": "straight",
+            "rot": 2,
+            "sol": 1
+          },
+          {
+            "x": 1,
+            "y": 2,
+            "t": "corner",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 2,
+            "y": 2,
+            "t": "corner",
+            "rot": 1,
+            "sol": 2,
+            "over": {
+              "type": "hacker",
+              "keyId": 1
+            },
+            "keyId": 1
+          },
+          {
+            "x": 3,
+            "y": 2,
+            "t": "corner",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 4,
+            "y": 2,
+            "t": "straight",
+            "rot": 3,
+            "sol": 0
+          },
+          {
+            "x": 5,
+            "y": 2,
+            "t": "corner",
+            "rot": 3,
+            "sol": 3
+          },
+          {
+            "x": 6,
+            "y": 2,
+            "t": "empty"
+          },
+          {
+            "x": 7,
+            "y": 2,
+            "t": "target",
+            "endpointShape": "single",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 0,
+            "y": 3,
+            "t": "corner",
+            "rot": 2,
+            "sol": 0,
+            "over": {
+              "type": "key",
+              "keyId": 1
+            },
+            "keyId": 1
+          },
+          {
+            "x": 1,
+            "y": 3,
+            "t": "corner",
+            "rot": 3,
+            "sol": 3
+          },
+          {
+            "x": 2,
+            "y": 3,
+            "t": "straight",
+            "rot": 2,
+            "sol": 1
+          },
+          {
+            "x": 3,
+            "y": 3,
+            "t": "stub",
+            "rot": 2,
+            "sol": 1,
+            "decoyEnd": true
+          },
+          {
+            "x": 4,
+            "y": 3,
+            "t": "tee",
+            "rot": 3,
+            "sol": 2
+          },
+          {
+            "x": 5,
+            "y": 3,
+            "t": "straight",
+            "rot": 1,
+            "sol": 0
+          },
+          {
+            "x": 6,
+            "y": 3,
+            "t": "corner",
+            "rot": 2,
+            "sol": 2
+          },
+          {
+            "x": 7,
+            "y": 3,
+            "t": "corner",
+            "rot": 1,
+            "sol": 1,
+            "decoyEnd": true
+          },
+          {
+            "x": 0,
+            "y": 4,
+            "t": "target",
+            "endpointShape": "single",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 1,
+            "y": 4,
+            "t": "straight",
+            "rot": 3,
+            "sol": 0
+          },
+          {
+            "x": 2,
+            "y": 4,
+            "t": "tee",
+            "rot": 1,
+            "sol": 0
+          },
+          {
+            "x": 3,
+            "y": 4,
+            "t": "empty"
+          },
+          {
+            "x": 4,
+            "y": 4,
+            "t": "corner",
+            "rot": 0,
+            "sol": 3
+          },
+          {
+            "x": 5,
+            "y": 4,
+            "t": "empty"
+          },
+          {
+            "x": 6,
+            "y": 4,
+            "t": "corner",
+            "rot": 2,
+            "sol": 0
+          },
+          {
+            "x": 7,
+            "y": 4,
+            "t": "corner",
+            "rot": 3,
+            "sol": 3
+          }
+        ],
+        "design": {
+          "source": {
+            "x": 0,
+            "y": 0
+          },
+          "targets": [
+            {
+              "x": 7,
+              "y": 2
+            },
+            {
+              "x": 0,
+              "y": 4
+            }
+          ],
+          "falseBranches": [
+            {
+              "path": [
+                {
+                  "x": 3,
+                  "y": 3
+                },
+                {
+                  "x": 4,
+                  "y": 3
+                },
+                {
+                  "x": 4,
+                  "y": 4
+                },
+                {
+                  "x": 3,
+                  "y": 4
+                }
+              ],
+              "length": 3
+            },
+            {
+              "path": [
+                {
+                  "x": 7,
+                  "y": 3
+                },
+                {
+                  "x": 7,
+                  "y": 4
+                },
+                {
+                  "x": 6,
+                  "y": 4
+                },
+                {
+                  "x": 6,
+                  "y": 3
+                },
+                {
+                  "x": 5,
+                  "y": 3
+                },
+                {
+                  "x": 4,
+                  "y": 3
+                }
+              ],
+              "length": 5
+            }
+          ],
+          "portals": [],
+          "portalPairCount": 0,
+          "cycles": [],
+          "cycleCount": 0,
+          "teeCount": 4,
+          "emptyCount": 4,
+          "wallCount": 1,
+          "geometry": "v3-independent-tree",
+          "v3EmptyPolicy": {
+            "mode": "auto",
+            "min": 3,
+            "max": 6,
+            "actual": 4
+          },
+          "quality": {
+            "difficulty": 64,
+            "interactionLoad": 49,
+            "readability": 67,
+            "kind": "heuristic-not-human-judgement"
+          }
+        },
+        "report": {
+          "solved": true,
+          "startSolved": false,
+          "targets": 2,
+          "cycles": 0,
+          "branchLengths": [
+            3,
+            5
+          ],
+          "scrambled": 17,
+          "rotatable": 32,
+          "emptyCount": 4,
+          "portalPairs": 0,
+          "emptyMode": "auto",
+          "metrics": {
+            "rotationsRequired": 16,
+            "rotatableTiles": 31,
+            "corners": 21,
+            "tees": 4,
+            "branchLengths": [
+              3,
+              5
+            ],
+            "signalPathLengths": [
+              10,
+              17
+            ],
+            "averageSignalPath": 13.5,
+            "longestSignalPath": 17,
+            "emptyCells": 4,
+            "walls": 1,
+            "density": 0.875,
+            "estimatedDifficulty": 64,
+            "interactionLoad": 49,
+            "readability": 67
+          },
+          "mechanicPlacements": {
+            "key": [
+              {
+                "x": 0,
+                "y": 3
+              }
+            ],
+            "hacker": [
+              {
+                "x": 2,
+                "y": 2
+              }
+            ]
+          },
+          "mechanics": [
+            "keys",
+            "hackers"
+          ]
+        },
+        "validation": {
+          "valid": true,
+          "errors": [],
+          "warnings": [],
+          "stats": {
+            "sources": 1,
+            "targets": 2,
+            "walls": 1,
+            "empties": 4,
+            "portals": 0,
+            "cells": 40
+          }
+        }
+      }
+    },
+    {
+      "id": 23,
+      "variant": 4,
+      "seed": "NEON-LINK-V3-PLAYTEST-BASE-23|SESSION-0mf3cfm|PAIR-2-TRY-2|V3|3|2|v3top|0|3",
+      "settings": {
+        "levelId": 23,
+        "cols": 8,
+        "rows": 5,
+        "targetCount": 2,
+        "sourceSide": "left",
+        "targetSides": [
+          "right",
+          "bottom"
+        ],
+        "emptyMode": "auto",
+        "emptyCount": null,
+        "emptyMin": null,
+        "emptyMax": null,
+        "wallCount": 1,
+        "falseBranchCount": 2,
+        "falseBranchLength": 4,
+        "scramblePercent": 56,
+        "seed": "NEON-V3",
+        "mechanics": [
+          "keys"
+        ],
+        "secondKeyPair": false,
+        "profile": {
+          "levelId": 23,
+          "group": "keys",
+          "groupName": "Ключи и хакеры",
+          "groupIndex": 3,
+          "introduction": false,
+          "introduces": [],
+          "unlockedMechanics": [
+            "junctions",
+            "walls",
+            "portals",
+            "keys",
+            "hackers"
+          ],
+          "availableMechanics": [
+            "junctions",
+            "walls",
+            "portals",
+            "keys",
+            "hackers"
+          ],
+          "finale": false,
+          "difficulty": {
+            "min": 44,
+            "max": 53,
+            "preferred": 49
+          },
+          "cadence": "full-puzzle",
+          "recommendedMechanics": [
+            "keys"
+          ],
+          "recommendedBoard": {
+            "cols": 8,
+            "rows": 5,
+            "targetCount": 2,
+            "wallCount": 1,
+            "falseBranchCount": 1,
+            "falseBranchLength": 3,
+            "scramblePercent": 56
+          },
+          "recommendedSecondKeyPair": false,
+          "generation": {
+            "candidateCount": 6,
+            "allowCycles": false,
+            "requireCleanTargets": true,
+            "emptyMode": "auto"
+          }
+        },
+        "allowedMechanics": [
+          "junctions",
+          "walls",
+          "portals",
+          "keys",
+          "hackers"
+        ]
+      },
+      "level": {
+        "id": 23,
+        "cols": 8,
+        "rows": 5,
+        "seed": "NEON-LINK-V3-PLAYTEST-BASE-23|SESSION-0mf3cfm|PAIR-2-TRY-2|V3|3|2|v3top|0|3",
+        "tiles": [
+          {
+            "x": 0,
+            "y": 0,
+            "t": "corner",
+            "rot": 3,
+            "sol": 1
+          },
+          {
+            "x": 1,
+            "y": 0,
+            "t": "straight",
+            "rot": 3,
+            "sol": 0
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "t": "straight",
+            "rot": 1,
+            "sol": 0
+          },
+          {
+            "x": 3,
+            "y": 0,
+            "t": "straight",
+            "rot": 1,
+            "sol": 0
+          },
+          {
+            "x": 4,
+            "y": 0,
+            "t": "tee",
+            "rot": 0,
+            "sol": 2
+          },
+          {
+            "x": 5,
+            "y": 0,
+            "t": "straight",
+            "rot": 3,
+            "sol": 0,
+            "over": {
+              "type": "key",
+              "keyId": 1
+            },
+            "keyId": 1
+          },
+          {
+            "x": 6,
+            "y": 0,
+            "t": "corner",
+            "rot": 3,
+            "sol": 2
+          },
+          {
+            "x": 7,
+            "y": 0,
+            "t": "target",
+            "endpointShape": "single",
+            "rot": 2,
+            "sol": 2
+          },
+          {
+            "x": 0,
+            "y": 1,
+            "t": "source",
+            "endpointShape": "single",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 1,
+            "y": 1,
+            "t": "empty"
+          },
+          {
+            "x": 2,
+            "y": 1,
+            "t": "empty"
+          },
+          {
+            "x": 3,
+            "y": 1,
+            "t": "obstacle"
+          },
+          {
+            "x": 4,
+            "y": 1,
+            "t": "corner",
+            "rot": 3,
+            "sol": 0
+          },
+          {
+            "x": 5,
+            "y": 1,
+            "t": "corner",
+            "rot": 2,
+            "sol": 2
+          },
+          {
+            "x": 6,
+            "y": 1,
+            "t": "corner",
+            "rot": 0,
+            "sol": 0,
+            "over": {
+              "type": "hacker",
+              "keyId": 1
+            },
+            "keyId": 1
+          },
+          {
+            "x": 7,
+            "y": 1,
+            "t": "tee",
+            "rot": 3,
+            "sol": 3
+          },
+          {
+            "x": 0,
+            "y": 2,
+            "t": "corner",
+            "rot": 0,
+            "sol": 1
+          },
+          {
+            "x": 1,
+            "y": 2,
+            "t": "corner",
+            "rot": 3,
+            "sol": 3
+          },
+          {
+            "x": 2,
+            "y": 2,
+            "t": "empty"
+          },
+          {
+            "x": 3,
+            "y": 2,
+            "t": "corner",
+            "rot": 2,
+            "sol": 1
+          },
+          {
+            "x": 4,
+            "y": 2,
+            "t": "straight",
+            "rot": 1,
+            "sol": 0
+          },
+          {
+            "x": 5,
+            "y": 2,
+            "t": "corner",
+            "rot": 2,
+            "sol": 3
+          },
+          {
+            "x": 6,
+            "y": 2,
+            "t": "corner",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 7,
+            "y": 2,
+            "t": "corner",
+            "rot": 1,
+            "sol": 3
+          },
+          {
+            "x": 0,
+            "y": 3,
+            "t": "corner",
+            "rot": 1,
+            "sol": 0
+          },
+          {
+            "x": 1,
+            "y": 3,
+            "t": "empty"
+          },
+          {
+            "x": 2,
+            "y": 3,
+            "t": "corner",
+            "rot": 2,
+            "sol": 2
+          },
+          {
+            "x": 3,
+            "y": 3,
+            "t": "straight",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 4,
+            "y": 3,
+            "t": "corner",
+            "rot": 2,
+            "sol": 1
+          },
+          {
+            "x": 5,
+            "y": 3,
+            "t": "corner",
+            "rot": 2,
+            "sol": 2
+          },
+          {
+            "x": 6,
+            "y": 3,
+            "t": "straight",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 7,
+            "y": 3,
+            "t": "stub",
+            "rot": 3,
+            "sol": 2,
+            "decoyEnd": true
+          },
+          {
+            "x": 0,
+            "y": 4,
+            "t": "target",
+            "endpointShape": "single",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 1,
+            "y": 4,
+            "t": "straight",
+            "rot": 3,
+            "sol": 0
+          },
+          {
+            "x": 2,
+            "y": 4,
+            "t": "tee",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 3,
+            "y": 4,
+            "t": "corner",
+            "rot": 0,
+            "sol": 3
+          },
+          {
+            "x": 4,
+            "y": 4,
+            "t": "straight",
+            "rot": 1,
+            "sol": 1,
+            "decoyEnd": true
+          },
+          {
+            "x": 5,
+            "y": 4,
+            "t": "corner",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 6,
+            "y": 4,
+            "t": "tee",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 7,
+            "y": 4,
+            "t": "corner",
+            "rot": 3,
+            "sol": 3
+          }
+        ],
+        "design": {
+          "source": {
+            "x": 0,
+            "y": 1
+          },
+          "targets": [
+            {
+              "x": 7,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": 4
+            }
+          ],
+          "falseBranches": [
+            {
+              "path": [
+                {
+                  "x": 7,
+                  "y": 3
+                },
+                {
+                  "x": 7,
+                  "y": 4
+                },
+                {
+                  "x": 6,
+                  "y": 4
+                },
+                {
+                  "x": 6,
+                  "y": 3
+                },
+                {
+                  "x": 6,
+                  "y": 2
+                },
+                {
+                  "x": 7,
+                  "y": 2
+                },
+                {
+                  "x": 7,
+                  "y": 1
+                }
+              ],
+              "length": 6
+            },
+            {
+              "path": [
+                {
+                  "x": 4,
+                  "y": 4
+                },
+                {
+                  "x": 4,
+                  "y": 3
+                },
+                {
+                  "x": 5,
+                  "y": 3
+                },
+                {
+                  "x": 5,
+                  "y": 4
+                },
+                {
+                  "x": 6,
+                  "y": 4
+                }
+              ],
+              "length": 4
+            }
+          ],
+          "portals": [],
+          "portalPairCount": 0,
+          "cycles": [],
+          "cycleCount": 0,
+          "teeCount": 4,
+          "emptyCount": 4,
+          "wallCount": 1,
+          "geometry": "v3-independent-tree",
+          "v3EmptyPolicy": {
+            "mode": "auto",
+            "min": 3,
+            "max": 6,
+            "actual": 4
+          },
+          "quality": {
+            "difficulty": 63,
+            "interactionLoad": 51,
+            "readability": 67,
+            "kind": "heuristic-not-human-judgement"
+          }
+        },
+        "report": {
+          "solved": true,
+          "startSolved": false,
+          "targets": 2,
+          "cycles": 0,
+          "branchLengths": [
+            6,
+            4
+          ],
+          "scrambled": 18,
+          "rotatable": 32,
+          "emptyCount": 4,
+          "portalPairs": 0,
+          "emptyMode": "auto",
+          "metrics": {
+            "rotationsRequired": 17,
+            "rotatableTiles": 31,
+            "corners": 18,
+            "tees": 4,
+            "branchLengths": [
+              6,
+              4
+            ],
+            "signalPathLengths": [
+              10,
+              15
+            ],
+            "averageSignalPath": 12.5,
+            "longestSignalPath": 15,
+            "emptyCells": 4,
+            "walls": 1,
+            "density": 0.875,
+            "estimatedDifficulty": 63,
+            "interactionLoad": 51,
+            "readability": 67
+          },
+          "mechanicPlacements": {
+            "key": [
+              {
+                "x": 5,
+                "y": 0
+              }
+            ],
+            "hacker": [
+              {
+                "x": 6,
+                "y": 1
+              }
+            ]
+          },
+          "mechanics": [
+            "keys",
+            "hackers"
+          ]
+        },
+        "validation": {
+          "valid": true,
+          "errors": [],
+          "warnings": [],
+          "stats": {
+            "sources": 1,
+            "targets": 2,
+            "walls": 1,
+            "empties": 4,
+            "portals": 0,
+            "cells": 40
+          }
+        }
+      }
+    },
+    {
+      "id": 24,
+      "variant": 3,
+      "seed": "NEON-LINK-V3-PLAYTEST-BASE-24|SESSION-0mf3cfm|V3|2|17|v3top|0|4",
+      "settings": {
+        "levelId": 24,
+        "cols": 8,
+        "rows": 6,
+        "targetCount": 2,
+        "sourceSide": "left",
+        "targetSides": [
+          "right",
+          "bottom"
+        ],
+        "emptyMode": "auto",
+        "emptyCount": null,
+        "emptyMin": null,
+        "emptyMax": null,
+        "wallCount": 1,
+        "falseBranchCount": 2,
+        "falseBranchLength": 4,
+        "scramblePercent": 58,
+        "seed": "NEON-V3",
+        "mechanics": [
+          "keys",
+          "portals"
+        ],
+        "portalPairCount": 1,
+        "secondKeyPair": false,
+        "profile": {
+          "levelId": 24,
+          "group": "keys",
+          "groupName": "Ключи и хакеры",
+          "groupIndex": 4,
+          "introduction": false,
+          "introduces": [],
+          "unlockedMechanics": [
+            "junctions",
+            "walls",
+            "portals",
+            "keys",
+            "hackers"
+          ],
+          "availableMechanics": [
+            "junctions",
+            "walls",
+            "portals",
+            "keys",
+            "hackers"
+          ],
+          "finale": false,
+          "difficulty": {
+            "min": 49,
+            "max": 58,
+            "preferred": 54
+          },
+          "cadence": "full-puzzle",
+          "recommendedMechanics": [
+            "keys",
+            "portals"
+          ],
+          "recommendedBoard": {
+            "cols": 8,
+            "rows": 5,
+            "targetCount": 2,
+            "wallCount": 1,
+            "falseBranchCount": 1,
+            "falseBranchLength": 3,
+            "scramblePercent": 58
+          },
+          "recommendedSecondKeyPair": false,
+          "generation": {
+            "candidateCount": 6,
+            "allowCycles": false,
+            "requireCleanTargets": true,
+            "emptyMode": "auto"
+          }
+        },
+        "allowedMechanics": [
+          "junctions",
+          "walls",
+          "portals",
+          "keys",
+          "hackers"
+        ],
+        "portalsEnabled": true
+      },
+      "level": {
+        "id": 24,
+        "cols": 8,
+        "rows": 6,
+        "seed": "NEON-LINK-V3-PLAYTEST-BASE-24|SESSION-0mf3cfm|V3|2|17|v3top|0|4",
+        "tiles": [
+          {
+            "x": 0,
+            "y": 0,
+            "t": "empty"
+          },
+          {
+            "x": 1,
+            "y": 0,
+            "t": "empty"
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "t": "empty"
+          },
+          {
+            "x": 3,
+            "y": 0,
+            "t": "corner",
+            "rot": 0,
+            "sol": 1
+          },
+          {
+            "x": 4,
+            "y": 0,
+            "t": "tee",
+            "rot": 0,
+            "sol": 2
+          },
+          {
+            "x": 5,
+            "y": 0,
+            "t": "straight",
+            "rot": 3,
+            "sol": 0
+          },
+          {
+            "x": 6,
+            "y": 0,
+            "t": "corner",
+            "rot": 2,
+            "sol": 2
+          },
+          {
+            "x": 7,
+            "y": 0,
+            "t": "obstacle"
+          },
+          {
+            "x": 0,
+            "y": 1,
+            "t": "corner",
+            "rot": 0,
+            "sol": 1
+          },
+          {
+            "x": 1,
+            "y": 1,
+            "t": "straight",
+            "rot": 1,
+            "sol": 0
+          },
+          {
+            "x": 2,
+            "y": 1,
+            "t": "straight",
+            "rot": 1,
+            "sol": 0
+          },
+          {
+            "x": 3,
+            "y": 1,
+            "t": "corner",
+            "rot": 1,
+            "sol": 3
+          },
+          {
+            "x": 4,
+            "y": 1,
+            "t": "corner",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 5,
+            "y": 1,
+            "t": "corner",
+            "rot": 1,
+            "sol": 2,
+            "over": {
+              "type": "key",
+              "keyId": 1
+            },
+            "keyId": 1
+          },
+          {
+            "x": 6,
+            "y": 1,
+            "t": "corner",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 7,
+            "y": 1,
+            "t": "corner",
+            "rot": 0,
+            "sol": 2
+          },
+          {
+            "x": 0,
+            "y": 2,
+            "t": "straight",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 1,
+            "y": 2,
+            "t": "corner",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 2,
+            "y": 2,
+            "t": "straight",
+            "rot": 1,
+            "sol": 0
+          },
+          {
+            "x": 3,
+            "y": 2,
+            "t": "corner",
+            "rot": 2,
+            "sol": 2
+          },
+          {
+            "x": 4,
+            "y": 2,
+            "t": "empty"
+          },
+          {
+            "x": 5,
+            "y": 2,
+            "t": "straight",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 6,
+            "y": 2,
+            "t": "corner",
+            "rot": 3,
+            "sol": 1
+          },
+          {
+            "x": 7,
+            "y": 2,
+            "t": "corner",
+            "rot": 2,
+            "sol": 3
+          },
+          {
+            "x": 0,
+            "y": 3,
+            "t": "straight",
+            "rot": 0,
+            "sol": 1
+          },
+          {
+            "x": 1,
+            "y": 3,
+            "t": "corner",
+            "rot": 3,
+            "sol": 0
+          },
+          {
+            "x": 2,
+            "y": 3,
+            "t": "stub",
+            "rot": 1,
+            "sol": 3,
+            "decoyEnd": true
+          },
+          {
+            "x": 3,
+            "y": 3,
+            "t": "straight",
+            "rot": 0,
+            "sol": 1
+          },
+          {
+            "x": 4,
+            "y": 3,
+            "t": "empty"
+          },
+          {
+            "x": 5,
+            "y": 3,
+            "t": "straight",
+            "rot": 0,
+            "sol": 1,
+            "over": {
+              "type": "hacker",
+              "keyId": 1
+            },
+            "keyId": 1
+          },
+          {
+            "x": 6,
+            "y": 3,
+            "t": "corner",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 7,
+            "y": 3,
+            "t": "portal",
+            "portalId": "v3-portal-1",
+            "rot": 3,
+            "sol": 3
+          },
+          {
+            "x": 0,
+            "y": 4,
+            "t": "corner",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 1,
+            "y": 4,
+            "t": "corner",
+            "rot": 2,
+            "sol": 2
+          },
+          {
+            "x": 2,
+            "y": 4,
+            "t": "corner",
+            "rot": 0,
+            "sol": 1
+          },
+          {
+            "x": 3,
+            "y": 4,
+            "t": "tee",
+            "rot": 1,
+            "sol": 3
+          },
+          {
+            "x": 4,
+            "y": 4,
+            "t": "empty"
+          },
+          {
+            "x": 5,
+            "y": 4,
+            "t": "straight",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 6,
+            "y": 4,
+            "t": "corner",
+            "rot": 2,
+            "sol": 1
+          },
+          {
+            "x": 7,
+            "y": 4,
+            "t": "target",
+            "endpointShape": "single",
+            "rot": 3,
+            "sol": 3
+          },
+          {
+            "x": 0,
+            "y": 5,
+            "t": "source",
+            "endpointShape": "single",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 1,
+            "y": 5,
+            "t": "tee",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 2,
+            "y": 5,
+            "t": "corner",
+            "rot": 3,
+            "sol": 3
+          },
+          {
+            "x": 3,
+            "y": 5,
+            "t": "straight",
+            "rot": 1,
+            "sol": 1,
+            "decoyEnd": true
+          },
+          {
+            "x": 4,
+            "y": 5,
+            "t": "empty"
+          },
+          {
+            "x": 5,
+            "y": 5,
+            "t": "target",
+            "endpointShape": "single",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 6,
+            "y": 5,
+            "t": "portal",
+            "portalId": "v3-portal-1",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 7,
+            "y": 5,
+            "t": "empty"
+          }
+        ],
+        "design": {
+          "source": {
+            "x": 0,
+            "y": 5
+          },
+          "targets": [
+            {
+              "x": 7,
+              "y": 4
+            },
+            {
+              "x": 5,
+              "y": 5
+            }
+          ],
+          "falseBranches": [
+            {
+              "path": [
+                {
+                  "x": 3,
+                  "y": 5
+                },
+                {
+                  "x": 3,
+                  "y": 4
+                },
+                {
+                  "x": 2,
+                  "y": 4
+                },
+                {
+                  "x": 2,
+                  "y": 5
+                },
+                {
+                  "x": 1,
+                  "y": 5
+                }
+              ],
+              "length": 4
+            },
+            {
+              "path": [
+                {
+                  "x": 2,
+                  "y": 3
+                },
+                {
+                  "x": 1,
+                  "y": 3
+                },
+                {
+                  "x": 1,
+                  "y": 2
+                },
+                {
+                  "x": 2,
+                  "y": 2
+                },
+                {
+                  "x": 3,
+                  "y": 2
+                },
+                {
+                  "x": 3,
+                  "y": 3
+                },
+                {
+                  "x": 3,
+                  "y": 4
+                }
+              ],
+              "length": 6
+            }
+          ],
+          "portals": [
+            {
+              "id": "v3-portal-1",
+              "a": {
+                "x": 6,
+                "y": 3
+              },
+              "b": {
+                "x": 6,
+                "y": 4
+              },
+              "ends": [
+                {
+                  "x": 7,
+                  "y": 3
+                },
+                {
+                  "x": 6,
+                  "y": 5
+                }
+              ],
+              "distance": 3
+            }
+          ],
+          "portalPairCount": 1,
+          "cycles": [],
+          "cycleCount": 0,
+          "teeCount": 3,
+          "emptyCount": 8,
+          "wallCount": 1,
+          "geometry": "v3-independent-tree-with-virtual-portals",
+          "v3EmptyPolicy": {
+            "mode": "auto",
+            "min": 4,
+            "max": 8,
+            "actual": 8
+          },
+          "quality": {
+            "difficulty": 68,
+            "interactionLoad": 56,
+            "readability": 69,
+            "kind": "heuristic-not-human-judgement"
+          }
+        },
+        "report": {
+          "solved": true,
+          "startSolved": false,
+          "targets": 2,
+          "cycles": 0,
+          "branchLengths": [
+            4,
+            6
+          ],
+          "scrambled": 20,
+          "rotatable": 34,
+          "emptyCount": 8,
+          "portalPairs": 1,
+          "emptyMode": "auto",
+          "metrics": {
+            "rotationsRequired": 19,
+            "rotatableTiles": 33,
+            "corners": 19,
+            "tees": 3,
+            "branchLengths": [
+              4,
+              6
+            ],
+            "signalPathLengths": [
+              17,
+              22
+            ],
+            "averageSignalPath": 19.5,
+            "longestSignalPath": 22,
+            "emptyCells": 8,
+            "walls": 1,
+            "density": 0.813,
+            "estimatedDifficulty": 68,
+            "interactionLoad": 56,
+            "readability": 69
+          },
+          "mechanicPlacements": {
+            "key": [
+              {
+                "x": 5,
+                "y": 1
+              }
+            ],
+            "hacker": [
+              {
+                "x": 5,
+                "y": 3
+              }
+            ]
+          },
+          "mechanics": [
+            "keys",
+            "portals",
+            "hackers"
+          ]
+        },
+        "validation": {
+          "valid": true,
+          "errors": [],
+          "warnings": [],
+          "stats": {
+            "sources": 1,
+            "targets": 2,
+            "walls": 1,
+            "empties": 8,
+            "portals": 2,
+            "cells": 48
+          }
+        }
+      }
+    },
+    {
+      "id": 25,
+      "variant": 4,
+      "seed": "NEON-LINK-V3-PLAYTEST-BASE-25|SESSION-0mf3cfm|V3|3|15|v3top|0|4",
+      "settings": {
+        "levelId": 25,
+        "cols": 9,
+        "rows": 6,
+        "targetCount": 2,
+        "sourceSide": "left",
+        "targetSides": [
+          "right",
+          "bottom"
+        ],
+        "emptyMode": "auto",
+        "emptyCount": null,
+        "emptyMin": null,
+        "emptyMax": null,
+        "wallCount": 2,
+        "falseBranchCount": 2,
+        "falseBranchLength": 4,
+        "scramblePercent": 62,
+        "seed": "NEON-V3",
+        "mechanics": [
+          "keys",
+          "portals"
+        ],
+        "portalPairCount": 1,
+        "secondKeyPair": false,
+        "profile": {
+          "levelId": 25,
+          "group": "keys",
+          "groupName": "Ключи и хакеры",
+          "groupIndex": 5,
+          "introduction": false,
+          "introduces": [],
+          "unlockedMechanics": [
+            "junctions",
+            "walls",
+            "portals",
+            "keys",
+            "hackers"
+          ],
+          "availableMechanics": [
+            "junctions",
+            "walls",
+            "portals",
+            "keys",
+            "hackers"
+          ],
+          "finale": false,
+          "difficulty": {
+            "min": 55,
+            "max": 60,
+            "preferred": 58
+          },
+          "cadence": "full-puzzle",
+          "recommendedMechanics": [
+            "keys",
+            "portals"
+          ],
+          "recommendedBoard": {
+            "cols": 8,
+            "rows": 5,
+            "targetCount": 2,
+            "wallCount": 1,
+            "falseBranchCount": 1,
+            "falseBranchLength": 3,
+            "scramblePercent": 60
+          },
+          "recommendedSecondKeyPair": false,
+          "generation": {
+            "candidateCount": 6,
+            "allowCycles": false,
+            "requireCleanTargets": true,
+            "emptyMode": "auto"
+          }
+        },
+        "allowedMechanics": [
+          "junctions",
+          "walls",
+          "portals",
+          "keys",
+          "hackers"
+        ],
+        "portalsEnabled": true
+      },
+      "level": {
+        "id": 25,
+        "cols": 9,
+        "rows": 6,
+        "seed": "NEON-LINK-V3-PLAYTEST-BASE-25|SESSION-0mf3cfm|V3|3|15|v3top|0|4",
+        "tiles": [
+          {
+            "x": 0,
+            "y": 0,
+            "t": "source",
+            "endpointShape": "single",
+            "rot": 2,
+            "sol": 2
+          },
+          {
+            "x": 1,
+            "y": 0,
+            "t": "corner",
+            "rot": 3,
+            "sol": 1
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "t": "corner",
+            "rot": 2,
+            "sol": 2
+          },
+          {
+            "x": 3,
+            "y": 0,
+            "t": "corner",
+            "rot": 0,
+            "sol": 1
+          },
+          {
+            "x": 4,
+            "y": 0,
+            "t": "straight",
+            "rot": 1,
+            "sol": 0
+          },
+          {
+            "x": 5,
+            "y": 0,
+            "t": "straight",
+            "rot": 1,
+            "sol": 0
+          },
+          {
+            "x": 6,
+            "y": 0,
+            "t": "tee",
+            "rot": 0,
+            "sol": 2
+          },
+          {
+            "x": 7,
+            "y": 0,
+            "t": "straight",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 8,
+            "y": 0,
+            "t": "corner",
+            "rot": 3,
+            "sol": 2
+          },
+          {
+            "x": 0,
+            "y": 1,
+            "t": "tee",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 1,
+            "y": 1,
+            "t": "corner",
+            "rot": 3,
+            "sol": 3
+          },
+          {
+            "x": 2,
+            "y": 1,
+            "t": "corner",
+            "rot": 2,
+            "sol": 0
+          },
+          {
+            "x": 3,
+            "y": 1,
+            "t": "corner",
+            "rot": 2,
+            "sol": 3
+          },
+          {
+            "x": 4,
+            "y": 1,
+            "t": "corner",
+            "rot": 2,
+            "sol": 1
+          },
+          {
+            "x": 5,
+            "y": 1,
+            "t": "straight",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 6,
+            "y": 1,
+            "t": "corner",
+            "rot": 3,
+            "sol": 3
+          },
+          {
+            "x": 7,
+            "y": 1,
+            "t": "stub",
+            "rot": 3,
+            "sol": 2,
+            "decoyEnd": true
+          },
+          {
+            "x": 8,
+            "y": 1,
+            "t": "straight",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 0,
+            "y": 2,
+            "t": "straight",
+            "rot": 2,
+            "sol": 1
+          },
+          {
+            "x": 1,
+            "y": 2,
+            "t": "empty"
+          },
+          {
+            "x": 2,
+            "y": 2,
+            "t": "empty"
+          },
+          {
+            "x": 3,
+            "y": 2,
+            "t": "corner",
+            "rot": 3,
+            "sol": 1
+          },
+          {
+            "x": 4,
+            "y": 2,
+            "t": "corner",
+            "rot": 1,
+            "sol": 3
+          },
+          {
+            "x": 5,
+            "y": 2,
+            "t": "portal",
+            "portalId": "v3-portal-1",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 6,
+            "y": 2,
+            "t": "straight",
+            "rot": 3,
+            "sol": 0
+          },
+          {
+            "x": 7,
+            "y": 2,
+            "t": "tee",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 8,
+            "y": 2,
+            "t": "corner",
+            "rot": 2,
+            "sol": 3
+          },
+          {
+            "x": 0,
+            "y": 3,
+            "t": "corner",
+            "rot": 1,
+            "sol": 0
+          },
+          {
+            "x": 1,
+            "y": 3,
+            "t": "corner",
+            "rot": 2,
+            "sol": 2
+          },
+          {
+            "x": 2,
+            "y": 3,
+            "t": "empty"
+          },
+          {
+            "x": 3,
+            "y": 3,
+            "t": "corner",
+            "rot": 3,
+            "sol": 0
+          },
+          {
+            "x": 4,
+            "y": 3,
+            "t": "straight",
+            "rot": 3,
+            "sol": 0
+          },
+          {
+            "x": 5,
+            "y": 3,
+            "t": "corner",
+            "rot": 3,
+            "sol": 2
+          },
+          {
+            "x": 6,
+            "y": 3,
+            "t": "corner",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 7,
+            "y": 3,
+            "t": "portal",
+            "portalId": "v3-portal-1",
+            "rot": 3,
+            "sol": 3
+          },
+          {
+            "x": 8,
+            "y": 3,
+            "t": "obstacle"
+          },
+          {
+            "x": 0,
+            "y": 4,
+            "t": "empty"
+          },
+          {
+            "x": 1,
+            "y": 4,
+            "t": "corner",
+            "rot": 2,
+            "sol": 0,
+            "over": {
+              "type": "key",
+              "keyId": 1
+            },
+            "keyId": 1
+          },
+          {
+            "x": 2,
+            "y": 4,
+            "t": "corner",
+            "rot": 0,
+            "sol": 2
+          },
+          {
+            "x": 3,
+            "y": 4,
+            "t": "corner",
+            "rot": 3,
+            "sol": 1
+          },
+          {
+            "x": 4,
+            "y": 4,
+            "t": "corner",
+            "rot": 1,
+            "sol": 2
+          },
+          {
+            "x": 5,
+            "y": 4,
+            "t": "straight",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 6,
+            "y": 4,
+            "t": "corner",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 7,
+            "y": 4,
+            "t": "stub",
+            "rot": 3,
+            "sol": 3,
+            "decoyEnd": true
+          },
+          {
+            "x": 8,
+            "y": 4,
+            "t": "target",
+            "endpointShape": "single",
+            "rot": 2,
+            "sol": 2
+          },
+          {
+            "x": 0,
+            "y": 5,
+            "t": "obstacle"
+          },
+          {
+            "x": 1,
+            "y": 5,
+            "t": "empty"
+          },
+          {
+            "x": 2,
+            "y": 5,
+            "t": "corner",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 3,
+            "y": 5,
+            "t": "corner",
+            "rot": 3,
+            "sol": 3,
+            "over": {
+              "type": "hacker",
+              "keyId": 1
+            },
+            "keyId": 1
+          },
+          {
+            "x": 4,
+            "y": 5,
+            "t": "target",
+            "endpointShape": "single",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 5,
+            "y": 5,
+            "t": "corner",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 6,
+            "y": 5,
+            "t": "straight",
+            "rot": 1,
+            "sol": 0
+          },
+          {
+            "x": 7,
+            "y": 5,
+            "t": "straight",
+            "rot": 1,
+            "sol": 0
+          },
+          {
+            "x": 8,
+            "y": 5,
+            "t": "corner",
+            "rot": 0,
+            "sol": 3
+          }
+        ],
+        "design": {
+          "source": {
+            "x": 0,
+            "y": 0
+          },
+          "targets": [
+            {
+              "x": 8,
+              "y": 4
+            },
+            {
+              "x": 4,
+              "y": 5
+            }
+          ],
+          "falseBranches": [
+            {
+              "path": [
+                {
+                  "x": 7,
+                  "y": 1
+                },
+                {
+                  "x": 7,
+                  "y": 2
+                },
+                {
+                  "x": 8,
+                  "y": 2
+                },
+                {
+                  "x": 8,
+                  "y": 1
+                },
+                {
+                  "x": 8,
+                  "y": 0
+                },
+                {
+                  "x": 7,
+                  "y": 0
+                },
+                {
+                  "x": 6,
+                  "y": 0
+                }
+              ],
+              "length": 6
+            },
+            {
+              "path": [
+                {
+                  "x": 7,
+                  "y": 4
+                },
+                {
+                  "x": 6,
+                  "y": 4
+                },
+                {
+                  "x": 6,
+                  "y": 3
+                },
+                {
+                  "x": 6,
+                  "y": 2
+                },
+                {
+                  "x": 7,
+                  "y": 2
+                }
+              ],
+              "length": 4
+            }
+          ],
+          "portals": [
+            {
+              "id": "v3-portal-1",
+              "a": {
+                "x": 6,
+                "y": 2
+              },
+              "b": {
+                "x": 6,
+                "y": 3
+              },
+              "ends": [
+                {
+                  "x": 5,
+                  "y": 2
+                },
+                {
+                  "x": 7,
+                  "y": 3
+                }
+              ],
+              "distance": 3
+            }
+          ],
+          "portalPairCount": 1,
+          "cycles": [],
+          "cycleCount": 0,
+          "teeCount": 3,
+          "emptyCount": 5,
+          "wallCount": 2,
+          "geometry": "v3-independent-tree-with-virtual-portals",
+          "v3EmptyPolicy": {
+            "mode": "auto",
+            "min": 4,
+            "max": 9,
+            "actual": 5
+          },
+          "quality": {
+            "difficulty": 81,
+            "interactionLoad": 69,
+            "readability": 67,
+            "kind": "heuristic-not-human-judgement"
+          }
+        },
+        "report": {
+          "solved": true,
+          "startSolved": false,
+          "targets": 2,
+          "cycles": 0,
+          "branchLengths": [
+            6,
+            4
+          ],
+          "scrambled": 26,
+          "rotatable": 42,
+          "emptyCount": 5,
+          "portalPairs": 1,
+          "emptyMode": "auto",
+          "metrics": {
+            "rotationsRequired": 25,
+            "rotatableTiles": 40,
+            "corners": 26,
+            "tees": 3,
+            "branchLengths": [
+              6,
+              4
+            ],
+            "signalPathLengths": [
+              11,
+              24
+            ],
+            "averageSignalPath": 17.5,
+            "longestSignalPath": 24,
+            "emptyCells": 5,
+            "walls": 2,
+            "density": 0.87,
+            "estimatedDifficulty": 81,
+            "interactionLoad": 69,
+            "readability": 67
+          },
+          "mechanicPlacements": {
+            "key": [
+              {
+                "x": 1,
+                "y": 4
+              }
+            ],
+            "hacker": [
+              {
+                "x": 3,
+                "y": 5
+              }
+            ]
+          },
+          "mechanics": [
+            "keys",
+            "portals",
+            "hackers"
+          ]
+        },
+        "validation": {
+          "valid": true,
+          "errors": [],
+          "warnings": [],
+          "stats": {
+            "sources": 1,
+            "targets": 2,
+            "walls": 2,
+            "empties": 5,
+            "portals": 2,
+            "cells": 54
+          }
+        }
+      }
+    },
+    {
+      "id": 26,
+      "variant": 3,
+      "seed": "NEON-LINK-V3-PLAYTEST-BASE-26|SESSION-0mf3cfm|V3|2|11|v3top|0|4",
+      "settings": {
+        "levelId": 26,
+        "cols": 8,
+        "rows": 6,
+        "targetCount": 2,
+        "sourceSide": "left",
+        "targetSides": [
+          "right",
+          "bottom"
+        ],
+        "emptyMode": "auto",
+        "emptyCount": null,
+        "emptyMin": null,
+        "emptyMax": null,
+        "wallCount": 1,
+        "falseBranchCount": 2,
+        "falseBranchLength": 4,
+        "scramblePercent": 58,
+        "seed": "NEON-V3",
+        "mechanics": [
+          "locked"
+        ],
+        "secondKeyPair": false,
+        "profile": {
+          "levelId": 26,
+          "group": "locked",
+          "groupName": "Заблокированные плитки",
+          "groupIndex": 1,
+          "introduction": true,
+          "introduces": [
+            "locked"
+          ],
+          "unlockedMechanics": [
+            "junctions",
+            "walls",
+            "portals",
+            "keys",
+            "hackers",
+            "locked"
+          ],
+          "availableMechanics": [
+            "junctions",
+            "walls",
+            "portals",
+            "keys",
+            "hackers",
+            "locked"
+          ],
+          "finale": false,
+          "difficulty": {
+            "min": 38,
+            "max": 47,
+            "preferred": 43
+          },
+          "cadence": "gentle-introduction",
+          "recommendedMechanics": [
+            "locked"
+          ],
+          "recommendedBoard": {
+            "cols": 8,
+            "rows": 5,
+            "targetCount": 2,
+            "wallCount": 1,
+            "falseBranchCount": 1,
+            "falseBranchLength": 3,
+            "scramblePercent": 62
+          },
+          "recommendedSecondKeyPair": false,
+          "generation": {
+            "candidateCount": 6,
+            "allowCycles": false,
+            "requireCleanTargets": true,
+            "emptyMode": "auto"
+          }
+        },
+        "allowedMechanics": [
+          "junctions",
+          "walls",
+          "portals",
+          "keys",
+          "hackers",
+          "locked"
+        ]
+      },
+      "level": {
+        "id": 26,
+        "cols": 8,
+        "rows": 6,
+        "seed": "NEON-LINK-V3-PLAYTEST-BASE-26|SESSION-0mf3cfm|V3|2|11|v3top|0|4",
+        "tiles": [
+          {
+            "x": 0,
+            "y": 0,
+            "t": "obstacle"
+          },
+          {
+            "x": 1,
+            "y": 0,
+            "t": "empty"
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "t": "corner",
+            "rot": 0,
+            "sol": 1
+          },
+          {
+            "x": 3,
+            "y": 0,
+            "t": "tee",
+            "rot": 2,
+            "sol": 2
+          },
+          {
+            "x": 4,
+            "y": 0,
+            "t": "corner",
+            "rot": 0,
+            "sol": 2
+          },
+          {
+            "x": 5,
+            "y": 0,
+            "t": "corner",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 6,
+            "y": 0,
+            "t": "corner",
+            "rot": 3,
+            "sol": 3,
+            "decoyEnd": true
+          },
+          {
+            "x": 7,
+            "y": 0,
+            "t": "target",
+            "endpointShape": "single",
+            "rot": 2,
+            "sol": 2
+          },
+          {
+            "x": 0,
+            "y": 1,
+            "t": "empty"
+          },
+          {
+            "x": 1,
+            "y": 1,
+            "t": "corner",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 2,
+            "y": 1,
+            "t": "corner",
+            "rot": 3,
+            "sol": 3
+          },
+          {
+            "x": 3,
+            "y": 1,
+            "t": "straight",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 4,
+            "y": 1,
+            "t": "straight",
+            "rot": 2,
+            "sol": 1
+          },
+          {
+            "x": 5,
+            "y": 1,
+            "t": "corner",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 6,
+            "y": 1,
+            "t": "corner",
+            "rot": 3,
+            "sol": 2
+          },
+          {
+            "x": 7,
+            "y": 1,
+            "t": "straight",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 0,
+            "y": 2,
+            "t": "source",
+            "endpointShape": "single",
+            "rot": 2,
+            "sol": 2
+          },
+          {
+            "x": 1,
+            "y": 2,
+            "t": "straight",
+            "rot": 2,
+            "sol": 1
+          },
+          {
+            "x": 2,
+            "y": 2,
+            "t": "empty"
+          },
+          {
+            "x": 3,
+            "y": 2,
+            "t": "straight",
+            "rot": 2,
+            "sol": 1
+          },
+          {
+            "x": 4,
+            "y": 2,
+            "t": "corner",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 5,
+            "y": 2,
+            "t": "stub",
+            "rot": 2,
+            "sol": 3,
+            "decoyEnd": true
+          },
+          {
+            "x": 6,
+            "y": 2,
+            "t": "straight",
+            "rot": 0,
+            "sol": 1
+          },
+          {
+            "x": 7,
+            "y": 2,
+            "t": "straight",
+            "rot": 2,
+            "sol": 1
+          },
+          {
+            "x": 0,
+            "y": 3,
+            "t": "tee",
+            "rot": 1,
+            "sol": 1,
+            "locked": true
+          },
+          {
+            "x": 1,
+            "y": 3,
+            "t": "corner",
+            "rot": 2,
+            "sol": 3
+          },
+          {
+            "x": 2,
+            "y": 3,
+            "t": "empty"
+          },
+          {
+            "x": 3,
+            "y": 3,
+            "t": "corner",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 4,
+            "y": 3,
+            "t": "straight",
+            "rot": 3,
+            "sol": 0
+          },
+          {
+            "x": 5,
+            "y": 3,
+            "t": "corner",
+            "rot": 2,
+            "sol": 2
+          },
+          {
+            "x": 6,
+            "y": 3,
+            "t": "corner",
+            "rot": 3,
+            "sol": 0
+          },
+          {
+            "x": 7,
+            "y": 3,
+            "t": "tee",
+            "rot": 1,
+            "sol": 3
+          },
+          {
+            "x": 0,
+            "y": 4,
+            "t": "corner",
+            "rot": 3,
+            "sol": 0
+          },
+          {
+            "x": 1,
+            "y": 4,
+            "t": "straight",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 2,
+            "y": 4,
+            "t": "straight",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 3,
+            "y": 4,
+            "t": "straight",
+            "rot": 1,
+            "sol": 0
+          },
+          {
+            "x": 4,
+            "y": 4,
+            "t": "corner",
+            "rot": 2,
+            "sol": 2
+          },
+          {
+            "x": 5,
+            "y": 4,
+            "t": "corner",
+            "rot": 3,
+            "sol": 0
+          },
+          {
+            "x": 6,
+            "y": 4,
+            "t": "corner",
+            "rot": 3,
+            "sol": 2
+          },
+          {
+            "x": 7,
+            "y": 4,
+            "t": "straight",
+            "rot": 2,
+            "sol": 1
+          },
+          {
+            "x": 0,
+            "y": 5,
+            "t": "target",
+            "endpointShape": "single",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 1,
+            "y": 5,
+            "t": "straight",
+            "rot": 1,
+            "sol": 0
+          },
+          {
+            "x": 2,
+            "y": 5,
+            "t": "straight",
+            "rot": 1,
+            "sol": 0
+          },
+          {
+            "x": 3,
+            "y": 5,
+            "t": "straight",
+            "rot": 1,
+            "sol": 0
+          },
+          {
+            "x": 4,
+            "y": 5,
+            "t": "corner",
+            "rot": 3,
+            "sol": 3
+          },
+          {
+            "x": 5,
+            "y": 5,
+            "t": "empty"
+          },
+          {
+            "x": 6,
+            "y": 5,
+            "t": "corner",
+            "rot": 1,
+            "sol": 0
+          },
+          {
+            "x": 7,
+            "y": 5,
+            "t": "corner",
+            "rot": 2,
+            "sol": 3
+          }
+        ],
+        "design": {
+          "source": {
+            "x": 0,
+            "y": 2
+          },
+          "targets": [
+            {
+              "x": 7,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": 5
+            }
+          ],
+          "falseBranches": [
+            {
+              "path": [
+                {
+                  "x": 6,
+                  "y": 0
+                },
+                {
+                  "x": 5,
+                  "y": 0
+                },
+                {
+                  "x": 5,
+                  "y": 1
+                },
+                {
+                  "x": 6,
+                  "y": 1
+                },
+                {
+                  "x": 6,
+                  "y": 2
+                },
+                {
+                  "x": 6,
+                  "y": 3
+                },
+                {
+                  "x": 7,
+                  "y": 3
+                }
+              ],
+              "length": 6
+            },
+            {
+              "path": [
+                {
+                  "x": 5,
+                  "y": 2
+                },
+                {
+                  "x": 4,
+                  "y": 2
+                },
+                {
+                  "x": 4,
+                  "y": 1
+                },
+                {
+                  "x": 4,
+                  "y": 0
+                },
+                {
+                  "x": 3,
+                  "y": 0
+                }
+              ],
+              "length": 4
+            }
+          ],
+          "portals": [],
+          "portalPairCount": 0,
+          "cycles": [],
+          "cycleCount": 0,
+          "teeCount": 3,
+          "emptyCount": 5,
+          "wallCount": 1,
+          "geometry": "v3-independent-tree",
+          "v3EmptyPolicy": {
+            "mode": "auto",
+            "min": 4,
+            "max": 8,
+            "actual": 5
+          },
+          "quality": {
+            "difficulty": 72,
+            "interactionLoad": 62,
+            "readability": 67,
+            "kind": "heuristic-not-human-judgement"
+          }
+        },
+        "report": {
+          "solved": true,
+          "startSolved": false,
+          "targets": 2,
+          "cycles": 0,
+          "branchLengths": [
+            6,
+            4
+          ],
+          "scrambled": 23,
+          "rotatable": 39,
+          "emptyCount": 5,
+          "portalPairs": 0,
+          "emptyMode": "auto",
+          "metrics": {
+            "rotationsRequired": 22,
+            "rotatableTiles": 38,
+            "corners": 20,
+            "tees": 3,
+            "branchLengths": [
+              6,
+              4
+            ],
+            "signalPathLengths": [
+              11,
+              21
+            ],
+            "averageSignalPath": 16,
+            "longestSignalPath": 21,
+            "emptyCells": 5,
+            "walls": 1,
+            "density": 0.875,
+            "estimatedDifficulty": 72,
+            "interactionLoad": 62,
+            "readability": 67
+          },
+          "mechanicPlacements": {
+            "locked": [
+              {
+                "x": 0,
+                "y": 3
+              }
+            ]
+          },
+          "mechanics": [
+            "locked"
+          ]
+        },
+        "validation": {
+          "valid": true,
+          "errors": [],
+          "warnings": [],
+          "stats": {
+            "sources": 1,
+            "targets": 2,
+            "walls": 1,
+            "empties": 5,
+            "portals": 0,
+            "cells": 48
+          }
+        }
+      }
+    },
+    {
+      "id": 27,
+      "variant": 3,
+      "seed": "NEON-LINK-V3-PLAYTEST-BASE-27|SESSION-0mf3cfm|V3|2|1|v3top|0|2",
+      "settings": {
+        "levelId": 27,
+        "cols": 8,
+        "rows": 6,
+        "targetCount": 2,
+        "sourceSide": "left",
+        "targetSides": [
+          "right",
+          "bottom"
+        ],
+        "emptyMode": "auto",
+        "emptyCount": null,
+        "emptyMin": null,
+        "emptyMax": null,
+        "wallCount": 2,
+        "falseBranchCount": 2,
+        "falseBranchLength": 4,
+        "scramblePercent": 60,
+        "seed": "NEON-V3",
+        "mechanics": [
+          "keys",
+          "locked"
+        ],
+        "secondKeyPair": false,
+        "profile": {
+          "levelId": 27,
+          "group": "locked",
+          "groupName": "Заблокированные плитки",
+          "groupIndex": 2,
+          "introduction": false,
+          "introduces": [],
+          "unlockedMechanics": [
+            "junctions",
+            "walls",
+            "portals",
+            "keys",
+            "hackers",
+            "locked"
+          ],
+          "availableMechanics": [
+            "junctions",
+            "walls",
+            "portals",
+            "keys",
+            "hackers",
+            "locked"
+          ],
+          "finale": false,
+          "difficulty": {
+            "min": 44,
+            "max": 53,
+            "preferred": 49
+          },
+          "cadence": "full-puzzle",
+          "recommendedMechanics": [
+            "keys",
+            "locked"
+          ],
+          "recommendedBoard": {
+            "cols": 8,
+            "rows": 5,
+            "targetCount": 2,
+            "wallCount": 1,
+            "falseBranchCount": 1,
+            "falseBranchLength": 3,
+            "scramblePercent": 64
+          },
+          "recommendedSecondKeyPair": false,
+          "generation": {
+            "candidateCount": 6,
+            "allowCycles": false,
+            "requireCleanTargets": true,
+            "emptyMode": "auto"
+          }
+        },
+        "allowedMechanics": [
+          "junctions",
+          "walls",
+          "portals",
+          "keys",
+          "hackers",
+          "locked"
+        ]
+      },
+      "level": {
+        "id": 27,
+        "cols": 8,
+        "rows": 6,
+        "seed": "NEON-LINK-V3-PLAYTEST-BASE-27|SESSION-0mf3cfm|V3|2|1|v3top|0|2",
+        "tiles": [
+          {
+            "x": 0,
+            "y": 0,
+            "t": "source",
+            "endpointShape": "single",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 1,
+            "y": 0,
+            "t": "straight",
+            "rot": 0,
+            "sol": 0,
+            "locked": true
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "t": "tee",
+            "rot": 1,
+            "sol": 2
+          },
+          {
+            "x": 3,
+            "y": 0,
+            "t": "corner",
+            "rot": 1,
+            "sol": 2
+          },
+          {
+            "x": 4,
+            "y": 0,
+            "t": "empty"
+          },
+          {
+            "x": 5,
+            "y": 0,
+            "t": "corner",
+            "rot": 2,
+            "sol": 1
+          },
+          {
+            "x": 6,
+            "y": 0,
+            "t": "corner",
+            "rot": 2,
+            "sol": 2
+          },
+          {
+            "x": 7,
+            "y": 0,
+            "t": "target",
+            "endpointShape": "single",
+            "rot": 2,
+            "sol": 2
+          },
+          {
+            "x": 0,
+            "y": 1,
+            "t": "corner",
+            "rot": 0,
+            "sol": 1
+          },
+          {
+            "x": 1,
+            "y": 1,
+            "t": "straight",
+            "rot": 1,
+            "sol": 0
+          },
+          {
+            "x": 2,
+            "y": 1,
+            "t": "corner",
+            "rot": 0,
+            "sol": 3
+          },
+          {
+            "x": 3,
+            "y": 1,
+            "t": "straight",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 4,
+            "y": 1,
+            "t": "corner",
+            "rot": 1,
+            "sol": 1,
+            "over": {
+              "type": "key",
+              "keyId": 1
+            },
+            "keyId": 1
+          },
+          {
+            "x": 5,
+            "y": 1,
+            "t": "corner",
+            "rot": 3,
+            "sol": 3
+          },
+          {
+            "x": 6,
+            "y": 1,
+            "t": "straight",
+            "rot": 1,
+            "sol": 1,
+            "over": {
+              "type": "hacker",
+              "keyId": 1
+            },
+            "keyId": 1
+          },
+          {
+            "x": 7,
+            "y": 1,
+            "t": "straight",
+            "rot": 2,
+            "sol": 1
+          },
+          {
+            "x": 0,
+            "y": 2,
+            "t": "corner",
+            "rot": 1,
+            "sol": 0
+          },
+          {
+            "x": 1,
+            "y": 2,
+            "t": "straight",
+            "rot": 3,
+            "sol": 0
+          },
+          {
+            "x": 2,
+            "y": 2,
+            "t": "corner",
+            "rot": 0,
+            "sol": 2
+          },
+          {
+            "x": 3,
+            "y": 2,
+            "t": "corner",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 4,
+            "y": 2,
+            "t": "corner",
+            "rot": 3,
+            "sol": 3
+          },
+          {
+            "x": 5,
+            "y": 2,
+            "t": "stub",
+            "rot": 2,
+            "sol": 2,
+            "decoyEnd": true
+          },
+          {
+            "x": 6,
+            "y": 2,
+            "t": "corner",
+            "rot": 1,
+            "sol": 0
+          },
+          {
+            "x": 7,
+            "y": 2,
+            "t": "tee",
+            "rot": 2,
+            "sol": 3
+          },
+          {
+            "x": 0,
+            "y": 3,
+            "t": "corner",
+            "rot": 2,
+            "sol": 1
+          },
+          {
+            "x": 1,
+            "y": 3,
+            "t": "corner",
+            "rot": 1,
+            "sol": 2
+          },
+          {
+            "x": 2,
+            "y": 3,
+            "t": "straight",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 3,
+            "y": 3,
+            "t": "stub",
+            "rot": 2,
+            "sol": 2,
+            "decoyEnd": true
+          },
+          {
+            "x": 4,
+            "y": 3,
+            "t": "corner",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 5,
+            "y": 3,
+            "t": "tee",
+            "rot": 1,
+            "sol": 0
+          },
+          {
+            "x": 6,
+            "y": 3,
+            "t": "straight",
+            "rot": 1,
+            "sol": 0
+          },
+          {
+            "x": 7,
+            "y": 3,
+            "t": "corner",
+            "rot": 3,
+            "sol": 3
+          },
+          {
+            "x": 0,
+            "y": 4,
+            "t": "straight",
+            "rot": 0,
+            "sol": 1
+          },
+          {
+            "x": 1,
+            "y": 4,
+            "t": "corner",
+            "rot": 2,
+            "sol": 0
+          },
+          {
+            "x": 2,
+            "y": 4,
+            "t": "corner",
+            "rot": 0,
+            "sol": 3
+          },
+          {
+            "x": 3,
+            "y": 4,
+            "t": "corner",
+            "rot": 2,
+            "sol": 0
+          },
+          {
+            "x": 4,
+            "y": 4,
+            "t": "corner",
+            "rot": 3,
+            "sol": 3
+          },
+          {
+            "x": 5,
+            "y": 4,
+            "t": "empty"
+          },
+          {
+            "x": 6,
+            "y": 4,
+            "t": "empty"
+          },
+          {
+            "x": 7,
+            "y": 4,
+            "t": "empty"
+          },
+          {
+            "x": 0,
+            "y": 5,
+            "t": "corner",
+            "rot": 3,
+            "sol": 0
+          },
+          {
+            "x": 1,
+            "y": 5,
+            "t": "straight",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 2,
+            "y": 5,
+            "t": "straight",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 3,
+            "y": 5,
+            "t": "target",
+            "endpointShape": "single",
+            "rot": 3,
+            "sol": 3
+          },
+          {
+            "x": 4,
+            "y": 5,
+            "t": "obstacle"
+          },
+          {
+            "x": 5,
+            "y": 5,
+            "t": "empty"
+          },
+          {
+            "x": 6,
+            "y": 5,
+            "t": "empty"
+          },
+          {
+            "x": 7,
+            "y": 5,
+            "t": "obstacle"
+          }
+        ],
+        "design": {
+          "source": {
+            "x": 0,
+            "y": 0
+          },
+          "targets": [
+            {
+              "x": 7,
+              "y": 0
+            },
+            {
+              "x": 3,
+              "y": 5
+            }
+          ],
+          "falseBranches": [
+            {
+              "path": [
+                {
+                  "x": 5,
+                  "y": 2
+                },
+                {
+                  "x": 5,
+                  "y": 3
+                },
+                {
+                  "x": 6,
+                  "y": 3
+                },
+                {
+                  "x": 7,
+                  "y": 3
+                },
+                {
+                  "x": 7,
+                  "y": 2
+                }
+              ],
+              "length": 4
+            },
+            {
+              "path": [
+                {
+                  "x": 3,
+                  "y": 3
+                },
+                {
+                  "x": 3,
+                  "y": 4
+                },
+                {
+                  "x": 4,
+                  "y": 4
+                },
+                {
+                  "x": 4,
+                  "y": 3
+                },
+                {
+                  "x": 5,
+                  "y": 3
+                }
+              ],
+              "length": 4
+            }
+          ],
+          "portals": [],
+          "portalPairCount": 0,
+          "cycles": [],
+          "cycleCount": 0,
+          "teeCount": 3,
+          "emptyCount": 6,
+          "wallCount": 2,
+          "geometry": "v3-independent-tree",
+          "v3EmptyPolicy": {
+            "mode": "auto",
+            "min": 4,
+            "max": 8,
+            "actual": 6
+          },
+          "quality": {
+            "difficulty": 71,
+            "interactionLoad": 62,
+            "readability": 68,
+            "kind": "heuristic-not-human-judgement"
+          }
+        },
+        "report": {
+          "solved": true,
+          "startSolved": false,
+          "targets": 2,
+          "cycles": 0,
+          "branchLengths": [
+            4,
+            4
+          ],
+          "scrambled": 22,
+          "rotatable": 37,
+          "emptyCount": 6,
+          "portalPairs": 0,
+          "emptyMode": "auto",
+          "metrics": {
+            "rotationsRequired": 22,
+            "rotatableTiles": 35,
+            "corners": 21,
+            "tees": 3,
+            "branchLengths": [
+              4,
+              4
+            ],
+            "signalPathLengths": [
+              15,
+              18
+            ],
+            "averageSignalPath": 16.5,
+            "longestSignalPath": 18,
+            "emptyCells": 6,
+            "walls": 2,
+            "density": 0.833,
+            "estimatedDifficulty": 71,
+            "interactionLoad": 62,
+            "readability": 68
+          },
+          "mechanicPlacements": {
+            "key": [
+              {
+                "x": 4,
+                "y": 1
+              }
+            ],
+            "hacker": [
+              {
+                "x": 6,
+                "y": 1
+              }
+            ],
+            "locked": [
+              {
+                "x": 1,
+                "y": 0
+              }
+            ]
+          },
+          "mechanics": [
+            "keys",
+            "locked",
+            "hackers"
+          ]
+        },
+        "validation": {
+          "valid": true,
+          "errors": [],
+          "warnings": [],
+          "stats": {
+            "sources": 1,
+            "targets": 2,
+            "walls": 2,
+            "empties": 6,
+            "portals": 0,
+            "cells": 48
+          }
+        }
+      }
+    },
+    {
+      "id": 28,
+      "variant": 4,
+      "seed": "NEON-LINK-V3-PLAYTEST-BASE-28|SESSION-0mf3cfm|V3|3|11|v3top|0|7",
+      "settings": {
+        "levelId": 28,
+        "cols": 9,
+        "rows": 6,
+        "targetCount": 2,
+        "sourceSide": "left",
+        "targetSides": [
+          "right",
+          "bottom"
+        ],
+        "emptyMode": "auto",
+        "emptyCount": null,
+        "emptyMin": null,
+        "emptyMax": null,
+        "wallCount": 2,
+        "falseBranchCount": 2,
+        "falseBranchLength": 5,
+        "scramblePercent": 62,
+        "seed": "NEON-V3",
+        "mechanics": [
+          "keys",
+          "locked"
+        ],
+        "secondKeyPair": true,
+        "profile": {
+          "levelId": 28,
+          "group": "locked",
+          "groupName": "Заблокированные плитки",
+          "groupIndex": 3,
+          "introduction": false,
+          "introduces": [],
+          "unlockedMechanics": [
+            "junctions",
+            "walls",
+            "portals",
+            "keys",
+            "hackers",
+            "locked"
+          ],
+          "availableMechanics": [
+            "junctions",
+            "walls",
+            "portals",
+            "keys",
+            "hackers",
+            "locked"
+          ],
+          "finale": false,
+          "difficulty": {
+            "min": 50,
+            "max": 59,
+            "preferred": 55
+          },
+          "cadence": "full-puzzle",
+          "recommendedMechanics": [
+            "keys",
+            "locked"
+          ],
+          "recommendedBoard": {
+            "cols": 8,
+            "rows": 5,
+            "targetCount": 2,
+            "wallCount": 1,
+            "falseBranchCount": 1,
+            "falseBranchLength": 3,
+            "scramblePercent": 66
+          },
+          "recommendedSecondKeyPair": true,
+          "generation": {
+            "candidateCount": 6,
+            "allowCycles": false,
+            "requireCleanTargets": true,
+            "emptyMode": "auto"
+          }
+        },
+        "allowedMechanics": [
+          "junctions",
+          "walls",
+          "portals",
+          "keys",
+          "hackers",
+          "locked"
+        ]
+      },
+      "level": {
+        "id": 28,
+        "cols": 9,
+        "rows": 6,
+        "seed": "NEON-LINK-V3-PLAYTEST-BASE-28|SESSION-0mf3cfm|V3|3|11|v3top|0|7",
+        "tiles": [
+          {
+            "x": 0,
+            "y": 0,
+            "t": "obstacle"
+          },
+          {
+            "x": 1,
+            "y": 0,
+            "t": "corner",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "t": "corner",
+            "rot": 3,
+            "sol": 2
+          },
+          {
+            "x": 3,
+            "y": 0,
+            "t": "corner",
+            "rot": 3,
+            "sol": 1
+          },
+          {
+            "x": 4,
+            "y": 0,
+            "t": "straight",
+            "rot": 1,
+            "sol": 0
+          },
+          {
+            "x": 5,
+            "y": 0,
+            "t": "straight",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 6,
+            "y": 0,
+            "t": "tee",
+            "rot": 3,
+            "sol": 2
+          },
+          {
+            "x": 7,
+            "y": 0,
+            "t": "corner",
+            "rot": 3,
+            "sol": 2
+          },
+          {
+            "x": 8,
+            "y": 0,
+            "t": "target",
+            "endpointShape": "single",
+            "rot": 2,
+            "sol": 2
+          },
+          {
+            "x": 0,
+            "y": 1,
+            "t": "source",
+            "endpointShape": "single",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 1,
+            "y": 1,
+            "t": "corner",
+            "rot": 3,
+            "sol": 3,
+            "locked": true
+          },
+          {
+            "x": 2,
+            "y": 1,
+            "t": "corner",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 3,
+            "y": 1,
+            "t": "corner",
+            "rot": 2,
+            "sol": 3
+          },
+          {
+            "x": 4,
+            "y": 1,
+            "t": "empty"
+          },
+          {
+            "x": 5,
+            "y": 1,
+            "t": "corner",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 6,
+            "y": 1,
+            "t": "corner",
+            "rot": 2,
+            "sol": 3
+          },
+          {
+            "x": 7,
+            "y": 1,
+            "t": "straight",
+            "rot": 0,
+            "sol": 1
+          },
+          {
+            "x": 8,
+            "y": 1,
+            "t": "straight",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 0,
+            "y": 2,
+            "t": "empty"
+          },
+          {
+            "x": 1,
+            "y": 2,
+            "t": "empty"
+          },
+          {
+            "x": 2,
+            "y": 2,
+            "t": "corner",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 3,
+            "y": 2,
+            "t": "corner",
+            "rot": 0,
+            "sol": 2
+          },
+          {
+            "x": 4,
+            "y": 2,
+            "t": "empty"
+          },
+          {
+            "x": 5,
+            "y": 2,
+            "t": "corner",
+            "rot": 2,
+            "sol": 0
+          },
+          {
+            "x": 6,
+            "y": 2,
+            "t": "corner",
+            "rot": 3,
+            "sol": 2
+          },
+          {
+            "x": 7,
+            "y": 2,
+            "t": "straight",
+            "rot": 2,
+            "sol": 1
+          },
+          {
+            "x": 8,
+            "y": 2,
+            "t": "straight",
+            "rot": 0,
+            "sol": 1,
+            "over": {
+              "type": "hacker",
+              "keyId": 1
+            },
+            "keyId": 1
+          },
+          {
+            "x": 0,
+            "y": 3,
+            "t": "corner",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 1,
+            "y": 3,
+            "t": "straight",
+            "rot": 3,
+            "sol": 0
+          },
+          {
+            "x": 2,
+            "y": 3,
+            "t": "corner",
+            "rot": 1,
+            "sol": 3
+          },
+          {
+            "x": 3,
+            "y": 3,
+            "t": "corner",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 4,
+            "y": 3,
+            "t": "straight",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 5,
+            "y": 3,
+            "t": "straight",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 6,
+            "y": 3,
+            "t": "corner",
+            "rot": 0,
+            "sol": 3
+          },
+          {
+            "x": 7,
+            "y": 3,
+            "t": "corner",
+            "rot": 0,
+            "sol": 0,
+            "over": {
+              "type": "key",
+              "keyId": 1
+            },
+            "keyId": 1
+          },
+          {
+            "x": 8,
+            "y": 3,
+            "t": "tee",
+            "rot": 1,
+            "sol": 3
+          },
+          {
+            "x": 0,
+            "y": 4,
+            "t": "straight",
+            "rot": 0,
+            "sol": 1
+          },
+          {
+            "x": 1,
+            "y": 4,
+            "t": "stub",
+            "rot": 0,
+            "sol": 1,
+            "decoyEnd": true
+          },
+          {
+            "x": 2,
+            "y": 4,
+            "t": "straight",
+            "rot": 3,
+            "sol": 0
+          },
+          {
+            "x": 3,
+            "y": 4,
+            "t": "straight",
+            "rot": 3,
+            "sol": 0
+          },
+          {
+            "x": 4,
+            "y": 4,
+            "t": "straight",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 5,
+            "y": 4,
+            "t": "straight",
+            "rot": 1,
+            "sol": 0
+          },
+          {
+            "x": 6,
+            "y": 4,
+            "t": "tee",
+            "rot": 3,
+            "sol": 2
+          },
+          {
+            "x": 7,
+            "y": 4,
+            "t": "stub",
+            "rot": 0,
+            "sol": 3,
+            "decoyEnd": true
+          },
+          {
+            "x": 8,
+            "y": 4,
+            "t": "straight",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 0,
+            "y": 5,
+            "t": "corner",
+            "rot": 1,
+            "sol": 0
+          },
+          {
+            "x": 1,
+            "y": 5,
+            "t": "straight",
+            "rot": 1,
+            "sol": 0
+          },
+          {
+            "x": 2,
+            "y": 5,
+            "t": "target",
+            "endpointShape": "single",
+            "rot": 3,
+            "sol": 3
+          },
+          {
+            "x": 3,
+            "y": 5,
+            "t": "empty"
+          },
+          {
+            "x": 4,
+            "y": 5,
+            "t": "obstacle"
+          },
+          {
+            "x": 5,
+            "y": 5,
+            "t": "empty"
+          },
+          {
+            "x": 6,
+            "y": 5,
+            "t": "corner",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 7,
+            "y": 5,
+            "t": "straight",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 8,
+            "y": 5,
+            "t": "corner",
+            "rot": 2,
+            "sol": 3
+          }
+        ],
+        "design": {
+          "source": {
+            "x": 0,
+            "y": 1
+          },
+          "targets": [
+            {
+              "x": 8,
+              "y": 0
+            },
+            {
+              "x": 2,
+              "y": 5
+            }
+          ],
+          "falseBranches": [
+            {
+              "path": [
+                {
+                  "x": 7,
+                  "y": 4
+                },
+                {
+                  "x": 6,
+                  "y": 4
+                },
+                {
+                  "x": 6,
+                  "y": 5
+                },
+                {
+                  "x": 7,
+                  "y": 5
+                },
+                {
+                  "x": 8,
+                  "y": 5
+                },
+                {
+                  "x": 8,
+                  "y": 4
+                },
+                {
+                  "x": 8,
+                  "y": 3
+                }
+              ],
+              "length": 6
+            },
+            {
+              "path": [
+                {
+                  "x": 1,
+                  "y": 4
+                },
+                {
+                  "x": 2,
+                  "y": 4
+                },
+                {
+                  "x": 3,
+                  "y": 4
+                },
+                {
+                  "x": 4,
+                  "y": 4
+                },
+                {
+                  "x": 5,
+                  "y": 4
+                },
+                {
+                  "x": 6,
+                  "y": 4
+                }
+              ],
+              "length": 5
+            }
+          ],
+          "portals": [],
+          "portalPairCount": 0,
+          "cycles": [],
+          "cycleCount": 0,
+          "teeCount": 3,
+          "emptyCount": 6,
+          "wallCount": 2,
+          "geometry": "v3-independent-tree",
+          "v3EmptyPolicy": {
+            "mode": "auto",
+            "min": 4,
+            "max": 9,
+            "actual": 6
+          },
+          "quality": {
+            "difficulty": 80,
+            "interactionLoad": 69,
+            "readability": 68,
+            "kind": "heuristic-not-human-judgement"
+          }
+        },
+        "report": {
+          "solved": true,
+          "startSolved": false,
+          "targets": 2,
+          "cycles": 0,
+          "branchLengths": [
+            6,
+            5
+          ],
+          "scrambled": 27,
+          "rotatable": 43,
+          "emptyCount": 6,
+          "portalPairs": 0,
+          "emptyMode": "auto",
+          "metrics": {
+            "rotationsRequired": 25,
+            "rotatableTiles": 41,
+            "corners": 21,
+            "tees": 3,
+            "branchLengths": [
+              6,
+              5
+            ],
+            "signalPathLengths": [
+              17,
+              26
+            ],
+            "averageSignalPath": 21.5,
+            "longestSignalPath": 26,
+            "emptyCells": 6,
+            "walls": 2,
+            "density": 0.852,
+            "estimatedDifficulty": 80,
+            "interactionLoad": 69,
+            "readability": 68
+          },
+          "mechanicPlacements": {
+            "key": [
+              {
+                "x": 7,
+                "y": 3
+              }
+            ],
+            "hacker": [
+              {
+                "x": 8,
+                "y": 2
+              }
+            ],
+            "locked": [
+              {
+                "x": 1,
+                "y": 1
+              }
+            ]
+          },
+          "mechanics": [
+            "keys",
+            "locked",
+            "hackers"
+          ]
+        },
+        "validation": {
+          "valid": true,
+          "errors": [],
+          "warnings": [],
+          "stats": {
+            "sources": 1,
+            "targets": 2,
+            "walls": 2,
+            "empties": 6,
+            "portals": 0,
+            "cells": 54
+          }
+        }
+      }
+    },
+    {
+      "id": 29,
+      "variant": 1,
+      "seed": "NEON-LINK-V3-PLAYTEST-BASE-29|SESSION-0mf3cfm|V3|0|0|v3top|0|0",
+      "settings": {
+        "levelId": 29,
+        "cols": 9,
+        "rows": 6,
+        "targetCount": 2,
+        "sourceSide": "left",
+        "targetSides": [
+          "right",
+          "bottom"
+        ],
+        "emptyMode": "auto",
+        "emptyCount": null,
+        "emptyMin": null,
+        "emptyMax": null,
+        "wallCount": 2,
+        "falseBranchCount": 2,
+        "falseBranchLength": 5,
+        "scramblePercent": 64,
+        "seed": "NEON-V3",
+        "mechanics": [
+          "keys",
+          "locked"
+        ],
+        "secondKeyPair": false,
+        "profile": {
+          "levelId": 29,
+          "group": "locked",
+          "groupName": "Заблокированные плитки",
+          "groupIndex": 4,
+          "introduction": false,
+          "introduces": [],
+          "unlockedMechanics": [
+            "junctions",
+            "walls",
+            "portals",
+            "keys",
+            "hackers",
+            "locked"
+          ],
+          "availableMechanics": [
+            "junctions",
+            "walls",
+            "portals",
+            "keys",
+            "hackers",
+            "locked"
+          ],
+          "finale": false,
+          "difficulty": {
+            "min": 56,
+            "max": 65,
+            "preferred": 61
+          },
+          "cadence": "full-puzzle",
+          "recommendedMechanics": [
+            "keys",
+            "locked"
+          ],
+          "recommendedBoard": {
+            "cols": 8,
+            "rows": 5,
+            "targetCount": 2,
+            "wallCount": 1,
+            "falseBranchCount": 1,
+            "falseBranchLength": 3,
+            "scramblePercent": 68
+          },
+          "recommendedSecondKeyPair": false,
+          "generation": {
+            "candidateCount": 6,
+            "allowCycles": false,
+            "requireCleanTargets": true,
+            "emptyMode": "auto"
+          }
+        },
+        "allowedMechanics": [
+          "junctions",
+          "walls",
+          "portals",
+          "keys",
+          "hackers",
+          "locked"
+        ]
+      },
+      "level": {
+        "id": 29,
+        "cols": 9,
+        "rows": 6,
+        "seed": "NEON-LINK-V3-PLAYTEST-BASE-29|SESSION-0mf3cfm|V3|0|0|v3top|0|0",
+        "tiles": [
+          {
+            "x": 0,
+            "y": 0,
+            "t": "source",
+            "endpointShape": "single",
+            "rot": 2,
+            "sol": 2
+          },
+          {
+            "x": 1,
+            "y": 0,
+            "t": "corner",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "t": "tee",
+            "rot": 2,
+            "sol": 2
+          },
+          {
+            "x": 3,
+            "y": 0,
+            "t": "straight",
+            "rot": 1,
+            "sol": 0
+          },
+          {
+            "x": 4,
+            "y": 0,
+            "t": "corner",
+            "rot": 0,
+            "sol": 2
+          },
+          {
+            "x": 5,
+            "y": 0,
+            "t": "corner",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 6,
+            "y": 0,
+            "t": "straight",
+            "rot": 3,
+            "sol": 0
+          },
+          {
+            "x": 7,
+            "y": 0,
+            "t": "corner",
+            "rot": 3,
+            "sol": 2
+          },
+          {
+            "x": 8,
+            "y": 0,
+            "t": "obstacle"
+          },
+          {
+            "x": 0,
+            "y": 1,
+            "t": "tee",
+            "rot": 1,
+            "sol": 1,
+            "locked": true
+          },
+          {
+            "x": 1,
+            "y": 1,
+            "t": "corner",
+            "rot": 3,
+            "sol": 3
+          },
+          {
+            "x": 2,
+            "y": 1,
+            "t": "corner",
+            "rot": 3,
+            "sol": 0
+          },
+          {
+            "x": 3,
+            "y": 1,
+            "t": "corner",
+            "rot": 0,
+            "sol": 2,
+            "over": {
+              "type": "key",
+              "keyId": 1
+            },
+            "keyId": 1
+          },
+          {
+            "x": 4,
+            "y": 1,
+            "t": "corner",
+            "rot": 2,
+            "sol": 0
+          },
+          {
+            "x": 5,
+            "y": 1,
+            "t": "corner",
+            "rot": 1,
+            "sol": 3
+          },
+          {
+            "x": 6,
+            "y": 1,
+            "t": "corner",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 7,
+            "y": 1,
+            "t": "corner",
+            "rot": 2,
+            "sol": 3
+          },
+          {
+            "x": 8,
+            "y": 1,
+            "t": "empty"
+          },
+          {
+            "x": 0,
+            "y": 2,
+            "t": "corner",
+            "rot": 3,
+            "sol": 0
+          },
+          {
+            "x": 1,
+            "y": 2,
+            "t": "straight",
+            "rot": 1,
+            "sol": 0
+          },
+          {
+            "x": 2,
+            "y": 2,
+            "t": "corner",
+            "rot": 1,
+            "sol": 2
+          },
+          {
+            "x": 3,
+            "y": 2,
+            "t": "straight",
+            "rot": 0,
+            "sol": 1
+          },
+          {
+            "x": 4,
+            "y": 2,
+            "t": "stub",
+            "rot": 0,
+            "sol": 1,
+            "decoyEnd": true
+          },
+          {
+            "x": 5,
+            "y": 2,
+            "t": "corner",
+            "rot": 2,
+            "sol": 2
+          },
+          {
+            "x": 6,
+            "y": 2,
+            "t": "corner",
+            "rot": 2,
+            "sol": 0
+          },
+          {
+            "x": 7,
+            "y": 2,
+            "t": "corner",
+            "rot": 0,
+            "sol": 2
+          },
+          {
+            "x": 8,
+            "y": 2,
+            "t": "target",
+            "endpointShape": "single",
+            "rot": 2,
+            "sol": 2
+          },
+          {
+            "x": 0,
+            "y": 3,
+            "t": "straight",
+            "rot": 0,
+            "sol": 0,
+            "decoyEnd": true
+          },
+          {
+            "x": 1,
+            "y": 3,
+            "t": "straight",
+            "rot": 1,
+            "sol": 0
+          },
+          {
+            "x": 2,
+            "y": 3,
+            "t": "corner",
+            "rot": 2,
+            "sol": 3
+          },
+          {
+            "x": 3,
+            "y": 3,
+            "t": "corner",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 4,
+            "y": 3,
+            "t": "corner",
+            "rot": 0,
+            "sol": 2
+          },
+          {
+            "x": 5,
+            "y": 3,
+            "t": "corner",
+            "rot": 3,
+            "sol": 0
+          },
+          {
+            "x": 6,
+            "y": 3,
+            "t": "corner",
+            "rot": 3,
+            "sol": 2
+          },
+          {
+            "x": 7,
+            "y": 3,
+            "t": "straight",
+            "rot": 0,
+            "sol": 1
+          },
+          {
+            "x": 8,
+            "y": 3,
+            "t": "straight",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 0,
+            "y": 4,
+            "t": "empty"
+          },
+          {
+            "x": 1,
+            "y": 4,
+            "t": "obstacle"
+          },
+          {
+            "x": 2,
+            "y": 4,
+            "t": "corner",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 3,
+            "y": 4,
+            "t": "straight",
+            "rot": 1,
+            "sol": 0
+          },
+          {
+            "x": 4,
+            "y": 4,
+            "t": "corner",
+            "rot": 3,
+            "sol": 3,
+            "over": {
+              "type": "hacker",
+              "keyId": 1
+            },
+            "keyId": 1
+          },
+          {
+            "x": 5,
+            "y": 4,
+            "t": "empty"
+          },
+          {
+            "x": 6,
+            "y": 4,
+            "t": "straight",
+            "rot": 2,
+            "sol": 1
+          },
+          {
+            "x": 7,
+            "y": 4,
+            "t": "straight",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 8,
+            "y": 4,
+            "t": "straight",
+            "rot": 2,
+            "sol": 1
+          },
+          {
+            "x": 0,
+            "y": 5,
+            "t": "target",
+            "endpointShape": "single",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 1,
+            "y": 5,
+            "t": "straight",
+            "rot": 3,
+            "sol": 0
+          },
+          {
+            "x": 2,
+            "y": 5,
+            "t": "corner",
+            "rot": 0,
+            "sol": 3
+          },
+          {
+            "x": 3,
+            "y": 5,
+            "t": "empty"
+          },
+          {
+            "x": 4,
+            "y": 5,
+            "t": "empty"
+          },
+          {
+            "x": 5,
+            "y": 5,
+            "t": "empty"
+          },
+          {
+            "x": 6,
+            "y": 5,
+            "t": "corner",
+            "rot": 1,
+            "sol": 0
+          },
+          {
+            "x": 7,
+            "y": 5,
+            "t": "tee",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 8,
+            "y": 5,
+            "t": "corner",
+            "rot": 3,
+            "sol": 3
+          }
+        ],
+        "design": {
+          "source": {
+            "x": 0,
+            "y": 0
+          },
+          "targets": [
+            {
+              "x": 8,
+              "y": 2
+            },
+            {
+              "x": 0,
+              "y": 5
+            }
+          ],
+          "falseBranches": [
+            {
+              "path": [
+                {
+                  "x": 4,
+                  "y": 2
+                },
+                {
+                  "x": 5,
+                  "y": 2
+                },
+                {
+                  "x": 5,
+                  "y": 3
+                },
+                {
+                  "x": 6,
+                  "y": 3
+                },
+                {
+                  "x": 6,
+                  "y": 4
+                },
+                {
+                  "x": 6,
+                  "y": 5
+                },
+                {
+                  "x": 7,
+                  "y": 5
+                }
+              ],
+              "length": 6
+            },
+            {
+              "path": [
+                {
+                  "x": 0,
+                  "y": 3
+                },
+                {
+                  "x": 1,
+                  "y": 3
+                },
+                {
+                  "x": 2,
+                  "y": 3
+                },
+                {
+                  "x": 2,
+                  "y": 2
+                },
+                {
+                  "x": 1,
+                  "y": 2
+                },
+                {
+                  "x": 0,
+                  "y": 2
+                },
+                {
+                  "x": 0,
+                  "y": 1
+                }
+              ],
+              "length": 6
+            }
+          ],
+          "portals": [],
+          "portalPairCount": 0,
+          "cycles": [],
+          "cycleCount": 0,
+          "teeCount": 3,
+          "emptyCount": 6,
+          "wallCount": 2,
+          "geometry": "v3-independent-tree",
+          "v3EmptyPolicy": {
+            "mode": "auto",
+            "min": 4,
+            "max": 9,
+            "actual": 6
+          },
+          "quality": {
+            "difficulty": 83,
+            "interactionLoad": 73,
+            "readability": 68,
+            "kind": "heuristic-not-human-judgement"
+          }
+        },
+        "report": {
+          "solved": true,
+          "startSolved": false,
+          "targets": 2,
+          "cycles": 0,
+          "branchLengths": [
+            6,
+            6
+          ],
+          "scrambled": 28,
+          "rotatable": 43,
+          "emptyCount": 6,
+          "portalPairs": 0,
+          "emptyMode": "auto",
+          "metrics": {
+            "rotationsRequired": 27,
+            "rotatableTiles": 42,
+            "corners": 26,
+            "tees": 3,
+            "branchLengths": [
+              6,
+              6
+            ],
+            "signalPathLengths": [
+              15,
+              22
+            ],
+            "averageSignalPath": 18.5,
+            "longestSignalPath": 22,
+            "emptyCells": 6,
+            "walls": 2,
+            "density": 0.852,
+            "estimatedDifficulty": 83,
+            "interactionLoad": 73,
+            "readability": 68
+          },
+          "mechanicPlacements": {
+            "key": [
+              {
+                "x": 3,
+                "y": 1
+              }
+            ],
+            "hacker": [
+              {
+                "x": 4,
+                "y": 4
+              }
+            ],
+            "locked": [
+              {
+                "x": 0,
+                "y": 1
+              }
+            ]
+          },
+          "mechanics": [
+            "keys",
+            "locked",
+            "hackers"
+          ]
+        },
+        "validation": {
+          "valid": true,
+          "errors": [],
+          "warnings": [],
+          "stats": {
+            "sources": 1,
+            "targets": 2,
+            "walls": 2,
+            "empties": 6,
+            "portals": 0,
+            "cells": 54
+          }
+        }
+      }
+    },
+    {
+      "id": 30,
+      "variant": 2,
+      "seed": "NEON-LINK-V3-PLAYTEST-BASE-30|SESSION-0mf3cfm|V3|1|5|v3top|0|0",
+      "settings": {
+        "levelId": 30,
+        "cols": 9,
+        "rows": 6,
+        "targetCount": 2,
+        "sourceSide": "left",
+        "targetSides": [
+          "right",
+          "bottom"
+        ],
+        "emptyMode": "auto",
+        "emptyCount": null,
+        "emptyMin": null,
+        "emptyMax": null,
+        "wallCount": 3,
+        "falseBranchCount": 2,
+        "falseBranchLength": 5,
+        "scramblePercent": 66,
+        "seed": "NEON-V3",
+        "mechanics": [
+          "keys",
+          "locked",
+          "portals"
+        ],
+        "portalPairCount": 1,
+        "secondKeyPair": false,
+        "profile": {
+          "levelId": 30,
+          "group": "locked",
+          "groupName": "Заблокированные плитки",
+          "groupIndex": 5,
+          "introduction": false,
+          "introduces": [],
+          "unlockedMechanics": [
+            "junctions",
+            "walls",
+            "portals",
+            "keys",
+            "hackers",
+            "locked"
+          ],
+          "availableMechanics": [
+            "junctions",
+            "walls",
+            "portals",
+            "keys",
+            "hackers",
+            "locked"
+          ],
+          "finale": false,
+          "difficulty": {
+            "min": 62,
+            "max": 67,
+            "preferred": 65
+          },
+          "cadence": "full-puzzle",
+          "recommendedMechanics": [
+            "keys",
+            "locked",
+            "portals"
+          ],
+          "recommendedBoard": {
+            "cols": 8,
+            "rows": 5,
+            "targetCount": 2,
+            "wallCount": 1,
+            "falseBranchCount": 1,
+            "falseBranchLength": 3,
+            "scramblePercent": 70
+          },
+          "recommendedSecondKeyPair": false,
+          "generation": {
+            "candidateCount": 6,
+            "allowCycles": false,
+            "requireCleanTargets": true,
+            "emptyMode": "auto"
+          }
+        },
+        "allowedMechanics": [
+          "junctions",
+          "walls",
+          "portals",
+          "keys",
+          "hackers",
+          "locked"
+        ],
+        "portalsEnabled": true
+      },
+      "level": {
+        "id": 30,
+        "cols": 9,
+        "rows": 6,
+        "seed": "NEON-LINK-V3-PLAYTEST-BASE-30|SESSION-0mf3cfm|V3|1|5|v3top|0|0",
+        "tiles": [
+          {
+            "x": 0,
+            "y": 0,
+            "t": "source",
+            "endpointShape": "single",
+            "rot": 2,
+            "sol": 2
+          },
+          {
+            "x": 1,
+            "y": 0,
+            "t": "corner",
+            "rot": 0,
+            "sol": 1
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "t": "corner",
+            "rot": 3,
+            "sol": 2
+          },
+          {
+            "x": 3,
+            "y": 0,
+            "t": "corner",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 4,
+            "y": 0,
+            "t": "straight",
+            "rot": 1,
+            "sol": 0
+          },
+          {
+            "x": 5,
+            "y": 0,
+            "t": "straight",
+            "rot": 1,
+            "sol": 0
+          },
+          {
+            "x": 6,
+            "y": 0,
+            "t": "corner",
+            "rot": 3,
+            "sol": 2
+          },
+          {
+            "x": 7,
+            "y": 0,
+            "t": "corner",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 8,
+            "y": 0,
+            "t": "corner",
+            "rot": 2,
+            "sol": 2
+          },
+          {
+            "x": 0,
+            "y": 1,
+            "t": "tee",
+            "rot": 1,
+            "sol": 1,
+            "locked": true
+          },
+          {
+            "x": 1,
+            "y": 1,
+            "t": "corner",
+            "rot": 1,
+            "sol": 3
+          },
+          {
+            "x": 2,
+            "y": 1,
+            "t": "straight",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 3,
+            "y": 1,
+            "t": "corner",
+            "rot": 1,
+            "sol": 0
+          },
+          {
+            "x": 4,
+            "y": 1,
+            "t": "portal",
+            "portalId": "v3-portal-1",
+            "rot": 3,
+            "sol": 3
+          },
+          {
+            "x": 5,
+            "y": 1,
+            "t": "empty"
+          },
+          {
+            "x": 6,
+            "y": 1,
+            "t": "corner",
+            "rot": 3,
+            "sol": 0
+          },
+          {
+            "x": 7,
+            "y": 1,
+            "t": "corner",
+            "rot": 2,
+            "sol": 3
+          },
+          {
+            "x": 8,
+            "y": 1,
+            "t": "straight",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 0,
+            "y": 2,
+            "t": "straight",
+            "rot": 0,
+            "sol": 1
+          },
+          {
+            "x": 1,
+            "y": 2,
+            "t": "obstacle"
+          },
+          {
+            "x": 2,
+            "y": 2,
+            "t": "portal",
+            "portalId": "v3-portal-1",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 3,
+            "y": 2,
+            "t": "corner",
+            "rot": 3,
+            "sol": 1
+          },
+          {
+            "x": 4,
+            "y": 2,
+            "t": "straight",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 5,
+            "y": 2,
+            "t": "straight",
+            "rot": 3,
+            "sol": 0
+          },
+          {
+            "x": 6,
+            "y": 2,
+            "t": "tee",
+            "rot": 1,
+            "sol": 2
+          },
+          {
+            "x": 7,
+            "y": 2,
+            "t": "corner",
+            "rot": 2,
+            "sol": 2,
+            "decoyEnd": true
+          },
+          {
+            "x": 8,
+            "y": 2,
+            "t": "target",
+            "endpointShape": "single",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 0,
+            "y": 3,
+            "t": "straight",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 1,
+            "y": 3,
+            "t": "empty"
+          },
+          {
+            "x": 2,
+            "y": 3,
+            "t": "empty"
+          },
+          {
+            "x": 3,
+            "y": 3,
+            "t": "corner",
+            "rot": 0,
+            "sol": 0
+          },
+          {
+            "x": 4,
+            "y": 3,
+            "t": "corner",
+            "rot": 3,
+            "sol": 2
+          },
+          {
+            "x": 5,
+            "y": 3,
+            "t": "corner",
+            "rot": 0,
+            "sol": 1
+          },
+          {
+            "x": 6,
+            "y": 3,
+            "t": "corner",
+            "rot": 0,
+            "sol": 3
+          },
+          {
+            "x": 7,
+            "y": 3,
+            "t": "empty"
+          },
+          {
+            "x": 8,
+            "y": 3,
+            "t": "empty"
+          },
+          {
+            "x": 0,
+            "y": 4,
+            "t": "straight",
+            "rot": 2,
+            "sol": 1
+          },
+          {
+            "x": 1,
+            "y": 4,
+            "t": "corner",
+            "rot": 3,
+            "sol": 1
+          },
+          {
+            "x": 2,
+            "y": 4,
+            "t": "straight",
+            "rot": 0,
+            "sol": 0,
+            "over": {
+              "type": "hacker",
+              "keyId": 1
+            },
+            "keyId": 1
+          },
+          {
+            "x": 3,
+            "y": 4,
+            "t": "corner",
+            "rot": 0,
+            "sol": 2
+          },
+          {
+            "x": 4,
+            "y": 4,
+            "t": "stub",
+            "rot": 0,
+            "sol": 0,
+            "decoyEnd": true
+          },
+          {
+            "x": 5,
+            "y": 4,
+            "t": "straight",
+            "rot": 2,
+            "sol": 1
+          },
+          {
+            "x": 6,
+            "y": 4,
+            "t": "empty"
+          },
+          {
+            "x": 7,
+            "y": 4,
+            "t": "empty"
+          },
+          {
+            "x": 8,
+            "y": 4,
+            "t": "obstacle"
+          },
+          {
+            "x": 0,
+            "y": 5,
+            "t": "corner",
+            "rot": 2,
+            "sol": 0,
+            "over": {
+              "type": "key",
+              "keyId": 1
+            },
+            "keyId": 1
+          },
+          {
+            "x": 1,
+            "y": 5,
+            "t": "corner",
+            "rot": 3,
+            "sol": 3
+          },
+          {
+            "x": 2,
+            "y": 5,
+            "t": "target",
+            "endpointShape": "single",
+            "rot": 1,
+            "sol": 1
+          },
+          {
+            "x": 3,
+            "y": 5,
+            "t": "tee",
+            "rot": 1,
+            "sol": 0
+          },
+          {
+            "x": 4,
+            "y": 5,
+            "t": "straight",
+            "rot": 3,
+            "sol": 0
+          },
+          {
+            "x": 5,
+            "y": 5,
+            "t": "corner",
+            "rot": 3,
+            "sol": 3
+          },
+          {
+            "x": 6,
+            "y": 5,
+            "t": "empty"
+          },
+          {
+            "x": 7,
+            "y": 5,
+            "t": "obstacle"
+          },
+          {
+            "x": 8,
+            "y": 5,
+            "t": "empty"
+          }
+        ],
+        "design": {
+          "source": {
+            "x": 0,
+            "y": 0
+          },
+          "targets": [
+            {
+              "x": 8,
+              "y": 2
+            },
+            {
+              "x": 2,
+              "y": 5
+            }
+          ],
+          "falseBranches": [
+            {
+              "path": [
+                {
+                  "x": 7,
+                  "y": 2
+                },
+                {
+                  "x": 6,
+                  "y": 2
+                },
+                {
+                  "x": 6,
+                  "y": 3
+                },
+                {
+                  "x": 5,
+                  "y": 3
+                },
+                {
+                  "x": 5,
+                  "y": 4
+                },
+                {
+                  "x": 5,
+                  "y": 5
+                },
+                {
+                  "x": 4,
+                  "y": 5
+                },
+                {
+                  "x": 3,
+                  "y": 5
+                }
+              ],
+              "length": 7
+            },
+            {
+              "path": [
+                {
+                  "x": 4,
+                  "y": 4
+                },
+                {
+                  "x": 4,
+                  "y": 3
+                },
+                {
+                  "x": 3,
+                  "y": 3
+                },
+                {
+                  "x": 3,
+                  "y": 2
+                },
+                {
+                  "x": 4,
+                  "y": 2
+                },
+                {
+                  "x": 5,
+                  "y": 2
+                },
+                {
+                  "x": 6,
+                  "y": 2
+                }
+              ],
+              "length": 6
+            }
+          ],
+          "portals": [
+            {
+              "id": "v3-portal-1",
+              "a": {
+                "x": 2,
+                "y": 1
+              },
+              "b": {
+                "x": 3,
+                "y": 1
+              },
+              "ends": [
+                {
+                  "x": 2,
+                  "y": 2
+                },
+                {
+                  "x": 4,
+                  "y": 1
+                }
+              ],
+              "distance": 3
+            }
+          ],
+          "portalPairCount": 1,
+          "cycles": [],
+          "cycleCount": 0,
+          "teeCount": 3,
+          "emptyCount": 9,
+          "wallCount": 3,
+          "geometry": "v3-independent-tree-with-virtual-portals",
+          "v3EmptyPolicy": {
+            "mode": "auto",
+            "min": 4,
+            "max": 9,
+            "actual": 9
+          },
+          "quality": {
+            "difficulty": 76,
+            "interactionLoad": 66,
+            "readability": 70,
+            "kind": "heuristic-not-human-judgement"
+          }
+        },
+        "report": {
+          "solved": true,
+          "startSolved": false,
+          "targets": 2,
+          "cycles": 0,
+          "branchLengths": [
+            7,
+            6
+          ],
+          "scrambled": 24,
+          "rotatable": 37,
+          "emptyCount": 9,
+          "portalPairs": 1,
+          "emptyMode": "auto",
+          "metrics": {
+            "rotationsRequired": 24,
+            "rotatableTiles": 36,
+            "corners": 21,
+            "tees": 3,
+            "branchLengths": [
+              7,
+              6
+            ],
+            "signalPathLengths": [
+              11,
+              18
+            ],
+            "averageSignalPath": 14.5,
+            "longestSignalPath": 18,
+            "emptyCells": 9,
+            "walls": 3,
+            "density": 0.778,
+            "estimatedDifficulty": 76,
+            "interactionLoad": 66,
+            "readability": 70
+          },
+          "mechanicPlacements": {
+            "key": [
+              {
+                "x": 0,
+                "y": 5
+              }
+            ],
+            "hacker": [
+              {
+                "x": 2,
+                "y": 4
+              }
+            ],
+            "locked": [
+              {
+                "x": 0,
+                "y": 1
+              }
+            ]
+          },
+          "mechanics": [
+            "keys",
+            "locked",
+            "portals",
+            "hackers"
+          ]
+        },
+        "validation": {
+          "valid": true,
+          "errors": [],
+          "warnings": [],
+          "stats": {
+            "sources": 1,
+            "targets": 2,
+            "walls": 3,
+            "empties": 9,
+            "portals": 2,
+            "cells": 54
+          }
+        }
+      }
+    }
+  ]
+}
