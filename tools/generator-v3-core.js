@@ -207,7 +207,7 @@ function candidateMechanicPlacement(level,mechanicOptions={}){
   const candidates=paths.flatMap(p=>choose(p));
   const t=candidates.find(t=>!occupied.has(coord(t.x,t.y)));
   if(!t)throw Error('Не найдено свободной плитки для Locked.');
-  Object.assign(t,window.NL_GENERATOR_V3_MECHANICS.setLocked(t,true));occupied.add(coord(t.x,t.y));placed.locked=[{x:t.x,y:t.y}];
+  Object.assign(t,window.NL_GENERATOR_V3_MECHANICS.setLocked(t,true));t.rot=t.sol;occupied.add(coord(t.x,t.y));placed.locked=[{x:t.x,y:t.y}];
  }
  if(opts.switchGate){
   const p=paths[0],gateCandidates=choose(p);
