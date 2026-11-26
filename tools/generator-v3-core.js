@@ -190,7 +190,13 @@ function candidateMechanicPlacement(level,mechanicOptions={}){
    occupied.add(coord(h.x,h.y));placed.hacker=[{x:h.x,y:h.y}];
   }
  }
- if(opts.virus||opts.antivirus){
+ if(opts.virus&&opts.antivirus&&base.design&&base.design.virusChoiceRoutes){
+  const v=byCoord.get(coord(base.design.virusChoiceRoutes.virus.x,base.design.virusChoiceRoutes.virus.y)),a=byCoord.get(coord(base.design.virusChoiceRoutes.antivirus.x,base.design.virusChoiceRoutes.antivirus.y));
+  if(!v||!a||!['straight','corner','tee'].includes(v.t)||!['straight','corner','tee'].includes(a.t))throw Error('V3 virus choice: не найдены плитки для Virus/Antivirus.');
+  Object.assign(v,window.NL_GENERATOR_V3_MECHANICS.applyOverlay(v,'virus'));occupied.add(coord(v.x,v.y));placed.virus=[{x:v.x,y:v.y}];
+  Object.assign(a,window.NL_GENERATOR_V3_MECHANICS.applyOverlay(a,'antivirus'));occupied.add(coord(a.x,a.y));placed.antivirus=[{x:a.x,y:a.y}];
+ }
+ if((opts.virus||opts.antivirus)&&!(opts.virus&&opts.antivirus&&base.design&&base.design.virusChoiceRoutes)){
   const p=paths[0],virusCandidates=choose(p);
   if(opts.virus){
    let v=null;
@@ -388,7 +394,7 @@ function generateBatch(input,seed,count=4){
     candidate.report.mechanicPlacements=placed.placements;
     candidate.report.mechanics=[...requested];
    }
-   const duplicateThreshold=settings.choice?0.95:0.82;
+   const duplicateThreshold=settings.virusBypass?0.98:(settings.choice?0.95:0.82);
    const duplicateOf=variants.findIndex(existing=>structuralSimilarity(existing,candidate)>=duplicateThreshold);
    if(duplicateOf>=0)throw Error('Кандидат структурно слишком похож на вариант '+(duplicateOf+1)+' (сходство '+Math.round(structuralSimilarity(variants[duplicateOf],candidate)*100)+'%). Повторная генерация.');
   }catch(e){lastError=e;candidate=null;}
@@ -397,7 +403,7 @@ function generateBatch(input,seed,count=4){
   else variants.push(candidate);
  }
  if(variants.length!==count)throw Error('V3 создал '+variants.length+' из '+count+' требуемых вариантов. '+errors.join(' '));
- return {seed:root,settings,variants,selection:{method:'Seeded V3 topology + mechanic placement + structural duplicate rejection',diversityThreshold:settings.choice?0.95:0.82,maxCandidateAttempts:36,emptyPolicy:emptyBounds(settings),targetSidesStrict:!!settings.targetSides}};
+ return {seed:root,settings,variants,selection:{method:'Seeded V3 topology + mechanic placement + structural duplicate rejection',diversityThreshold:settings.virusBypass?0.98:(settings.choice?0.95:0.82),maxCandidateAttempts:36,emptyPolicy:emptyBounds(settings),targetSidesStrict:!!settings.targetSides}};
 
 }
 function generateCampaign(levelIds=Array.from({length:50},(_,i)=>i+1),seed='NEON-CAMPAIGN',count=6,overridesByLevel={}){
