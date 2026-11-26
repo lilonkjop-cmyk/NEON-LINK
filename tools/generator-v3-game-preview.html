@@ -106,12 +106,12 @@ function generateCampaignBatch(id){
  const settings=campaignSettings(id)||{...profile.recommendedBoard,sourceSide:'left',targetSides:['right','bottom'],mechanics:profile.recommendedMechanics.slice()};
  // 26–30 need two independent key/hacker pairs. Retry deterministic batches if a topology
  // does not provide enough room on the second route; never weaken the mechanic checks.
- const needsSecondPair=id>=31&&settings.mechanics.includes('keys');
+ const needsSecondPair=false; // The V3 core now builds keyId:2 inside the shared Key/Hacker topology.
  for(let attempt=0;attempt<(id>=22?16:1);attempt++){
   const seed='NEON-LINK-V3-PLAYTEST-BASE-'+id+(attempt?'|PAIR-2-TRY-'+attempt:'');
   try{
    const batch=NL_GENERATOR_V3_CORE.generateCampaignLevel(id,seed,4,settings);
-   if(needsSecondPair)batch.variants=batch.variants.map(addSecondKeyPair);
+   // KeyId 2 is built and validated by generator-v3-core.js for levels 31+.
    return batch;
   }catch(e){if(attempt===(id>=26?15:0))throw e;}
  }
