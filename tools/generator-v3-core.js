@@ -52,7 +52,7 @@ function buildKeyHackerChoice(level,options={}){
  const tiles=Array.from({length:cols*rows},(_,i)=>({x:i%cols,y:Math.floor(i/cols),t:'empty'})),map=new Map(tiles.map(t=>[coord(t.x,t.y),t]));
  const put=(x,y,o)=>Object.assign(map.get(coord(x,y)),o),base={straight:[1,3],corner:[0,1],tee:[0,1,3],stub:[0]};
  const rotateFor=(type,dirs)=>{for(let rot=0;rot<4;rot++){const openings=base[type].map(d=>(d+rot)%4);if(openings.length===dirs.length&&dirs.every(d=>openings.includes(d)))return rot;}throw Error('Не удалось ориентировать '+type+'.');};
- const edges=new Map(),add=(a,b)=>{const k=coord(a.x,a.y);if(!edges.has(k))edges.set(k,[]);edges.get(k).push(b);},connect=(a,b)=>{add(a,b);add(b,a);},p=(x,y)=>({x,y:rows-1-y});
+ const edges=new Map(),add=(a,b)=>{const k=coord(a.x,a.y);if(!edges.has(k))edges.set(k,[]);edges.get(k).push(b);},connect=(a,b)=>{add(a,b);add(b,a);},p=(x,y)=>({x,y:rows-1-y});const direction=(from,to)=>to.x>from.x?1:to.x<from.x?3:to.y>from.y?2:0;
  const source=p(0,3),teeA=p(1,3),teeB=p(2,3),key1=p(3,1),teeKey=p(4,1),choice=p(6,2),hacker1=p(7,2);
  const hacker2=secondPair?(cols>=9?p(8,2):p(7,4)):null;
  const targetMain=secondPair?(cols>=9?p(8,3):p(7,5)):(cols>=9?p(cols-1,2):p(7,3));
@@ -66,14 +66,15 @@ function buildKeyHackerChoice(level,options={}){
  const falseBranchCount=Number.isInteger(options.falseBranchCount)?options.falseBranchCount:2;
  const branchB=[p(6,3),p(6,4),p(5,4),p(4,4)];if(falseBranchCount>=2)for(let i=1;i<branchB.length;i++)connect(branchB[i-1],branchB[i]);
  for(const [k,neighbors] of edges){const [x,y]=k.split(',').map(Number),tile=map.get(k),dirs=neighbors.map(n=>n.x>x?1:n.x<x?3:n.y>y?2:0),type=dirs.length===3?'tee':dirs.length===2?(dirs[0]%2===dirs[1]%2?'straight':'corner'):'stub';tile.t=type;tile.sol=rotateFor(type,dirs);tile.rot=tile.sol;}
- put(source.x,source.y,{t:'source',endpointShape:'single',sol:1,rot:1});
- put(targetSide.x,targetSide.y,{t:'target',endpointShape:'single',sol:0,rot:0});
- put(targetMain.x,targetMain.y,{t:'target',endpointShape:'single',sol:secondPair&&cols>=9?0:secondPair?0:cols>=9?3:0,rot:secondPair&&cols>=9?0:secondPair?0:cols>=9?3:0});
+ put(source.x,source.y,{t:'source',endpointShape:'single',sol:direction(source,teeA),rot:direction(source,teeA)});
+ const sideApproach=rows>=6?lockedCell:teeA,mainApproach=main[main.length-2],sidePort=direction(targetSide,sideApproach),mainPort=direction(targetMain,mainApproach);
+ put(targetSide.x,targetSide.y,{t:'target',endpointShape:'single',sol:sidePort,rot:sidePort});
+ put(targetMain.x,targetMain.y,{t:'target',endpointShape:'single',sol:mainPort,rot:mainPort});
  Object.assign(map.get(coord(key1.x,key1.y)),window.NL_GENERATOR_V3_MECHANICS.applyOverlay(map.get(coord(key1.x,key1.y)),'key',{keyId:1}));
  Object.assign(map.get(coord(hacker1.x,hacker1.y)),window.NL_GENERATOR_V3_MECHANICS.applyOverlay(map.get(coord(hacker1.x,hacker1.y)),'hacker',{keyId:1}));
  if(secondPair){Object.assign(map.get(coord(teeB.x,teeB.y)),window.NL_GENERATOR_V3_MECHANICS.applyOverlay(map.get(coord(teeB.x,teeB.y)),'key',{keyId:2}));Object.assign(map.get(coord(hacker2.x,hacker2.y)),window.NL_GENERATOR_V3_MECHANICS.applyOverlay(map.get(coord(hacker2.x,hacker2.y)),'hacker',{keyId:2}));}
  if(options.virus){const virusPoint=p(2,2),antivirusPoint=p(3,2),virusTile=map.get(coord(virusPoint.x,virusPoint.y)),antivirusTile=map.get(coord(antivirusPoint.x,antivirusPoint.y));Object.assign(virusTile,window.NL_GENERATOR_V3_MECHANICS.applyOverlay(virusTile,'virus'));Object.assign(antivirusTile,window.NL_GENERATOR_V3_MECHANICS.applyOverlay(antivirusTile,'antivirus'));}
- const e=map.get(coord(choice.x,choice.y));e.t='corner';const direction=(from,to)=>to.x>from.x?1:to.x<from.x?3:to.y>from.y?2:0;const keyApproach=main[main.indexOf(choice)-1],decoyApproach=decoy[decoy.length-2],hackerApproach=hacker1;e.sol=rotateFor('corner',[direction(choice,keyApproach),direction(choice,hackerApproach)]);e.rot=rotateFor('corner',[direction(choice,decoyApproach),direction(choice,hackerApproach)]);
+ const e=map.get(coord(choice.x,choice.y));e.t='corner';const keyApproach=main[main.indexOf(choice)-1],decoyApproach=decoy[decoy.length-2],hackerApproach=hacker1;e.sol=rotateFor('corner',[direction(choice,keyApproach),direction(choice,hackerApproach)]);e.rot=rotateFor('corner',[direction(choice,decoyApproach),direction(choice,hackerApproach)]);
  const portalCount=options.portalPairCount||0,portalPairs=[];
  if(portalCount>=1){const pa=p(3,3),pb=p(5,3);Object.assign(map.get(coord(pa.x,pa.y)),{t:'portal',portalId:'v3-choice-decoy',rot:3,sol:3});Object.assign(map.get(coord(pb.x,pb.y)),{t:'portal',portalId:'v3-choice-decoy',rot:1,sol:1});portalPairs.push({id:'v3-choice-decoy',a:pa,b:pb,role:'decoy'});}
  if(portalCount>=2){const pa2=p(4,0),pb2=p(2,0),clear=p(3,0),stub=p(1,0);Object.assign(map.get(coord(pa2.x,pa2.y)),{t:'portal',portalId:'v3-choice-false',rot:2,sol:2});Object.assign(map.get(coord(pb2.x,pb2.y)),{t:'portal',portalId:'v3-choice-false',rot:3,sol:3});map.get(coord(clear.x,clear.y)).t='empty';Object.assign(map.get(coord(stub.x,stub.y)),{t:'stub',sol:1,rot:1});portalPairs.push({id:'v3-choice-false',a:pa2,b:pb2,role:'false-branch'});}
