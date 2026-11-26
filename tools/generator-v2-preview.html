@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEON LINK — просмотр генератора V2</title>
+<style>
+:root{color-scheme:dark;--bg:#050d18;--panel:#0b1a2b;--line:#23445f;--text:#d9efff;--muted:#8eabc2;--cyan:#48dcff;--green:#65ffc0;--pink:#ff78b7}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#12304b 0,transparent 55%),var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;padding:20px}
+main{max-width:1200px;margin:auto}h1{font-size:clamp(24px,4vw,34px);margin:0;color:var(--cyan);letter-spacing:.04em}p{color:var(--muted)}.intro{margin:5px 0 18px}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:18px 0}
+label{color:var(--muted)}input{background:#061321;border:1px solid var(--line);border-radius:8px;padding:9px 10px;color:var(--text);min-width:150px}
+button{border:1px solid #34718d;background:#10304a;color:#dff8ff;padding:9px 14px;border-radius:9px;font-weight:650;cursor:pointer}button:hover{background:#174361}button:disabled{opacity:.5;cursor:wait}.status{margin-left:auto;color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{min-width:0;background:linear-gradient(145deg,#0c1e31,#081525);border:1px solid var(--line);border-radius:14px;padding:13px;box-shadow:0 8px 24px #0003}
+.cardhead{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:9px}.card h2{font-size:17px;margin:0;color:#f1fbff}.seed{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.boardwrap{width:100%;overflow:hidden;background:#06111e;border:1px solid #1a3b55;border-radius:10px;padding:7px}
+svg.board{display:block;width:100%;height:auto;max-height:360px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;color:var(--muted);font-size:12px}.pill{border:1px solid #294b66;border-radius:20px;padding:3px 8px;background:#0a1a2a}
+.cardfoot{display:flex;justify-content:space-between;gap:8px;align-items:center}.cardfoot small{color:var(--muted)}.mode{font-size:12px;padding:7px 10px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin:16px 2px;color:var(--muted);font-size:12px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+#error{display:none;color:#ff9aaa;background:#351321;border:1px solid #853c59;border-radius:10px;padding:12px;margin:12px 0;white-space:pre-wrap}
+.note{font-size:12px;color:#7796ae;margin-top:16px}
+@media(max-width:760px){body{padding:12px}.grid{grid-template-columns:1fr}.status{width:100%;margin-left:0}.toolbar{align-items:stretch}.toolbar button{flex:1}}
+</style>
+</head>
+<body><main>
+<h1>NEON LINK · GRAPH GENERATOR V2</h1>
+<p class="intro">Визуальный просмотр шести головоломок. Это отдельный инструмент: он не меняет игру, уровни или старый конструктор.</p>
+<div class="toolbar">
+<label for="profile">Профиль уровня</label><select id="profile" style="background:#061321;border:1px solid var(--line);border-radius:8px;padding:9px 10px;color:var(--text)"><option value="11">Уровень 11</option><option value="12">Уровень 12</option><option value="13">Уровень 13</option><option value="14">Уровень 14</option><option value="15">Уровень 15</option><option value="16">Уровень 16 · портал</option><option value="17">Уровень 17 · ложный выход</option><option value="18">Уровень 18 · практика</option><option value="19">Уровень 19 · две пары</option><option value="20">Уровень 20 · мини-босс</option></select><label for="seed">Seed набора</label><input id="seed" value="NEON11-CANDIDATES-1" maxlength="60">
+<button id="generate">Сгенерировать 6 вариантов</button><button id="newBatch" title="Создать новый Seed и сразу сгенерировать набор">↻ Новый набор</button>
+<span class="status" id="status">Готов к генерации</span>
+</div>
+<div id="error"></div>
+<div class="legend">
+<span><i class="dot" style="background:#49dcff"></i>Wi-Fi</span>
+<span><i class="dot" style="background:#65ffc0"></i>Получатель</span>
+
+<span>Кнопка на карточке переключает стартовую раскладку и решение.</span>
+</div>
+<section class="grid" id="cards"></section>
+
+<p><a href="generator-v2-tests.html" style="color:#56dfff">Открыть технические тесты V2 →</a></p>
+</main>
+<script src="sim-core.js"></script>
+<script src="generator-v2-core.js"></script><script src="generator-v2-scoring.js"></script>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id),cards=$('cards'),status=$('status'),error=$('error');
+const DIR=NL_CORE_SIM.DIR;
+const DX=NL_CORE_SIM.DX,DY=NL_CORE_SIM.DY;
+const colors={wire:'#49dcff',solution:'#65ffc0',cross:'#49dcff',stub:'#ff9dca',source:'#49dcff',target:'#65ffc0',obstacle:'#52677b',portal:['#43cfff','#69f0a8']};
+let variants=[];
+function dirs(tile){return NL_CORE_SIM.openings(tile);}
+function line(x1,y1,x2,y2,color,width=4){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+color+'" stroke-width="'+width+'" stroke-linecap="round" />';}
+function renderBoard(level,solved){
+ const c=level.cols,r=level.rows,cell=54,pad=5,w=c*cell+pad*2,h=r*cell+pad*2;
+ const map=new Map(level.tiles.map(t=>[t.x+','+t.y,t]));
+ let out='<svg class="board" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Поле '+c+' на '+r+'">';
+ for(let y=0;y<r;y++)for(let x=0;x<c;x++){
+  const t=map.get(x+','+y)||{t:'empty'},cx=pad+x*cell+cell/2,cy=pad+y*cell+cell/2;
+  const x0=pad+x*cell+3,y0=pad+y*cell+3;
+  out+='<rect x="'+x0+'" y="'+y0+'" width="'+(cell-6)+'" height="'+(cell-6)+'" rx="8" fill="#0a1b2b" stroke="#17364d" stroke-width="1"/>';
+  if(t.t==='obstacle'){out+='<rect x="'+(cx-10)+'" y="'+(cy-10)+'" width="20" height="20" rx="4" fill="'+colors.obstacle+'"/><path d="M '+(cx-7)+' '+(cy-7)+' L '+(cx+7)+' '+(cy+7)+' M '+(cx+7)+' '+(cy-7)+' L '+(cx-7)+' '+(cy+7)+'" stroke="#172c40" stroke-width="2"/>';continue;}
+  if(t.t==='empty')continue;
+  const rot=solved?(Number.isInteger(t.sol)?t.sol:t.rot):t.rot;
+  const current={...t,rot},ds=dirs(current),isCross=t.t==='cross';
+  let wireColor=solved?colors.solution:colors.wire;
+  if(t.t==='stub')wireColor=colors.stub;
+  // Independent straight channels for a cross: render as two separate lines.
+  if(isCross){
+   const pairs=[[0,2],[1,3]];
+   for(const pair of pairs){if(pair.every(d=>ds.includes(d))){out+=line(cx+DX[pair[0]]*19,cy+DY[pair[0]]*19,cx+DX[pair[1]]*19,cy+DY[pair[1]]*19,wireColor,4);}}
+  }else{
+   for(const d of ds)out+=line(cx,cy,cx+DX[d]*21,cy+DY[d]*21,wireColor, t.t==='stub'?3:4);
+   if(ds.length>1)out+='<circle cx="'+cx+'" cy="'+cy+'" r="3.5" fill="'+wireColor+'"/>';
+  }
+  if(t.t==='portal'){const pairIndex=String(t.portalId||'').endsWith('2')?1:0,color=colors.portal[pairIndex];out+='<circle cx="'+cx+'" cy="'+cy+'" r="15" fill="#071827" stroke="'+color+'" stroke-width="4"/><circle cx="'+cx+'" cy="'+cy+'" r="9" fill="none" stroke="'+color+'" stroke-width="1.5" stroke-dasharray="3 3"/><text x="'+cx+'" y="'+(cy+4)+'" text-anchor="middle" font-size="11" font-weight="700" fill="'+color+'">'+(pairIndex+1)+'</text>'; }else if(t.t==='source'){
+   out+='<circle cx="'+cx+'" cy="'+cy+'" r="10" fill="#0c3850" stroke="'+colors.source+'" stroke-width="2.5"/><circle cx="'+cx+'" cy="'+cy+'" r="3" fill="'+colors.source+'"/>';
+  }else if(t.t==='target'){
+   out+='<circle cx="'+cx+'" cy="'+cy+'" r="10" fill="#103c32" stroke="'+colors.target+'" stroke-width="2.5"/><circle cx="'+cx+'" cy="'+cy+'" r="4" fill="'+colors.target+'"/>';
+  }else if(t.t==='cross'){
+   out+='<circle cx="'+cx+'" cy="'+cy+'" r="5" fill="#102b30" stroke="'+wireColor+'" stroke-width="1.5"/>';
+  }else if(t.t==='tee'||t.t==='corner'||t.t==='straight'){
+   out+='<circle cx="'+cx+'" cy="'+cy+'" r="3" fill="'+wireColor+'"/>';
+  }
+ }
+ out+='</svg>';return out;
+}
+function card(level,index){
+ const analysis=NL_GENERATOR_V2_SCORING.analyze(level);
+ const solvedState={...level,tiles:level.tiles.map(t=>({...t,rot:Number.isInteger(t.sol)?t.sol:t.rot}))};
+ const solvedOk=NL_CORE_SIM.simulate(solvedState).won;
+ const el=document.createElement('article');el.className='card';
+ el.innerHTML='<div class="cardhead"><h2>Вариант '+(index+1)+'</h2><span class="seed">seed: '+level.seed+'</span></div>'+
+ '<div class="boardwrap">'+renderBoard(level,false)+'</div>'+
+ '<div class="meta"><span class="pill">Сложность: '+analysis.score+'/100 · '+analysis.fit+'</span><span class="pill">'+level.cols+' × '+level.rows+'</span><span class="pill">Получатели: '+({ 'same-side':'одна сторона', 'adjacent':'соседние стороны', 'opposite':'противоположные стороны', 'mixed':'разные стороны' }[level.design.targetLayout]||level.design.targetLayout)+'</span><span class="pill">Расстояние: '+(level.design.targetSpacing??'—')+'</span><span class="pill">циклы в активной сети: '+analysis.metrics.cycleCount+'</span><span class="pill">пути к получателям: '+analysis.metrics.pathCounts.join(' / ')+'</span><span class="pill">ветки независимы: '+(analysis.metrics.targetsIndependent?'да':'нет')+'</span><span class="pill">ложные ветки: '+level.design.falseBranches.length+'</span><span class="pill">тройники: '+level.design.teeCount+'</span></div>'+
+ '<div class="cardfoot"><small class="check">'+(analysis.validTopology?'✓ Топология проверена':'⚠ Ошибка топологии')+' · '+(solvedOk?'решение подтверждено симулятором':'решение не подтверждено')+(analysis.warnings.length?'<br>⚠ '+analysis.warnings.join(' '):'')+'</small><button class="mode">Показать решение</button></div>';
+ let solved=false;const board=el.querySelector('.boardwrap'),btn=el.querySelector('button');
+ btn.addEventListener('click',()=>{solved=!solved;board.innerHTML=renderBoard(level,solved);btn.textContent=solved?'Показать старт':'Показать решение';});
+ return el;
+}
+function generate(){
+ $('generate').disabled=true;error.style.display='none';cards.innerHTML='';status.textContent='Генерирую…';
+ try{
+  const seed=$('seed').value.trim()||'NEON-V2-PREVIEW';
+  const levelId=Number($('profile').value),profile=NL_GENERATOR_V2_SCORING.getProfile(levelId);
+  const settings={...profile.settings,levelId,seed};
+  const batch=NL_GENERATOR_V2.generateBatch(settings,seed,6);variants=batch.variants;
+  variants.forEach((v,i)=>cards.appendChild(card(v,i)));
+  status.textContent='Уровень '+levelId+': 6 из 6 вариантов · цель '+profile.targetMin+'–'+profile.targetMax+'/100';
+ }catch(e){error.textContent='Не удалось сгенерировать набор.\n'+(e&&e.message?e.message:String(e));error.style.display='block';status.textContent='Ошибка генерации';}
+ finally{$('generate').disabled=false;}
+}
+function generateNewBatch(){
+ const bytes=new Uint32Array(2);
+ if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(bytes);
+ else {bytes[0]=Date.now()>>>0;bytes[1]=Math.floor(Math.random()*0xffffffff);}
+ $('seed').value='NEON-'+bytes[0].toString(36).toUpperCase()+'-'+bytes[1].toString(36).toUpperCase();
+ generate();
+}
+$('generate').addEventListener('click',generate);
+$('newBatch').addEventListener('click',generateNewBatch);
+$('profile').addEventListener('change',generate);
+generate();
+})();
+</script>
+</body></html>

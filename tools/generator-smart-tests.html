@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEON LINK — smart generator tests</title>
+<style>body{margin:0;padding:22px;background:#06101d;color:#d6ecff;font:14px/1.45 system-ui}h1{color:#42dfff}#summary{padding:12px;border:1px solid #31516c;border-radius:8px;margin:14px 0}table{border-collapse:collapse;width:100%}td,th{border:1px solid #294761;padding:8px;text-align:left}.pass{color:#63ffc1}.fail{color:#ff8295}</style></head>
+<body><h1>NEON LINK · Smart generator tests</h1><p>Проверка оценки сложности, повторяемости и разнообразия кандидатов. Базовый генератор остаётся отдельным.</p><div id="summary">Выполняю…</div><table><thead><tr><th>Проверка</th><th>Ожидание</th><th>Факт</th><th>Результат</th></tr></thead><tbody id="rows"></tbody></table>
+<script src="sim-core.js"></script><script src="generator-core.js"></script><script src="generator-smart.js"></script>
+<script>
+(()=>{const rows=document.querySelector('#rows'),summary=document.querySelector('#summary'),results=[];
+function check(name,expected,actual){const ok=expected===actual;results.push(ok);const tr=document.createElement('tr');for(const v of [name,String(expected),String(actual),ok?'PASS':'FAIL']){const td=document.createElement('td');td.textContent=v;if(v==='PASS')td.className='pass';if(v==='FAIL')td.className='fail';tr.appendChild(td)}rows.appendChild(tr);}
+const settings=(overrides={})=>({levelId:11,seed:'SMART-TEST',cols:6,rows:5,targetCount:2,sourceSide:'random',sourcePosition:null,targetSides:['right','bottom'],targetPositions:[null,null],sourceShape:'auto',targetShapes:['auto','auto'],emptyCount:2,wallCount:0,teeCount:1,crossCount:0,falseBranchCount:0,falseBranchLength:3,scramblePercent:55,...overrides});
+const s=settings(),a=NL_GENERATOR_SMART.generateBatch(s,s.seed,4),b=NL_GENERATOR_SMART.generateBatch(s,s.seed,4);
+check('Returns requested number of variants',4,a.variants.length);
+check('Same seed reproduces selected variants',JSON.stringify(a.variants)===JSON.stringify(b.variants),true);
+check('Candidate pool is larger than displayed batch',true,a.selection.sampled>a.variants.length);
+check('All selected variants have quality scores',true,a.variants.every(v=>Number.isFinite(v.quality?.score)));
+check('Quality scores stay in 0–100',true,a.variants.every(v=>v.quality.score>=0&&v.quality.score<=100));
+check('All selected levels remain solvable',true,a.variants.every(v=>{const solved={...v,tiles:v.tiles.map(t=>({...t,rot:t.sol??t.rot}))};return NL_CORE_SIM.simulate(solved).won;}));
+check('All selected variants have distinct seeds',4,new Set(a.variants.map(v=>v.seed)).size);
+check('Difficulty target increases from 11 to 15',true,NL_GENERATOR_SMART.difficultyTarget(15)>NL_GENERATOR_SMART.difficultyTarget(11));
+check('Difficulty target is monotonic across 11–15',true,[11,12,13,14].every(n=>NL_GENERATOR_SMART.difficultyTarget(n)<NL_GENERATOR_SMART.difficultyTarget(n+1)));
+check('Similarity of a layout with itself is 1',1,NL_GENERATOR_SMART.similarity(a.variants[0],a.variants[0]));
+check('Quality contains route and branch metrics',true,'routeCells' in a.variants[0].quality.metrics&&'branchCount' in a.variants[0].quality.metrics);
+check('Rejects more than six requested variants',true,(()=>{try{NL_GENERATOR_SMART.generateBatch(s,s.seed,7);return false;}catch(e){return true;}})());
+const failed=results.filter(v=>!v).length;summary.textContent=(failed?'FAILED: ':'PASSED: ')+(results.length-failed)+' / '+results.length+' checks';summary.className=failed?'fail':'pass';
+})();
+</script></body></html>
