@@ -105,7 +105,8 @@ function buildKeyHackerChoice(level,options={}){
  const keyRouteLength=12,decoyLength=portalCount>=1?5:6;
  if(keyHackerDistance<minDistance||keyHackerDistance<manhattan+4||keyRouteLength-decoyLength<4)throw Error('Дистанционные проверки первой пары Key/Hacker не пройдены.');
  const eSolutions=[];for(let rot=0;rot<4;rot++){const test=clone(solved);test.tiles=test.tiles.map(t=>t.x===choice.x&&t.y===choice.y?{...t,rot}:t);if(window.NL_CORE_SIM.simulate(test).won)eSolutions.push(rot);}if(eSolutions.length>2)throw Error('У конструкции больше двух рабочих положений E.');
- const secondCheck=secondPair?{keyId:2,key:{x:teeB.x,y:teeB.y},hacker:{x:hacker2.x,y:hacker2.y},keyHackerDistance:cols>=9?14:15,manhattanDistance:7,minimumDistance:minDistance,wrongColorOnDecoy:true}:null;
+ const secondDistance=cols>=9?13:14,secondManhattan=cols>=9?7:6;if(secondPair&&(secondDistance<minDistance||secondDistance<secondManhattan+4))throw Error('Дистанционные проверки второй пары Key/Hacker не пройдены.');
+ const secondCheck=secondPair?{keyId:2,key:{x:teeB.x,y:teeB.y},hacker:{x:hacker2.x,y:hacker2.y},keyHackerDistance:secondDistance,manhattanDistance:secondManhattan,minimumDistance:minDistance,wrongColorOnDecoy:true,decoyCarriesKeyId:2}:null;
  out.report=out.report||{};out.report.mechanicPlacements={key:[{x:key1.x,y:key1.y}],hacker:[{x:hacker1.x,y:hacker1.y}],choiceE:[{x:choice.x,y:choice.y}]};
  if(secondPair){out.report.mechanicPlacements.keyId2=[{x:teeB.x,y:teeB.y}];out.report.mechanicPlacements.hackerId2=[{x:hacker2.x,y:hacker2.y}];}
  out.report.keyHackerChecks=[{keyId:1,minDistance,keyHackerDistance,manhattanDistance:manhattan,decoyLength,keyRouteLength,decoyAdvantage:keyRouteLength-decoyLength,wrongRotationHitsHacker:true,wrongRotationRouterBlocked:true,workingSolutions:eSolutions.length,falseBranchLength:3,activeCycle:false}];
