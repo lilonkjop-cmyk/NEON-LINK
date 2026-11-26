@@ -193,7 +193,19 @@ function candidateMechanicPlacement(level,mechanicOptions={}){
  if(opts.virus||opts.antivirus){
   const p=paths[0],virusCandidates=choose(p);
   if(opts.virus){
-   const v=virusCandidates[0];if(!v)throw Error('Недостаточно места для Virus.');
+   let v=null;
+   // Virus-only campaign beats use a dead-end branch so the clean solved route remains possible.
+   // Virus + Antivirus stays on a target route, where Antivirus can clear the signal state.
+   if(!opts.antivirus){
+    const branches=base.design&&base.design.falseBranches||[];
+    for(const branch of branches){
+     const route=(branch.path||[]).map(point=>byCoord.get(coord(point.x,point.y))).filter(Boolean);
+     const candidates=route.slice(1,-1).filter(t=>['straight','corner','tee'].includes(t.t)&&!overlay(t)&&!occupied.has(coord(t.x,t.y)));
+     if(candidates.length){v=candidates[0];break;}
+    }
+   }
+   if(!v)v=virusCandidates[0];
+   if(!v)throw Error('Недостаточно места для Virus.');
    Object.assign(v,window.NL_GENERATOR_V3_MECHANICS.applyOverlay(v,'virus'));occupied.add(coord(v.x,v.y));placed.virus=[{x:v.x,y:v.y}];
   }
   if(opts.antivirus){
