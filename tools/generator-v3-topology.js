@@ -34,9 +34,51 @@ function makeVirusBypass(settings,seed){
  lower.push(join,target);
  for(let i=1;i<upper.length;i++)link(upper[i-1],upper[i]);
  for(let i=1;i<lower.length;i++)link(lower[i-1],lower[i]);
- const branchAt=p(4,lowerY),branchMid=p(4,5),branchEnd=p(4,5);
- if(lowerY===3){link(branchAt,p(4,4));link(p(4,4),p(4,5));}
- else{link(branchAt,p(4,5));}
+ const branchAt=p(4,lowerY),target2=p(4,5),falseBranches=[];
+ if(settings.targetCount===2){
+  if(lowerY===3){link(branchAt,p(4,4));link(p(4,4),target2);}
+  else link(branchAt,target2);
+  const falseAt=p(6,upperY),falseEnd=p(6,upperY===0?1:0);link(falseAt,falseEnd);
+  falseBranches.push({path:[falseAt,falseEnd],length:1});
+ }else{
+  if(lowerY===3){link(branchAt,p(4,4));link(p(4,4),p(4,5));}
+  else link(branchAt,p(4,5));
+  falseBranches.push({path:[branchAt,...(lowerY===3?[p(4,4),p(4,5)]:[p(4,5)])],length:lowerY===3?2:1});
+ }
+ const portalPairs=[],portalByCell=new Map(),usedPortalCells=new Set();
+ const routeForPair=i=>i%2===0?upper:lower;
+ for(let pairIndex=0;pairIndex<(settings.portalPairCount||0);pairIndex++){
+  const route=routeForPair(pairIndex),candidates=[];
+  for(let ri=3;ri<route.length-2;ri++){
+   const a=route[ri],b=route[ri+1],ka=coord(a.x,a.y),kb=coord(b.x,b.y);
+   if(!adj.has(ka)||!adj.has(kb)||!adj.get(ka).some(q=>q.x===b.x&&q.y===b.y))continue;
+   const freeFor=endpoint=>{
+    const out=[];
+    for(let d=0;d<4;d++){
+     const q=p(endpoint.x+dx[d],endpoint.y+dy[d]),k=coord(q.x,q.y);
+     if(q.x<0||q.y<0||q.x>=c||q.y>=h||adj.has(k)||usedPortalCells.has(k))continue;
+     let activeNeighbors=0;for(let nd=0;nd<4;nd++){const nk=coord(q.x+dx[nd],q.y+dy[nd]);if(adj.has(nk))activeNeighbors++;}
+     if(activeNeighbors===0)continue;
+     if(activeNeighbors===1&&[coord(endpoint.x,endpoint.y)].includes([...Array(4)].map((_,nd)=>coord(q.x+dx[nd],q.y+dy[nd])).find(nk=>adj.has(nk))))out.push(q);
+    }
+    return out;
+   };
+   for(const ca of freeFor(a))for(const cb of freeFor(b)){
+    if(Math.abs(ca.x-cb.x)+Math.abs(ca.y-cb.y)<=1)continue;
+    candidates.push({a,b,ca,cb});
+   }
+  }
+  if(!candidates.length)throw Error('V3 bypass: не хватает безопасных клеток для портальной пары '+(pairIndex+1)+'.');
+  const pick=candidates[(hashSeed(seed+'|portal|'+pairIndex))%candidates.length],ka=coord(pick.a.x,pick.a.y),kb=coord(pick.b.x,pick.b.y);
+  adj.set(ka,adj.get(ka).filter(q=>!(q.x===pick.b.x&&q.y===pick.b.y)));
+  adj.set(kb,adj.get(kb).filter(q=>!(q.x===pick.a.x&&q.y===pick.a.y)));
+  link(pick.a,pick.ca);link(pick.b,pick.cb);
+  const id='v3-virus-portal-'+(pairIndex+1);
+  portalByCell.set(coord(pick.ca.x,pick.ca.y),{id,wire:pick.a});
+  portalByCell.set(coord(pick.cb.x,pick.cb.y),{id,wire:pick.b});
+  usedPortalCells.add(coord(pick.ca.x,pick.ca.y));usedPortalCells.add(coord(pick.cb.x,pick.cb.y));
+  portalPairs.push({id,a:{...pick.ca},b:{...pick.cb},role:'virus-bypass-route'});
+ }
  const DIRS={N:0,E:1,S:2,W:3},dx=[0,1,0,-1],dy=[-1,0,1,0];
  const dir=(a,b)=>b.x>a.x?1:b.x<a.x?3:b.y>a.y?2:0;
  const bases={straight:[1,3],corner:[0,1],tee:[0,1,3],stub:[0]};
@@ -46,23 +88,23 @@ function makeVirusBypass(settings,seed){
  for(const key of active){
   const [x,y]=key.split(',').map(Number),pt=p(x,y),ns=adj.get(key),dirs=ns.map(n=>dir(pt,n));
   let type=dirs.length===3?'tee':dirs.length===2?(dirs[0]%2===dirs[1]%2?'straight':'corner'):'stub';
+  if(portalByCell.has(key)){const portal=portalByCell.get(key),d=dir(pt,portal.wire);put(pt,{t:'portal',portalId:portal.id,sol:d,rot:d});continue;}
   if(key===coord(0,2)){put(pt,{t:'source',endpointShape:'single',sol:dir(pt,ns[0]),rot:dir(pt,ns[0])});continue;}
   if(key===coord(8,2)){put(pt,{t:'target',endpointShape:'single',sol:dir(pt,ns[0]),rot:dir(pt,ns[0])});continue;}
   const sol=orient(type,dirs);put(pt,{t:type,sol,rot:sol});
  }
- const virusPoint=p(4,upperY);
  const emptyCells=tiles.filter(t=>t.t==='empty');
  const bounds=settings.emptyBounds||{min:0,max:999};
  if(emptyCells.length-1<bounds.min||emptyCells.length-1>bounds.max)throw Error('V3 bypass: пустые клетки вне диапазона '+bounds.min+'–'+bounds.max+'.');
- const wall=emptyCells.find(t=>Math.abs(t.x-0)+Math.abs(t.y-0)>1);if(settings.wallCount>0&&wall)wall.t='obstacle';
+ for(const wall of emptyCells.slice(0,settings.wallCount||0))wall.t='obstacle';
  const rotatable=tiles.filter(t=>['straight','corner','tee'].includes(t.t));
  const count=Math.max(1,Math.round(rotatable.length*settings.scramblePercent/100));
  const shuffled=shuffle(rotatable,r);
  for(const t of shuffled.slice(0,count))t.rot=wrongRotation(t.t,t.sol,r);
  const infected=upper.slice(3,-1).map(q=>coord(q.x,q.y));
  const clean=lower.slice(3,-1).map(q=>coord(q.x,q.y));
- const falseBranches=[{path:[branchAt,...(lowerY===3?[p(4,4),p(4,5)]:[p(4,5)])].map(q=>({...q})),length:lowerY===3?2:1}];
- const level={id:settings.levelId,cols:c,rows:h,seed,tiles,design:{source,targets:[target],falseBranches,virusBypassRoutes:{infected:infected.map(k=>{const [x,y]=k.split(',').map(Number);return{x,y};}),clean:clean.map(k=>{const [x,y]=k.split(',').map(Number);return{x,y};})},portals:[],portalPairCount:0,cycles:[{kind:'virus-bypass'}],cycleCount:1,teeCount:tiles.filter(t=>t.t==='tee').length,emptyCount:tiles.filter(t=>t.t==='empty').length,wallCount:tiles.filter(t=>t.t==='obstacle').length,geometry:'v3-virus-bypass-cycle'},report:{solved:true,startSolved:false,targets:1,cycles:1,branchLengths:[falseBranches[0].length],scrambled:count,rotatable:rotatable.length,emptyCount:tiles.filter(t=>t.t==='empty').length,wallCount:tiles.filter(t=>t.t==='obstacle').length}};
+ const targetList=settings.targetCount===2?[target,target2]:[target];
+ const level={id:settings.levelId,cols:c,rows:h,seed,tiles,design:{source,targets:targetList,falseBranches,virusBypassTarget:{...target},portals:portalPairs,portalPairCount:portalPairs.length,virusBypassRoutes:{infected:infected.map(k=>{const [x,y]=k.split(',').map(Number);return{x,y};}),clean:clean.map(k=>{const [x,y]=k.split(',').map(Number);return{x,y};})},cycles:[{kind:'virus-bypass'}],cycleCount:1,teeCount:tiles.filter(t=>t.t==='tee').length,emptyCount:tiles.filter(t=>t.t==='empty').length,wallCount:tiles.filter(t=>t.t==='obstacle').length,geometry:'v3-virus-bypass-cycle'},report:{solved:true,startSolved:false,targets:targetList.length,cycles:1,branchLengths:falseBranches.map(b=>b.length),scrambled:count,rotatable:rotatable.length,emptyCount:tiles.filter(t=>t.t==='empty').length,wallCount:tiles.filter(t=>t.t==='obstacle').length}};
  const solved={...level,tiles:tiles.map(t=>({...t,rot:t.sol??t.rot}))},sim=window.NL_CORE_SIM.simulate(solved);
  if(!sim.won)throw Error('V3 bypass: базовая циклическая сеть не проходит симуляцию.');
  return level;
