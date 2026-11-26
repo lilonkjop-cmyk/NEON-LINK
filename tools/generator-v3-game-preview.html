@@ -60,9 +60,9 @@ function campaignSettings(id){
  25:{cols:9,rows:6,targetCount:2,wallCount:2,falseBranchCount:2,falseBranchLength:4,scramblePercent:62,sourceSide:'left',targetSides:['right','bottom'],mechanics:['keys','portals'],portalPairCount:1},
  26:{cols:8,rows:6,targetCount:2,wallCount:1,falseBranchCount:2,falseBranchLength:4,scramblePercent:58,sourceSide:'left',targetSides:['right','bottom'],mechanics:['locked']},
  27:{cols:8,rows:6,targetCount:2,wallCount:2,falseBranchCount:2,falseBranchLength:4,scramblePercent:60,sourceSide:'left',targetSides:['right','bottom'],mechanics:['keys','locked']},
- 28:{cols:9,rows:6,targetCount:2,wallCount:2,falseBranchCount:2,falseBranchLength:5,scramblePercent:62,sourceSide:'left',targetSides:['right','bottom'],mechanics:['keys','locked','portals'],portalPairCount:1,secondKeyPair:true},
- 29:{cols:9,rows:6,targetCount:2,wallCount:2,falseBranchCount:2,falseBranchLength:5,scramblePercent:64,sourceSide:'left',targetSides:['right','bottom'],mechanics:['keys','locked','portals'],portalPairCount:1,secondKeyPair:true},
- 30:{cols:9,rows:6,targetCount:2,wallCount:3,falseBranchCount:2,falseBranchLength:5,scramblePercent:66,sourceSide:'left',targetSides:['right','bottom'],mechanics:['keys','locked','portals'],portalPairCount:1,secondKeyPair:true}
+ 28:{cols:9,rows:6,targetCount:2,wallCount:2,falseBranchCount:2,falseBranchLength:5,scramblePercent:62,sourceSide:'left',targetSides:['right','bottom'],mechanics:['keys','locked'],secondKeyPair:true},
+ 29:{cols:9,rows:6,targetCount:2,wallCount:2,falseBranchCount:2,falseBranchLength:5,scramblePercent:64,sourceSide:'left',targetSides:['right','bottom'],mechanics:['keys','locked']},
+ 30:{cols:9,rows:6,targetCount:2,wallCount:3,falseBranchCount:2,falseBranchLength:5,scramblePercent:66,sourceSide:'left',targetSides:['right','bottom'],mechanics:['keys','locked','portals'],portalPairCount:1}
  };
  return plans[id];
 }
@@ -111,7 +111,8 @@ function load(){
   if(!Number.isInteger(level.world))level.world=0;
   state.level=level;state.seed=level.seed;state.phase='play';state.phaseAt=performance.now();state.levelPulseStartedAt=performance.now();state.won=false;
   refresh();
-  const note=id>=31&&batch.settings?.mechanics?.includes('keys')?' · 2 пары Key/Hacker':id>=22&&id<=30?' · Key/Hacker + обманка':'';
+  const activeMechanics=batch.settings?.mechanics||[];
+  const note=activeMechanics.includes('keys')?' · Key/Hacker'+(batch.settings?.secondKeyPair?' ×2':'')+(activeMechanics.includes('locked')?' + Locked':'')+(activeMechanics.includes('portals')?' + Portal':''):activeMechanics.includes('locked')?' · Locked':activeMechanics.includes('portals')?' · Portal':'';
   status.textContent='Уровень '+id+' · вариант '+(variant+1)+' · V3'+note;
  }catch(e){error.textContent='Не удалось подготовить уровень V3.\\n'+(e&&e.stack||e);error.style.display='block';status.textContent='Ошибка';}
 }
