@@ -18,7 +18,7 @@ function targetPicks(c,h,source,count,r,requested){const candidates=shuffle(boun
 
 function makeVirusBypass(settings,seed){
  const c=settings.cols,h=settings.rows,r=rngFor(seed),tiles=Array.from({length:c*h},(_,i)=>({...xy(i,c),t:'empty'}));
- const key=(x,y)=>x+','+y,map=new Map(tiles.map(t=>[key(t.x,t.y),t])),adj=new Map();
+ const key=(x,y)=>x+','+y,coord=key,map=new Map(tiles.map(t=>[key(t.x,t.y),t])),adj=new Map();
  const link=(a,b)=>{const ka=key(a.x,a.y),kb=key(b.x,b.y);if(!adj.has(ka))adj.set(ka,[]);if(!adj.has(kb))adj.set(kb,[]);if(!adj.get(ka).some(q=>q.x===b.x&&q.y===b.y))adj.get(ka).push(b);if(!adj.get(kb).some(q=>q.x===a.x&&q.y===a.y))adj.get(kb).push(a);};
  const p=(x,y)=>({x,y}),source=p(0,2),trunk=p(1,2),split=p(2,2),join=p(7,2),target=p(8,2);
  const pattern=hashSeed(seed)%4,upperY=pattern&1?1:0,lowerY=pattern&2?3:4;
