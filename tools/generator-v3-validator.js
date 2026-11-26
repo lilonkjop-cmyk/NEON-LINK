@@ -51,13 +51,14 @@ function validate(level,settings={}){
   if(g.switches.some(t=>t.state!==false))fail('switch-start-state','Switch должен начинать в неправильном положении.',{linkId});
  }
  if(window.NL_GENERATOR_V3_MECHANICS){
-  const mechanics=window.NL_GENERATOR_V3_MECHANICS.validate(level,{allowedMechanics:settings.allowedMechanics});
+  const mechanics=window.NL_GENERATOR_V3_MECHANICS.validate(level,{allowedMechanics:settings.allowedMechanics,allowUnclearedVirus:settings.allowUnclearedVirus});
   errors.push(...mechanics.errors);warnings.push(...mechanics.warnings);
  }
  if(!window.NL_CORE_SIM)fail('simulator-missing','Не загружен симулятор NL_CORE_SIM.');
  else if(sources===1&&targets>0){
   const solution=window.NL_CORE_SIM.simulate(solvedState(level));
   if(!solution.won)fail('solution-failed','Симулятор не подтвердил решение.',{simErrors:solution.errors,rejectedTargets:solution.rejectedTargets});
+  if(settings.requireVirusBypass){const targetKeys=targets.map(t=>t.x+','+t.y);for(const key of targetKeys){const [x,y]=key.split(',').map(Number);const rejected=solution.rejectedTargets.some(t=>t.x===x&&t.y===y&&t.infected);if(!solution.reached.has(key)||!rejected)fail('virus-bypass-missing','Virus-only уровень должен иметь заражённый и чистый путь к одному получателю.',{x,y,reached:solution.reached.has(key),rejected});}}
   const start=window.NL_CORE_SIM.simulate(level);
   if(start.won)fail('start-already-solved','Стартовая раскладка уже решена.');
   // A failed intended solution is already reported by solution-failed above; do not duplicate it.
