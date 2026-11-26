@@ -80,7 +80,7 @@ function validate(level,options={}){
   for(const virus of viruses){
    const vi=coord(virus.x,virus.y);
    const cleared=antis.some(a=>routes.some(path=>path.indexOf(coord(a.x,a.y))>path.indexOf(vi)&&path.indexOf(vi)>=0));
-   if(!cleared)fail('virus-not-cleared','После Virus не найден Antivirus на том же решённом маршруте.',{x:virus.x,y:virus.y});
+   if(!cleared&&!options.allowUnclearedVirus)fail('virus-not-cleared','После Virus не найден Antivirus на том же решённом маршруте.',{x:virus.x,y:virus.y});
   }
   for(const a of antis){
    const ai=coord(a.x,a.y);
