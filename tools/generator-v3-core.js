@@ -344,7 +344,7 @@ function generateBatch(input,seed,count=4){
  const wantsSwitchGate=requested.has('switches')||requested.has('gates');
  if(wantsSwitchGate){requested.add('switches');requested.add('gates');}
  if(requested.has('hackers')||requested.has('keys')){requested.add('keys');requested.add('hackers');}
- if(requested.has('virus')||requested.has('antivirus')){requested.add('virus');requested.add('antivirus');}
+ if(requested.has('antivirus'))requested.add('virus');
  if(requested.has('portals')){settings.portalsEnabled=true;settings.portalPairCount=settings.portalPairCount||1;if(!Number.isInteger(settings.portalPairCount)||settings.portalPairCount<1||settings.portalPairCount>2)throw Error('portalPairCount должен быть 1 или 2.');}
  const root=String(seed??settings.seed),variants=[],errors=[];
  for(let i=0;i<count;i++){
