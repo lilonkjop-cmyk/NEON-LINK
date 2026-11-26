@@ -58,7 +58,7 @@ function validate(level,settings={}){
  else if(sources===1&&targets>0){
   const solution=window.NL_CORE_SIM.simulate(solvedState(level));
   if(!solution.won)fail('solution-failed','Симулятор не подтвердил решение.',{simErrors:solution.errors,rejectedTargets:solution.rejectedTargets});
-  if(settings.requireVirusBypass){const targetTiles=tiles.filter(t=>t.t==='target');for(const targetTile of targetTiles){const x=targetTile.x,y=targetTile.y,key=x+','+y;const rejected=solution.rejectedTargets.some(t=>t.x===x&&t.y===y&&t.infected);if(!solution.reached.has(key)||!rejected)fail('virus-bypass-missing','Virus-only уровень должен иметь заражённый и чистый путь к одному получателю.',{x,y,reached:solution.reached.has(key),rejected});}}
+  if(settings.requireVirusBypass){const bypassTarget=level.design&&level.design.virusBypassTarget;const targetTiles=bypassTarget?[tiles.find(t=>t.t==='target'&&t.x===bypassTarget.x&&t.y===bypassTarget.y)].filter(Boolean):tiles.filter(t=>t.t==='target');for(const targetTile of targetTiles){const x=targetTile.x,y=targetTile.y,key=x+','+y;const rejected=solution.rejectedTargets.some(t=>t.x===x&&t.y===y&&t.infected);if(!solution.reached.has(key)||!rejected)fail('virus-bypass-missing','Virus-only уровень должен иметь заражённый и чистый путь к одному получателю.',{x,y,reached:solution.reached.has(key),rejected});}}
   const start=window.NL_CORE_SIM.simulate(level);
   if(start.won)fail('start-already-solved','Стартовая раскладка уже решена.');
   // A failed intended solution is already reported by solution-failed above; do not duplicate it.
