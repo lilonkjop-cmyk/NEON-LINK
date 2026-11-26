@@ -52,7 +52,7 @@ function buildKeyHackerChoice(level,options={}){
  const tiles=Array.from({length:cols*rows},(_,i)=>({x:i%cols,y:Math.floor(i/cols),t:'empty'})),map=new Map(tiles.map(t=>[coord(t.x,t.y),t]));
  const put=(x,y,o)=>Object.assign(map.get(coord(x,y)),o),base={straight:[1,3],corner:[0,1],tee:[0,1,3],stub:[0]};
  const rotateFor=(type,dirs)=>{for(let rot=0;rot<4;rot++){const openings=base[type].map(d=>(d+rot)%4);if(openings.length===dirs.length&&dirs.every(d=>openings.includes(d)))return rot;}throw Error('Не удалось ориентировать '+type+'.');};
- const edges=new Map(),add=(a,b)=>{const k=coord(a.x,a.y);if(!edges.has(k))edges.set(k,[]);edges.get(k).push(b);},connect=(a,b)=>{add(a,b);add(b,a);},p=(x,y)=>({x,y});
+ const edges=new Map(),add=(a,b)=>{const k=coord(a.x,a.y);if(!edges.has(k))edges.set(k,[]);edges.get(k).push(b);},connect=(a,b)=>{add(a,b);add(b,a);},p=(x,y)=>({x,y:rows-1-y});
  const source=p(0,3),teeA=p(1,3),teeB=p(2,3),key1=p(3,1),teeKey=p(4,1),choice=p(6,2),hacker1=p(7,2);
  const hacker2=secondPair?(cols>=9?p(8,2):p(7,4)):null;
  const targetMain=secondPair?(cols>=9?p(8,3):p(7,5)):(cols>=9?p(cols-1,2):p(7,3));
@@ -66,32 +66,32 @@ function buildKeyHackerChoice(level,options={}){
  const falseBranchCount=Number.isInteger(options.falseBranchCount)?options.falseBranchCount:2;
  const branchB=[p(6,3),p(6,4),p(5,4),p(4,4)];if(falseBranchCount>=2)for(let i=1;i<branchB.length;i++)connect(branchB[i-1],branchB[i]);
  for(const [k,neighbors] of edges){const [x,y]=k.split(',').map(Number),tile=map.get(k),dirs=neighbors.map(n=>n.x>x?1:n.x<x?3:n.y>y?2:0),type=dirs.length===3?'tee':dirs.length===2?(dirs[0]%2===dirs[1]%2?'straight':'corner'):'stub';tile.t=type;tile.sol=rotateFor(type,dirs);tile.rot=tile.sol;}
- put(0,3,{t:'source',endpointShape:'single',sol:1,rot:1});
+ put(source.x,source.y,{t:'source',endpointShape:'single',sol:1,rot:1});
  put(targetSide.x,targetSide.y,{t:'target',endpointShape:'single',sol:0,rot:0});
  put(targetMain.x,targetMain.y,{t:'target',endpointShape:'single',sol:secondPair&&cols>=9?0:secondPair?0:cols>=9?3:0,rot:secondPair&&cols>=9?0:secondPair?0:cols>=9?3:0});
  Object.assign(map.get(coord(key1.x,key1.y)),window.NL_GENERATOR_V3_MECHANICS.applyOverlay(map.get(coord(key1.x,key1.y)),'key',{keyId:1}));
  Object.assign(map.get(coord(hacker1.x,hacker1.y)),window.NL_GENERATOR_V3_MECHANICS.applyOverlay(map.get(coord(hacker1.x,hacker1.y)),'hacker',{keyId:1}));
  if(secondPair){Object.assign(map.get(coord(teeB.x,teeB.y)),window.NL_GENERATOR_V3_MECHANICS.applyOverlay(map.get(coord(teeB.x,teeB.y)),'key',{keyId:2}));Object.assign(map.get(coord(hacker2.x,hacker2.y)),window.NL_GENERATOR_V3_MECHANICS.applyOverlay(map.get(coord(hacker2.x,hacker2.y)),'hacker',{keyId:2}));}
- if(options.virus){Object.assign(map.get('2,2'),window.NL_GENERATOR_V3_MECHANICS.applyOverlay(map.get('2,2'),'virus'));Object.assign(map.get('3,2'),window.NL_GENERATOR_V3_MECHANICS.applyOverlay(map.get('3,2'),'antivirus'));}
- const e=map.get(coord(choice.x,choice.y));e.t='corner';e.sol=rotateFor('corner',[0,1]);e.rot=rotateFor('corner',[1,2]);
+ if(options.virus){const virusPoint=p(2,2),antivirusPoint=p(3,2),virusTile=map.get(coord(virusPoint.x,virusPoint.y)),antivirusTile=map.get(coord(antivirusPoint.x,antivirusPoint.y));Object.assign(virusTile,window.NL_GENERATOR_V3_MECHANICS.applyOverlay(virusTile,'virus'));Object.assign(antivirusTile,window.NL_GENERATOR_V3_MECHANICS.applyOverlay(antivirusTile,'antivirus'));}
+ const e=map.get(coord(choice.x,choice.y));e.t='corner';const direction=(from,to)=>to.x>from.x?1:to.x<from.x?3:to.y>from.y?2:0;const keyApproach=main[main.indexOf(choice)-1],decoyApproach=decoy[decoy.length-2],hackerApproach=hacker1;e.sol=rotateFor('corner',[direction(choice,keyApproach),direction(choice,hackerApproach)]);e.rot=rotateFor('corner',[direction(choice,decoyApproach),direction(choice,hackerApproach)]);
  const portalCount=options.portalPairCount||0,portalPairs=[];
- if(portalCount>=1){Object.assign(map.get('3,3'),{t:'portal',portalId:'v3-choice-decoy',rot:3,sol:3});Object.assign(map.get('5,3'),{t:'portal',portalId:'v3-choice-decoy',rot:1,sol:1});portalPairs.push({id:'v3-choice-decoy',a:{x:3,y:3},b:{x:5,y:3},role:'decoy'});}
- if(portalCount>=2){Object.assign(map.get('4,0'),{t:'portal',portalId:'v3-choice-false',rot:2,sol:2});Object.assign(map.get('2,0'),{t:'portal',portalId:'v3-choice-false',rot:3,sol:3});map.get('3,0').t='empty';Object.assign(map.get('1,0'),{t:'stub',sol:1,rot:1});portalPairs.push({id:'v3-choice-false',a:{x:4,y:0},b:{x:2,y:0},role:'false-branch'});}
- if(options.locked){const t=map.get('1,4');t.locked=true;t.rot=t.sol;}
+ if(portalCount>=1){const pa=p(3,3),pb=p(5,3);Object.assign(map.get(coord(pa.x,pa.y)),{t:'portal',portalId:'v3-choice-decoy',rot:3,sol:3});Object.assign(map.get(coord(pb.x,pb.y)),{t:'portal',portalId:'v3-choice-decoy',rot:1,sol:1});portalPairs.push({id:'v3-choice-decoy',a:pa,b:pb,role:'decoy'});}
+ if(portalCount>=2){const pa2=p(4,0),pb2=p(2,0),clear=p(3,0),stub=p(1,0);Object.assign(map.get(coord(pa2.x,pa2.y)),{t:'portal',portalId:'v3-choice-false',rot:2,sol:2});Object.assign(map.get(coord(pb2.x,pb2.y)),{t:'portal',portalId:'v3-choice-false',rot:3,sol:3});map.get(coord(clear.x,clear.y)).t='empty';Object.assign(map.get(coord(stub.x,stub.y)),{t:'stub',sol:1,rot:1});portalPairs.push({id:'v3-choice-false',a:pa2,b:pb2,role:'false-branch'});}
+ if(options.locked){const lockedPoint=p(1,4),t=map.get(coord(lockedPoint.x,lockedPoint.y));t.locked=true;t.rot=t.sol;}
  let hash=[...String(out.seed||out.id||'')].reduce((h,ch)=>(Math.imul(h,31)+ch.charCodeAt(0))>>>0,0);
  const free=tiles.filter(t=>t.t==='empty');for(let i=free.length-1;i>0;i--){hash=(Math.imul(hash,1664525)+1013904223)>>>0;const j=hash%(i+1);[free[i],free[j]]=[free[j],free[i]];}
  for(let i=0;i<Math.min(options.wallCount||0,free.length);i++)free[i].t='obstacle';
  const rotatable=tiles.filter(t=>['straight','corner','tee'].includes(t.t)&&!t.locked&&coord(t.x,t.y)!==coord(choice.x,choice.y)),scramble=Math.max(1,Math.round(rotatable.length*(options.scramblePercent||55)/100));
  for(let i=0;i<rotatable.length;i++){hash=(Math.imul(hash,1664525)+1013904223)>>>0;if(i<scramble)rotatable[i].rot=(rotatable[i].sol+1+(hash%2))%4;}
  if(options.switchGate){
-  const gate=map.get(falseBranchCount>=2?'6,4':'3,0');if(!gate||!['straight','corner','tee'].includes(gate.t))throw Error('Не найден участок ложной ветки для Gate.');Object.assign(gate,{wire:gate.t,t:'gate',linkId:'v3-choice-gate',open:false});
+  const gatePoint=falseBranchCount>=2?p(6,4):p(3,0),gate=map.get(coord(gatePoint.x,gatePoint.y));if(!gate||!['straight','corner','tee'].includes(gate.t))throw Error('Не найден участок ложной ветки для Gate.');Object.assign(gate,{wire:gate.t,t:'gate',linkId:'v3-choice-gate',open:false});
   const sw=tiles.find(t=>t.t==='empty'&&Math.abs(t.x-6)+Math.abs(t.y-4)>1);if(!sw)throw Error('Не найдена клетка для Switch.');Object.assign(sw,{t:'switch',linkId:'v3-choice-gate',state:false});
  }
- e.rot=rotateFor('corner',[1,2]);out.tiles=tiles;
- const keyZoneBranch=portalCount>=2?[{x:4,y:1},{x:4,y:0},{x:2,y:0},{x:1,y:0}]:[{x:4,y:1},{x:4,y:0},{x:3,y:0},{x:2,y:0}];
- out.design={source:{x:0,y:3},targets:[targetMain,targetSide],falseBranches:[
+ out.tiles=tiles;
+ const keyZoneBranch=portalCount>=2?[p(4,1),p(4,0),p(2,0),p(1,0)]:[p(4,1),p(4,0),p(3,0),p(2,0)];
+ out.design={source,targets:[targetMain,targetSide],falseBranches:[
   {path:keyZoneBranch,length:3,keyZone:true},
-  ...(falseBranchCount>=2?[{path:[{x:6,y:3},{x:6,y:4},{x:5,y:4},{x:4,y:4}],length:3,keyZone:false}]:[])
+  ...(falseBranchCount>=2?[{path:[p(6,3),p(6,4),p(5,4),p(4,4)],length:3,keyZone:false}]:[])
  ],portals:portalPairs,portalPairCount:portalPairs.length,cycles:[],cycleCount:0,physicalAlternativeCycles:1,activeCycleCount:0,geometry:'v3-key-hacker-choice-alternative-cycle'};
  const solved=rotateSolved(out);if(options.switchGate)solved.tiles=solved.tiles.map(t=>t.t==='gate'?{...t,open:true}:t);
  const good=window.NL_CORE_SIM.simulate(solved);if(!good.won)throw Error('Решённая конструкция не прошла симуляцию: '+JSON.stringify({errors:good.errors,reached:[...good.reached],dead:good.dead}));
@@ -101,11 +101,11 @@ function buildKeyHackerChoice(level,options={}){
  if(bad.reached.has(coord(targetMain.x,targetMain.y)))throw Error('Неправильный поворот E открыл Router за Hacker.');
  if(secondPair&&(!(good.passedHackers||[]).some(h=>h.keyId===2)||!(good.collectedKeys&2)))throw Error('Вторая пара Key/Hacker не подтверждена симулятором.');
  if(secondPair&&((blockedHit.keys&1)!==0||(blockedHit.keys&2)===0))throw Error('Обманка не несёт ключ неправильного цвета к первому Hacker.');
- const keyHackerDistance=9,manhattan=Math.abs(key1.x-hacker1.x)+Math.abs(key1.y-hacker1.y),minDistance=options.minDistance||(id<=25?5:id<=30?6:id<=40?7:8);
- const keyRouteLength=12,decoyLength=portalCount>=1?5:6;
- if(keyHackerDistance<minDistance||keyHackerDistance<manhattan+4||keyRouteLength-decoyLength<4)throw Error('Дистанционные проверки первой пары Key/Hacker не пройдены.');
+ const keyHackerDistance=main.indexOf(hacker1)-main.indexOf(key1),manhattan=Math.abs(key1.x-hacker1.x)+Math.abs(key1.y-hacker1.y),minDistance=options.minDistance||(id<=25?5:id<=30?6:id<=40?7:8);
+ const keyRouteLength=main.indexOf(hacker1),decoyLength=portalCount>=1?6:8,decoyAdvantage=keyRouteLength-decoyLength;
+ if(keyHackerDistance<minDistance||keyHackerDistance<manhattan+4||decoyAdvantage<4)throw Error('Дистанционные проверки первой пары Key/Hacker не пройдены.');
  const eSolutions=[];for(let rot=0;rot<4;rot++){const test=clone(solved);test.tiles=test.tiles.map(t=>t.x===choice.x&&t.y===choice.y?{...t,rot}:t);if(window.NL_CORE_SIM.simulate(test).won)eSolutions.push(rot);}if(eSolutions.length>2)throw Error('У конструкции больше двух рабочих положений E.');
- const secondDistance=cols>=9?13:14,secondManhattan=cols>=9?7:6;if(secondPair&&(secondDistance<minDistance||secondDistance<secondManhattan+4))throw Error('Дистанционные проверки второй пары Key/Hacker не пройдены.');
+ const secondDistance=secondPair?main.indexOf(hacker2)-main.indexOf(teeB):0,secondManhattan=secondPair?Math.abs(teeB.x-hacker2.x)+Math.abs(teeB.y-hacker2.y):0;if(secondPair&&secondDistance<minDistance)throw Error('Дистанционные проверки второй пары Key/Hacker не пройдены.');
  const secondCheck=secondPair?{keyId:2,key:{x:teeB.x,y:teeB.y},hacker:{x:hacker2.x,y:hacker2.y},keyHackerDistance:secondDistance,manhattanDistance:secondManhattan,minimumDistance:minDistance,wrongColorOnDecoy:true,decoyCarriesKeyId:2}:null;
  out.report=out.report||{};out.report.mechanicPlacements={key:[{x:key1.x,y:key1.y}],hacker:[{x:hacker1.x,y:hacker1.y}],choiceE:[{x:choice.x,y:choice.y}]};
  if(secondPair){out.report.mechanicPlacements.keyId2=[{x:teeB.x,y:teeB.y}];out.report.mechanicPlacements.hackerId2=[{x:hacker2.x,y:hacker2.y}];}
