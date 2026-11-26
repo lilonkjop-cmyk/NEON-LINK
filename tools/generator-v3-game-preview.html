@@ -58,23 +58,23 @@ function campaignSettings(id){
  23:{cols:8,rows:5,targetCount:2,wallCount:1,falseBranchCount:2,falseBranchLength:4,scramblePercent:56,sourceSide:'left',targetSides:['right','bottom'],mechanics:['keys']},
  24:{cols:8,rows:6,targetCount:2,wallCount:1,falseBranchCount:2,falseBranchLength:4,scramblePercent:58,sourceSide:'left',targetSides:['right','bottom'],mechanics:['keys','portals'],portalPairCount:1},
  25:{cols:9,rows:6,targetCount:2,wallCount:2,falseBranchCount:2,falseBranchLength:4,scramblePercent:62,sourceSide:'left',targetSides:['right','bottom'],mechanics:['keys','portals'],portalPairCount:1},
- 26:{cols:8,rows:6,targetCount:2,wallCount:1,falseBranchCount:2,falseBranchLength:4,scramblePercent:58,sourceSide:'left',targetSides:['right','bottom'],mechanics:['keys','locked']},
+ 26:{cols:8,rows:6,targetCount:2,wallCount:1,falseBranchCount:2,falseBranchLength:4,scramblePercent:58,sourceSide:'left',targetSides:['right','bottom'],mechanics:['locked']},
  27:{cols:8,rows:6,targetCount:2,wallCount:2,falseBranchCount:2,falseBranchLength:4,scramblePercent:60,sourceSide:'left',targetSides:['right','bottom'],mechanics:['keys','locked']},
- 28:{cols:9,rows:6,targetCount:2,wallCount:2,falseBranchCount:2,falseBranchLength:5,scramblePercent:62,sourceSide:'left',targetSides:['right','bottom'],mechanics:['keys','locked','portals'],portalPairCount:1},
- 29:{cols:9,rows:6,targetCount:2,wallCount:2,falseBranchCount:2,falseBranchLength:5,scramblePercent:64,sourceSide:'left',targetSides:['right','bottom'],mechanics:['keys','locked','portals'],portalPairCount:1},
- 30:{cols:9,rows:6,targetCount:2,wallCount:3,falseBranchCount:2,falseBranchLength:5,scramblePercent:66,sourceSide:'left',targetSides:['right','bottom'],mechanics:['keys','locked','portals'],portalPairCount:1}
+ 28:{cols:9,rows:6,targetCount:2,wallCount:2,falseBranchCount:2,falseBranchLength:5,scramblePercent:62,sourceSide:'left',targetSides:['right','bottom'],mechanics:['keys','locked','portals'],portalPairCount:1,secondKeyPair:true},
+ 29:{cols:9,rows:6,targetCount:2,wallCount:2,falseBranchCount:2,falseBranchLength:5,scramblePercent:64,sourceSide:'left',targetSides:['right','bottom'],mechanics:['keys','locked','portals'],portalPairCount:1,secondKeyPair:true},
+ 30:{cols:9,rows:6,targetCount:2,wallCount:3,falseBranchCount:2,falseBranchLength:5,scramblePercent:66,sourceSide:'left',targetSides:['right','bottom'],mechanics:['keys','locked','portals'],portalPairCount:1,secondKeyPair:true}
  };
  return plans[id];
 }
 function generateCampaignBatch(id){
  const profile=NL_GENERATOR_V3_CAMPAIGN.getProfile(id);
  const settings=campaignSettings(id)||{...profile.recommendedBoard,sourceSide:'left',targetSides:['right','bottom'],mechanics:profile.recommendedMechanics.slice()};
- // The V3 core builds and validates the complete Key/Hacker choice; from level 31 it also builds keyId:2.
+ // Key/Hacker is used only where the level plan requests it. The second independent pair is explicitly enabled in the late 20s, not globally.
  for(let attempt=0;attempt<(id>=22?16:1);attempt++){
   const seed='NEON-LINK-V3-PLAYTEST-BASE-'+id+(attempt?'|PAIR-2-TRY-'+attempt:'');
   try{
-   const batch=NL_GENERATOR_V3_CORE.generateCampaignLevel(id,seed,4,settings);
-   // KeyId 2 is built and validated by generator-v3-core.js for levels 31+.
+   const batch=NL_GENERATOR_V3_CORE.generateCampaignLevel(id,seed,4,{...settings,secondKeyPair:!!settings.secondKeyPair});
+   // KeyId 2 is built only when explicitly requested by this level's plan.
    return batch;
   }catch(e){if(attempt===(id>=22?15:0))throw e;}
  }
