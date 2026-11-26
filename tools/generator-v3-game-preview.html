@@ -91,7 +91,12 @@ function campaignSettings(id){
  27:{cols:8,rows:6,targetCount:2,wallCount:2,falseBranchCount:2,falseBranchLength:4,scramblePercent:60,sourceSide:'left',targetSides:['right','bottom'],mechanics:['keys','locked']},
  28:{cols:9,rows:6,targetCount:2,wallCount:2,falseBranchCount:2,falseBranchLength:5,scramblePercent:62,sourceSide:'left',targetSides:['right','bottom'],mechanics:['keys','locked'],secondKeyPair:true},
  29:{cols:9,rows:6,targetCount:2,wallCount:2,falseBranchCount:2,falseBranchLength:5,scramblePercent:64,sourceSide:'left',targetSides:['right','bottom'],mechanics:['keys','locked']},
- 30:{cols:9,rows:6,targetCount:2,wallCount:3,falseBranchCount:2,falseBranchLength:5,scramblePercent:66,sourceSide:'left',targetSides:['right','bottom'],mechanics:['keys','locked','portals'],portalPairCount:1}
+ 30:{cols:9,rows:6,targetCount:2,wallCount:3,falseBranchCount:2,falseBranchLength:5,scramblePercent:66,sourceSide:'left',targetSides:['right','bottom'],mechanics:['keys','locked','portals'],portalPairCount:1},
+ 31:{cols:9,rows:6,targetCount:1,wallCount:1,falseBranchCount:2,falseBranchLength:3,scramblePercent:58,sourceSide:'left',targetSides:['right'],mechanics:['virus']},
+ 32:{cols:9,rows:6,targetCount:1,wallCount:1,falseBranchCount:2,falseBranchLength:3,scramblePercent:60,sourceSide:'left',targetSides:['right'],mechanics:['virus','antivirus']},
+ 33:{cols:10,rows:6,targetCount:2,wallCount:1,falseBranchCount:2,falseBranchLength:4,scramblePercent:62,sourceSide:'left',targetSides:['right','bottom'],mechanics:['virus','antivirus','keys','hackers']},
+ 34:{cols:10,rows:6,targetCount:2,wallCount:1,falseBranchCount:2,falseBranchLength:4,scramblePercent:64,sourceSide:'left',targetSides:['right','bottom'],mechanics:['virus','antivirus','portals'],portalPairCount:1},
+ 35:{cols:10,rows:7,targetCount:2,wallCount:1,falseBranchCount:2,falseBranchLength:4,scramblePercent:66,sourceSide:'left',targetSides:['right','bottom'],mechanics:['virus','portals'],portalPairCount:2}
  };
  return plans[id];
 }
@@ -176,7 +181,7 @@ $('level').addEventListener('change',()=>{
 $('variant').addEventListener('change',load);
 $('restart').addEventListener('click',restart);$('next').addEventListener('click',next);$('prev').addEventListener('click',prev);
 $('newBatch').addEventListener('click',()=>{
- if(!confirm('Создать новую партию? Текущие сохранённые варианты 21–30 будут заменены.'))return;
+ if(!confirm('Создать новую партию? Все сохранённые варианты 21–35 будут заменены.'))return;
  cache.clear();selectedVariants={};campaignPreviewSessionSeed=createSessionSeed();
  try{localStorage.removeItem(STORAGE_KEY);}catch(e){}
  saveSession();$('level').value='21';$('variant').value='0';load();
