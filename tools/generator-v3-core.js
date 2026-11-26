@@ -388,7 +388,8 @@ function generateBatch(input,seed,count=4){
     candidate.report.mechanicPlacements=placed.placements;
     candidate.report.mechanics=[...requested];
    }
-   const duplicateOf=variants.findIndex(existing=>structuralSimilarity(existing,candidate)>=0.82);
+   const duplicateThreshold=settings.choice?0.95:0.82;
+   const duplicateOf=variants.findIndex(existing=>structuralSimilarity(existing,candidate)>=duplicateThreshold);
    if(duplicateOf>=0)throw Error('Кандидат структурно слишком похож на вариант '+(duplicateOf+1)+' (сходство '+Math.round(structuralSimilarity(variants[duplicateOf],candidate)*100)+'%). Повторная генерация.');
   }catch(e){lastError=e;candidate=null;}
   }
@@ -396,7 +397,7 @@ function generateBatch(input,seed,count=4){
   else variants.push(candidate);
  }
  if(variants.length!==count)throw Error('V3 создал '+variants.length+' из '+count+' требуемых вариантов. '+errors.join(' '));
- return {seed:root,settings,variants,selection:{method:'Seeded V3 topology + mechanic placement + structural duplicate rejection',diversityThreshold:0.82,maxCandidateAttempts:36,emptyPolicy:emptyBounds(settings),targetSidesStrict:!!settings.targetSides}};
+ return {seed:root,settings,variants,selection:{method:'Seeded V3 topology + mechanic placement + structural duplicate rejection',diversityThreshold:settings.choice?0.95:0.82,maxCandidateAttempts:36,emptyPolicy:emptyBounds(settings),targetSidesStrict:!!settings.targetSides}};
 
 }
 function generateCampaign(levelIds=Array.from({length:50},(_,i)=>i+1),seed='NEON-CAMPAIGN',count=6,overridesByLevel={}){
