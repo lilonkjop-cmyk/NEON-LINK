@@ -46,6 +46,19 @@ function validateSettings(settings){
 }
 
 
+function seededLayoutVariant(seed){
+ let h=2166136261;for(const ch of String(seed??'')){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}
+ return 1+((h>>>0)%3);
+}
+function transformChoiceLayout(level,variant){
+ const cols=level.cols,rows=level.rows;
+ const point=p=>variant===1?{x:cols-1-p.x,y:p.y}:variant===2?{x:p.x,y:rows-1-p.y}:{x:cols-1-p.x,y:rows-1-p.y};
+ const maps=[[0,1,2,3],[0,3,2,1],[2,1,0,3],[2,3,0,1]];
+ const direction=d=>Number.isInteger(d)?maps[variant][d]:d;
+ level.tiles=level.tiles.map(t=>{const p=point(t),o={...t,x:p.x,y:p.y};if(Number.isInteger(t.rot))o.rot=direction(t.rot);if(Number.isInteger(t.sol))o.sol=direction(t.sol);return o;});
+ const walk=v=>{if(Array.isArray(v)){v.forEach(walk);return;}if(!v||typeof v!=='object')return;if(Number.isInteger(v.x)&&Number.isInteger(v.y)){const p=point(v);v.x=p.x;v.y=p.y;}for(const [k,x] of Object.entries(v))if(k!=='x'&&k!=='y')walk(x);};
+ walk(level.design);walk(level.report);level.design.layoutVariant=variant;level.report.layoutVariant=variant;return level;
+}
 function buildKeyHackerChoice(level,options={}){
  const out=clone(level),cols=out.cols,rows=out.rows,id=Number(out.id||out.levelId||1),secondPair=!!options.secondPair;
  if(cols<8||rows<5)throw Error('Поле слишком мало для конструкции Key/Hacker Choice.');
@@ -115,6 +128,9 @@ function buildKeyHackerChoice(level,options={}){
  if(secondCheck)out.report.keyHackerChecks.push(secondCheck);
  const metricLevel=clone(out);metricLevel.tiles=metricLevel.tiles.map(t=>t.t==='gate'?{...t,open:true}:t);
  const metrics=candidateMetrics(metricLevel,{wallCount:options.wallCount||0,targetCount:2,cols,rows});metrics.mechanicDifficultyBonus=secondPair?19:13;metrics.mechanicDifficultyBonusBreakdown={decoy:8,keyZoneFalseBranches:5,secondKeyDifferentColor:secondPair?6:0};metrics.estimatedDifficulty=Math.min(100,metrics.estimatedDifficulty+metrics.mechanicDifficultyBonus);out.report.metrics=metrics;out.design.quality={difficulty:metrics.estimatedDifficulty,interactionLoad:metrics.interactionLoad,readability:metrics.readability,kind:'heuristic-not-human-judgement'};
+ const layoutVariant=seededLayoutVariant(out.seed||out.id||id);transformChoiceLayout(out,layoutVariant);
+ const transformedSolved=rotateSolved(out);if(options.switchGate)transformedSolved.tiles=transformedSolved.tiles.map(t=>t.t==='gate'?{...t,open:true}:t);
+ if(!window.NL_CORE_SIM.simulate(transformedSolved).won)throw Error('После изменения расположения роутеров решение не прошло симуляцию.');
  return out;
 }
 
