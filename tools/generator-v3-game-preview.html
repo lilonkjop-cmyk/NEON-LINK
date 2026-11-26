@@ -66,41 +66,6 @@ function campaignSettings(id){
  };
  return plans[id];
 }
-function addSecondKeyPair(level){
- const sim=NL_CORE_SIM.simulate(NL_GENERATOR_V3_CORE.rotateSolved(level));
- if(!sim.won)throw Error('Не подтверждено базовое решение перед размещением второй пары ключ/хакер.');
- const paths=NL_GENERATOR_V3_CORE.signalRoute(level,sim);
- if(paths.length<2)throw Error('Для второй пары ключ/хакер не найден второй маршрут к получателю.');
- const first=new Set(paths[0]),path=paths.find((p,i)=>i>0&&p.some(k=>!first.has(k)));
- if(!path)throw Error('Не найден маршрутный участок, отдельный от первого получателя.');
- let divergence=0;while(divergence<path.length&&paths.every(route=>route[divergence]===path[divergence]))divergence++;
- const map=new Map(level.tiles.map(t=>[t.x+','+t.y,t]));
- const branch=path.map((k,index)=>({index,tile:map.get(k)})).filter(v=>
-  v.index>=Math.max(divergence,3)&&v.index<=path.length-3&&v.tile&&
-  ['straight','corner','tee'].includes(v.tile.t)&&!v.tile.over&&!v.tile.overlay&&!v.tile.locked
- );
- const seedText=String(level.seed||level.id||'');let seedHash=0;
- for(let i=0;i<seedText.length;i++)seedHash=(seedHash*31+seedText.charCodeAt(i))>>>0;
- const keyCandidates=branch.filter(v=>branch.some(h=>h.index>=v.index+2));
- if(!keyCandidates.length)throw Error('На второй отдельной ветви нет места для разнесённой пары keyId 2.');
- const key=keyCandidates[seedHash%keyCandidates.length].tile;
- Object.assign(key,NL_GENERATOR_V3_MECHANICS.applyOverlay(key,'key',{keyId:2}));
- const later=branch.filter(v=>v.index>=path.indexOf(key.x+','+key.y)+2&&!v.tile.over&&!v.tile.overlay);
- if(!later.length)throw Error('На второй ветви нет достаточно удалённого места для Hacker keyId 2.');
- const hacker=later[Math.floor((later.length-1)*0.55)].tile;
- Object.assign(hacker,NL_GENERATOR_V3_MECHANICS.applyOverlay(hacker,'hacker',{keyId:2}));
- const profile=NL_GENERATOR_V3_CAMPAIGN.getProfile(level.id);
- const validation=NL_GENERATOR_V3_VALIDATOR.validate(level,{allowedMechanics:profile.availableMechanics});
- if(!validation.valid)throw Error('Вторая пара keyId 2 не прошла проверку: '+validation.errors.map(e=>e.code).join(', '));
- const solved=NL_CORE_SIM.simulate(NL_GENERATOR_V3_CORE.rotateSolved(level));
- if(!solved.won||!solved.passedHackers.some(h=>h.keyId===2)||!((solved.collectedKeys>>>1)&1))throw Error('Симулятор не подтвердил сбор второго ключа и проход второго хакера.');
- level.validation=validation;
- level.report=level.report||{};
- level.report.mechanicPlacements=level.report.mechanicPlacements||{};
- level.report.mechanicPlacements.keyId2=[{x:key.x,y:key.y}];
- level.report.mechanicPlacements.hackerId2=[{x:hacker.x,y:hacker.y}];
- return level;
-}
 function generateCampaignBatch(id){
  const profile=NL_GENERATOR_V3_CAMPAIGN.getProfile(id);
  const settings=campaignSettings(id)||{...profile.recommendedBoard,sourceSide:'left',targetSides:['right','bottom'],mechanics:profile.recommendedMechanics.slice()};
