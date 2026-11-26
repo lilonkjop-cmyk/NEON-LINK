@@ -34,6 +34,7 @@ function makeVirusBypass(settings,seed){
  lower.push(join,target);
  for(let i=1;i<upper.length;i++)link(upper[i-1],upper[i]);
  for(let i=1;i<lower.length;i++)link(lower[i-1],lower[i]);
+ const dx=[0,1,0,-1],dy=[-1,0,1,0];
  const branchAt=p(4,lowerY),target2=p(4,5),falseBranches=[];
  if(settings.targetCount===2){
   if(lowerY===3){link(branchAt,p(4,4));link(p(4,4),target2);}
@@ -79,7 +80,7 @@ function makeVirusBypass(settings,seed){
   usedPortalCells.add(coord(pick.ca.x,pick.ca.y));usedPortalCells.add(coord(pick.cb.x,pick.cb.y));
   portalPairs.push({id,a:{...pick.ca},b:{...pick.cb},role:'virus-bypass-route'});
  }
- const DIRS={N:0,E:1,S:2,W:3},dx=[0,1,0,-1],dy=[-1,0,1,0];
+ const DIRS={N:0,E:1,S:2,W:3};
  const dir=(a,b)=>b.x>a.x?1:b.x<a.x?3:b.y>a.y?2:0;
  const bases={straight:[1,3],corner:[0,1],tee:[0,1,3],stub:[0]};
  const orient=(type,dirs)=>{for(let rot=0;rot<4;rot++){const ds=bases[type].map(d=>(d+rot)%4);if(ds.length===dirs.length&&dirs.every(d=>ds.includes(d)))return rot;}throw Error('V3 bypass: не удалось вычислить ориентацию '+type);};
@@ -90,7 +91,7 @@ function makeVirusBypass(settings,seed){
   let type=dirs.length===3?'tee':dirs.length===2?(dirs[0]%2===dirs[1]%2?'straight':'corner'):'stub';
   if(portalByCell.has(key)){const portal=portalByCell.get(key),d=dir(pt,portal.wire);put(pt,{t:'portal',portalId:portal.id,sol:d,rot:d});continue;}
   if(key===coord(0,2)){put(pt,{t:'source',endpointShape:'single',sol:dir(pt,ns[0]),rot:dir(pt,ns[0])});continue;}
-  if(key===coord(8,2)){put(pt,{t:'target',endpointShape:'single',sol:dir(pt,ns[0]),rot:dir(pt,ns[0])});continue;}
+  if(key===coord(8,2)||key===coord(target2.x,target2.y)){put(pt,{t:'target',endpointShape:'single',sol:dir(pt,ns[0]),rot:dir(pt,ns[0])});continue;}
   const sol=orient(type,dirs);put(pt,{t:type,sol,rot:sol});
  }
  const emptyCells=tiles.filter(t=>t.t==='empty');
