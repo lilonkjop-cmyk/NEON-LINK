@@ -15,7 +15,61 @@ function makeTree(c,h,r){const n=c*h,adj=Array.from({length:n},()=>[]),seen=new 
 function prune(adj,terminals){const active=new Uint8Array(adj.length);active.fill(1);const degree=adj.map(a=>a.length),q=[];for(let i=0;i<adj.length;i++)if(!terminals.has(i)&&degree[i]<=1)q.push(i);for(let k=0;k<q.length;k++){const v=q[k];if(!active[v]||terminals.has(v)||degree[v]>1)continue;active[v]=0;for(const n of adj[v])if(active[n]){degree[n]--;if(!terminals.has(n)&&degree[n]===1)q.push(n);}}return{active,degree,nodes:adj.map((_,i)=>i).filter(i=>active[i])};}
 function pathToActive(adj,start,active){const parent=new Int32Array(adj.length);parent.fill(-2);parent[start]=-1;const q=[start];for(let k=0;k<q.length;k++){const v=q[k];if(active[v]){const p=[];for(let a=v;a!==-1;a=parent[a])p.push(a);return p.reverse();}for(const n of adj[v])if(parent[n]===-2){parent[n]=v;q.push(n);}}return null;}
 function targetPicks(c,h,source,count,r,requested){const candidates=shuffle(boundary(c,h).filter(i=>i!==source),r);const out=[];for(const t of candidates){if(requested&&!sides(t,c,h).includes(requested[out.length]||requested[requested.length-1]))continue;if(out.every(a=>a!==t&&!sides(a,c,h).some(s=>sides(t,c,h).includes(s))))out.push(t);if(out.length===count)return out;}return null;}
+
+function makeVirusBypass(settings,seed){
+ const c=settings.cols,h=settings.rows,r=rngFor(seed),tiles=Array.from({length:c*h},(_,i)=>({...xy(i,c),t:'empty'}));
+ const map=new Map(tiles.map(t=>[coord(t.x,t.y),t])),adj=new Map();
+ const link=(a,b)=>{const ka=coord(a.x,a.y),kb=coord(b.x,b.y);if(!adj.has(ka))adj.set(ka,[]);if(!adj.has(kb))adj.set(kb,[]);adj.get(ka).push(b);adj.get(kb).push(a);};
+ const p=(x,y)=>({x,y}),source=p(0,2),trunk=p(1,2),split=p(2,2),join=p(7,2),target=p(8,2);
+ const pattern=hashSeed(seed)%4,upperY=pattern&1?1:0,lowerY=pattern&2?3:4;
+ const upper=[source,trunk,split];
+ if(upperY===0)upper.push(p(2,1),p(2,0));else upper.push(p(2,1));
+ for(let x=3;x<=7;x++)upper.push(p(x,upperY));
+ if(upperY===0)upper.push(p(7,1));
+ upper.push(join,target);
+ const lower=[source,trunk,split];
+ if(lowerY===4)lower.push(p(2,3),p(2,4));else lower.push(p(2,3));
+ for(let x=3;x<=7;x++)lower.push(p(x,lowerY));
+ if(lowerY===4)lower.push(p(7,3));
+ lower.push(join,target);
+ for(let i=1;i<upper.length;i++)link(upper[i-1],upper[i]);
+ for(let i=1;i<lower.length;i++)link(lower[i-1],lower[i]);
+ const branchAt=p(4,lowerY),branchMid=p(4,5),branchEnd=p(4,5);
+ if(lowerY===3){link(branchAt,p(4,4));link(p(4,4),p(4,5));}
+ else{link(branchAt,p(4,5));}
+ const DIRS={N:0,E:1,S:2,W:3},dx=[0,1,0,-1],dy=[-1,0,1,0];
+ const dir=(a,b)=>b.x>a.x?1:b.x<a.x?3:b.y>a.y?2:0;
+ const bases={straight:[1,3],corner:[0,1],tee:[0,1,3],stub:[0]};
+ const orient=(type,dirs)=>{for(let rot=0;rot<4;rot++){const ds=bases[type].map(d=>(d+rot)%4);if(ds.length===dirs.length&&dirs.every(d=>ds.includes(d)))return rot;}throw Error('V3 bypass: не удалось вычислить ориентацию '+type);};
+ const put=(pt,obj)=>Object.assign(map.get(coord(pt.x,pt.y)),obj);
+ const active=[...adj.keys()];
+ for(const key of active){
+  const [x,y]=key.split(',').map(Number),pt=p(x,y),ns=adj.get(key),dirs=ns.map(n=>dir(pt,n));
+  let type=dirs.length===3?'tee':dirs.length===2?(dirs[0]%2===dirs[1]%2?'straight':'corner'):'stub';
+  if(key===coord(0,2)){put(pt,{t:'source',endpointShape:'single',sol:dir(pt,ns[0]),rot:dir(pt,ns[0])});continue;}
+  if(key===coord(8,2)){put(pt,{t:'target',endpointShape:'single',sol:dir(pt,ns[0]),rot:dir(pt,ns[0])});continue;}
+  const sol=orient(type,dirs);put(pt,{t:type,sol,rot:sol});
+ }
+ const virusPoint=p(4,upperY);
+ const emptyCells=tiles.filter(t=>t.t==='empty');
+ const bounds=settings.emptyBounds||{min:0,max:999};
+ if(emptyCells.length-1<bounds.min||emptyCells.length-1>bounds.max)throw Error('V3 bypass: пустые клетки вне диапазона '+bounds.min+'–'+bounds.max+'.');
+ const wall=emptyCells.find(t=>Math.abs(t.x-0)+Math.abs(t.y-0)>1);if(settings.wallCount>0&&wall)wall.t='obstacle';
+ const rotatable=tiles.filter(t=>['straight','corner','tee'].includes(t.t));
+ const count=Math.max(1,Math.round(rotatable.length*settings.scramblePercent/100));
+ const shuffled=shuffle(rotatable,r);
+ for(const t of shuffled.slice(0,count))t.rot=wrongRotation(t.t,t.sol,r);
+ const infected=upper.slice(3,-1).map(q=>coord(q.x,q.y));
+ const clean=lower.slice(3,-1).map(q=>coord(q.x,q.y));
+ const falseBranches=[{path:[branchAt,...(lowerY===3?[p(4,4),p(4,5)]:[p(4,5)])].map(q=>({...q})),length:lowerY===3?2:1}];
+ const level={id:settings.levelId,cols:c,rows:h,seed,tiles,design:{source,targets:[target],falseBranches,virusBypassRoutes:{infected:infected.map(k=>{const [x,y]=k.split(',').map(Number);return{x,y};}),clean:clean.map(k=>{const [x,y]=k.split(',').map(Number);return{x,y};})},portals:[],portalPairCount:0,cycles:[{kind:'virus-bypass'}],cycleCount:1,teeCount:tiles.filter(t=>t.t==='tee').length,emptyCount:tiles.filter(t=>t.t==='empty').length,wallCount:tiles.filter(t=>t.t==='obstacle').length,geometry:'v3-virus-bypass-cycle'},report:{solved:true,startSolved:false,targets:1,cycles:1,branchLengths:[falseBranches[0].length],scrambled:count,rotatable:rotatable.length,emptyCount:tiles.filter(t=>t.t==='empty').length,wallCount:tiles.filter(t=>t.t==='obstacle').length}};
+ const solved={...level,tiles:tiles.map(t=>({...t,rot:t.sol??t.rot}))},sim=window.NL_CORE_SIM.simulate(solved);
+ if(!sim.won)throw Error('V3 bypass: базовая циклическая сеть не проходит симуляцию.');
+ return level;
+}
+
 function make(settings,seed){
+ if(settings.virusBypass===true)return makeVirusBypass(settings,seed);
  const r=rngFor(seed),c=settings.cols,h=settings.rows,n=c*h,sourceOptions=shuffle(boundary(c,h,settings.sourceSide||'random'),r);
  for(const source of sourceOptions){
   const targets=targetPicks(c,h,source,settings.targetCount,r,settings.targetSides);
