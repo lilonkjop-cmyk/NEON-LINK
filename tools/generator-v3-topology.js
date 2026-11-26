@@ -21,7 +21,7 @@ function makeVirusBypass(settings,seed){
  const key=(x,y)=>x+','+y,coord=key,map=new Map(tiles.map(t=>[key(t.x,t.y),t])),adj=new Map();
  const link=(a,b)=>{const ka=key(a.x,a.y),kb=key(b.x,b.y);if(!adj.has(ka))adj.set(ka,[]);if(!adj.has(kb))adj.set(kb,[]);if(!adj.get(ka).some(q=>q.x===b.x&&q.y===b.y))adj.get(ka).push(b);if(!adj.get(kb).some(q=>q.x===a.x&&q.y===a.y))adj.get(kb).push(a);};
  const p=(x,y)=>({x,y}),source=p(0,2),trunk=p(1,2),split=p(2,2),join=p(7,2),target=p(8,2);
- const pattern=hashSeed(seed)%4,upperY=pattern&1?1:0,lowerY=pattern&2?3:4;
+ const pattern=Number.isInteger(settings.virusBypassVariant)?settings.virusBypassVariant%4:hashSeed(seed)%4,upperY=pattern&1?1:0,lowerY=pattern&2?3:4;
  const upper=[source,trunk,split];
  if(upperY===0)upper.push(p(2,1),p(2,0));else upper.push(p(2,1));
  for(let x=3;x<=7;x++)upper.push(p(x,upperY));
@@ -223,6 +223,6 @@ function make(settings,seed){
  }
  throw Error('V3 topology не нашла допустимую сеть с заданными ограничениями; попробуйте увеличить поле или изменить число веток/пустот.');
 }
-function generate(settings,seed,count=1){const variants=[],errors=[];for(let i=0;i<count;i++){let candidate=null,last=null;for(let a=0;a<8&&!candidate;a++){try{candidate=make(settings,String(seed)+'|v3top|'+i+'|'+a);}catch(e){last=e;}}if(candidate)variants.push(candidate);else errors.push(last?.message||'Не удалось построить топологию.');}if(variants.length!==count)throw Error('V3 topology создала '+variants.length+' из '+count+' кандидатов. '+errors.join(' '));return{variants};}
+function generate(settings,seed,count=1){const variants=[],errors=[];for(let i=0;i<count;i++){let candidate=null,last=null;for(let a=0;a<8&&!candidate;a++){try{candidate=make({...settings,virusBypassVariant:i+a},String(seed)+'|v3top|'+i+'|'+a);}catch(e){last=e;}}if(candidate)variants.push(candidate);else errors.push(last?.message||'Не удалось построить топологию.');}if(variants.length!==count)throw Error('V3 topology создала '+variants.length+' из '+count+' кандидатов. '+errors.join(' '));return{variants};}
 window.NL_GENERATOR_V3_TOPOLOGY={generate,make};
 })();
