@@ -323,6 +323,19 @@ function generateCampaignLevel(levelId,seed,count=6,overrides={}){
  const settings={...profile.recommendedBoard,levelId,emptyMode:'auto',mechanics:profile.recommendedMechanics.slice(),...overrides};
  return generateBatch(settings,seed??('NEON-CAMPAIGN-'+levelId),count);
 }
+function candidateStructureSignature(level){
+ const tokens=(level.tiles||[]).filter(t=>t.t!=='empty').map(t=>{
+  const ov=t.over||t.overlay,ovType=typeof ov==='string'?ov:ov&&ov.type||'';
+  return [t.x,t.y,t.t,ovType,t.t==='portal'?'portal':'',t.keyId||''].join(':');
+ }).sort();
+ return tokens;
+}
+function structuralSimilarity(a,b){
+ const A=new Set(candidateStructureSignature(a)),B=new Set(candidateStructureSignature(b));
+ let common=0;for(const token of A)if(B.has(token))common++;
+ const union=A.size+B.size-common;
+ return union?common/union:1;
+}
 function generateBatch(input,seed,count=4){
  const settings=validateSettings(input);
  if(!window.NL_GENERATOR_V3_TOPOLOGY)throw Error('Для базовой топологии требуется подключить generator-v3-topology.js.');
@@ -336,7 +349,7 @@ function generateBatch(input,seed,count=4){
  const root=String(seed??settings.seed),variants=[],errors=[];
  for(let i=0;i<count;i++){
   let candidate=null,lastError=null;
-  for(let attempt=0;attempt<35&&!candidate;attempt++){
+  for(let attempt=0;attempt<80&&!candidate;attempt++){
    const variantSeed=root+'|V3|'+i+'|'+attempt;
    try{
    candidate=makeBaseCandidate(settings,variantSeed);
@@ -344,7 +357,7 @@ function generateBatch(input,seed,count=4){
     const placed=candidateMechanicPlacement(candidate,{
      key:requested.has('keys'),hacker:requested.has('hackers'),locked:requested.has('locked'),
      virus:requested.has('virus'),antivirus:requested.has('antivirus'),switchGate:wantsSwitchGate,falseBranchCount:settings.falseBranchCount,
-     keyId:1,choice:settings.levelId>=22,portalPairCount:settings.portalPairCount||0,wallCount:settings.wallCount||0,scramblePercent:settings.scramblePercent||55,secondPair:!!settings.secondKeyPair,virus:requested.has('virus'),antivirus:requested.has('antivirus'),switchGate:wantsSwitchGate
+     keyId:1,choice:false,portalPairCount:settings.portalPairCount||0,wallCount:settings.wallCount||0,scramblePercent:settings.scramblePercent||55,secondPair:!!settings.secondKeyPair,virus:requested.has('virus'),antivirus:requested.has('antivirus'),switchGate:wantsSwitchGate
     });
     candidate=placed.level;
     const validation=window.NL_GENERATOR_V3_VALIDATOR.validate(candidate,{
@@ -359,13 +372,15 @@ function generateBatch(input,seed,count=4){
     candidate.report.mechanicPlacements=placed.placements;
     candidate.report.mechanics=[...requested];
    }
+   const duplicateOf=variants.findIndex(existing=>structuralSimilarity(existing,candidate)>=0.82);
+   if(duplicateOf>=0)throw Error('Кандидат структурно слишком похож на вариант '+(duplicateOf+1)+' (сходство '+Math.round(structuralSimilarity(variants[duplicateOf],candidate)*100)+'%). Повторная генерация.');
   }catch(e){lastError=e;candidate=null;}
   }
   if(!candidate)errors.push('Вариант '+(i+1)+': '+(lastError?.message||'не удалось построить подходящую топологию'));
   else variants.push(candidate);
  }
  if(variants.length!==count)throw Error('V3 создал '+variants.length+' из '+count+' требуемых вариантов. '+errors.join(' '));
- return {seed:root,settings,variants,selection:{method:'Seeded V3 candidate generation with logical validation',emptyPolicy:emptyBounds(settings),targetSidesStrict:!!settings.targetSides}};
+ return {seed:root,settings,variants,selection:{method:'Seeded V3 topology + mechanic placement + structural duplicate rejection',diversityThreshold:0.82,emptyPolicy:emptyBounds(settings),targetSidesStrict:!!settings.targetSides}};
 
 }
 function generateCampaign(levelIds=Array.from({length:50},(_,i)=>i+1),seed='NEON-CAMPAIGN',count=6,overridesByLevel={}){
