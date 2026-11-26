@@ -371,7 +371,7 @@ function generateBatch(input,seed,count=4){
    candidate=makeBaseCandidate(settings,variantSeed);
    if(requested.size){
     const placed=candidateMechanicPlacement(candidate,{
-     key:requested.has('keys'),hacker:requested.has('hackers'),locked:requested.has('locked'),
+     key:requested.has('keys'),hacker:requested.has('hackers'),choice:!!settings.choice,locked:requested.has('locked'),
      virus:requested.has('virus'),antivirus:requested.has('antivirus'),switchGate:wantsSwitchGate,falseBranchCount:settings.falseBranchCount,
      keyId:1,choice:false,portalPairCount:settings.portalPairCount||0,wallCount:settings.wallCount||0,scramblePercent:settings.scramblePercent||55,secondPair:!!settings.secondKeyPair,virus:requested.has('virus'),antivirus:requested.has('antivirus'),switchGate:wantsSwitchGate
     });
