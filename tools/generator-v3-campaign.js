@@ -32,7 +32,8 @@ function recommendedMechanics(id){
  if(id===26)return ['locked'];
  if(id===27)return ['keys','locked'];
  if(id===28)return ['keys','locked'];
- if(id===29||id===30)return ['keys','locked','portals'];
+ if(id===29)return ['keys','locked'];
+ if(id===30)return ['keys','locked','portals'];
  if(id===31)return ['virus'];
  if(id===32||id===33)return ['virus','antivirus'];
  if(id===34)return ['virus','antivirus','portals'];
@@ -91,7 +92,7 @@ function getProfile(id){
   difficulty:{min:targetMin,max:targetMax,preferred:Math.round((targetMin+targetMax)/2)},
   cadence:intro.length?'gentle-introduction':isFinale?'boss-combination': 'full-puzzle',
   recommendedMechanics:recommendedMechanics(id),recommendedBoard:recommendedBoard(id),
-  recommendedSecondKeyPair:id>=28&&id<=30,
+  recommendedSecondKeyPair:id===28,
   generation:{candidateCount:6,allowCycles:false,requireCleanTargets:true,emptyMode:'auto'}
  };
 }
