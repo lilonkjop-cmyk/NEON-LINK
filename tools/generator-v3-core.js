@@ -122,8 +122,9 @@ function candidateMechanicPlacement(level,mechanicOptions={}){
   return tile;
  }
  if(opts.choice&&(opts.key||opts.hacker)){
-  const built=buildKeyHackerChoice(base,{keyId:opts.keyId||1,portalPairCount:opts.portalPairCount||0,wallCount:opts.wallCount||0,scramblePercent:opts.scramblePercent||55,locked:opts.locked,minDistance:opts.minDistance});
-  return {level:built,solved:rotateSolved(built),placements:built.report.mechanicPlacements,simulation:window.NL_CORE_SIM.simulate(rotateSolved(built))};
+  const built=buildKeyHackerChoice(base,{keyId:opts.keyId||1,portalPairCount:opts.portalPairCount||0,wallCount:opts.wallCount||0,scramblePercent:opts.scramblePercent||55,locked:opts.locked,minDistance:opts.minDistance,secondPair:opts.secondPair,virus:opts.virus,antivirus:opts.antivirus,switchGate:opts.switchGate,falseBranchCount:opts.falseBranchCount});
+  const solved=rotateSolved(built);if(opts.switchGate)solved.tiles=solved.tiles.map(t=>t.t==='gate'?{...t,open:true}:t);
+  return {level:built,solved,placements:built.report.mechanicPlacements,simulation:window.NL_CORE_SIM.simulate(solved)};
  }
  if(opts.key||opts.hacker){
   // Keep the Key/Hacker pair on one target-specific branch, not on the mandatory shared trunk.
@@ -307,7 +308,7 @@ function generateBatch(input,seed,count=4){
     const placed=candidateMechanicPlacement(candidate,{
      key:requested.has('keys'),hacker:requested.has('hackers'),locked:requested.has('locked'),
      virus:requested.has('virus'),antivirus:requested.has('antivirus'),switchGate:wantsSwitchGate,falseBranchCount:settings.falseBranchCount,
-     keyId:1,choice:settings.levelId>=22&&settings.levelId<=30,portalPairCount:settings.portalPairCount||0,wallCount:settings.wallCount||0,scramblePercent:settings.scramblePercent||55
+     keyId:1,choice:settings.levelId>=22,portalPairCount:settings.portalPairCount||0,wallCount:settings.wallCount||0,scramblePercent:settings.scramblePercent||55,secondPair:settings.levelId>=31,virus:requested.has('virus'),antivirus:requested.has('antivirus'),switchGate:wantsSwitchGate
     });
     candidate=placed.level;
     const validation=window.NL_GENERATOR_V3_VALIDATOR.validate(candidate,{
