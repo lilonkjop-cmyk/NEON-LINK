@@ -349,7 +349,7 @@ function generateBatch(input,seed,count=4){
  const root=String(seed??settings.seed),variants=[],errors=[];
  for(let i=0;i<count;i++){
   let candidate=null,lastError=null;
-  for(let attempt=0;attempt<80&&!candidate;attempt++){
+  for(let attempt=0;attempt<12&&!candidate;attempt++){
    const variantSeed=root+'|V3|'+i+'|'+attempt;
    try{
    candidate=makeBaseCandidate(settings,variantSeed);
@@ -380,7 +380,7 @@ function generateBatch(input,seed,count=4){
   else variants.push(candidate);
  }
  if(variants.length!==count)throw Error('V3 создал '+variants.length+' из '+count+' требуемых вариантов. '+errors.join(' '));
- return {seed:root,settings,variants,selection:{method:'Seeded V3 topology + mechanic placement + structural duplicate rejection',diversityThreshold:0.82,emptyPolicy:emptyBounds(settings),targetSidesStrict:!!settings.targetSides}};
+ return {seed:root,settings,variants,selection:{method:'Seeded V3 topology + mechanic placement + structural duplicate rejection',diversityThreshold:0.82,maxCandidateAttempts:12,emptyPolicy:emptyBounds(settings),targetSidesStrict:!!settings.targetSides}};
 
 }
 function generateCampaign(levelIds=Array.from({length:50},(_,i)=>i+1),seed='NEON-CAMPAIGN',count=6,overridesByLevel={}){
