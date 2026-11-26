@@ -96,7 +96,7 @@ function buildKeyHackerChoice(level,options={}){
  ],portals:portalPairs,portalPairCount:portalPairs.length,cycles:[],cycleCount:0,physicalAlternativeCycles:1,activeCycleCount:0,geometry:'v3-key-hacker-choice-alternative-cycle'};
  const solved=rotateSolved(out);if(options.switchGate)solved.tiles=solved.tiles.map(t=>t.t==='gate'?{...t,open:true}:t);
  const good=window.NL_CORE_SIM.simulate(solved);if(!good.won)throw Error('Решённая конструкция не прошла симуляцию: '+JSON.stringify({errors:good.errors,reached:[...good.reached],dead:good.dead}));
- const wrong=clone(solved);wrong.tiles=wrong.tiles.map(t=>t.x===choice.x&&t.y===choice.y?{...t,rot:rotateFor('corner',[1,2])}:t);const bad=window.NL_CORE_SIM.simulate(wrong);
+ const wrong=clone(solved);wrong.tiles=wrong.tiles.map(t=>t.x===choice.x&&t.y===choice.y?{...t,rot:e.rot}:t);const bad=window.NL_CORE_SIM.simulate(wrong);
  const blockedHit=bad.hits.find(h=>h.x===hacker1.x&&h.y===hacker1.y);
  if(!blockedHit)throw Error('Обманка не доводит сигнал до первого Hacker.');
  if(bad.reached.has(coord(targetMain.x,targetMain.y)))throw Error('Неправильный поворот E открыл Router за Hacker.');
