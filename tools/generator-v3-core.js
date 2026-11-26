@@ -374,7 +374,7 @@ function generateBatch(input,seed,count=4){
   for(let attempt=0;attempt<36&&!candidate;attempt++){
    const variantSeed=root+'|V3|'+i+'|'+attempt;
    try{
-   candidate=makeBaseCandidate(settings,variantSeed);
+   candidate=makeBaseCandidate(settings.virusBypass?{...settings,virusBypassVariant:i+attempt}:settings,variantSeed);
    if(requested.size){
     const placed=candidateMechanicPlacement(candidate,{
      key:requested.has('keys'),hacker:requested.has('hackers'),choice:!!settings.choice,choiceLayoutVariant:settings.choiceLayoutVariant,locked:requested.has('locked'),
