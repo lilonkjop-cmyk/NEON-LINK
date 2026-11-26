@@ -194,9 +194,13 @@ function candidateMechanicPlacement(level,mechanicOptions={}){
   const p=paths[0],virusCandidates=choose(p);
   if(opts.virus){
    let v=null;
+   if(!opts.antivirus&&base.design&&base.design.virusBypassRoutes&&base.design.virusBypassRoutes.infected){
+    const route=base.design.virusBypassRoutes.infected.map(point=>byCoord.get(coord(point.x,point.y))).filter(Boolean);
+    v=route.find(t=>['straight','corner','tee'].includes(t.t)&&!overlay(t)&&!occupied.has(coord(t.x,t.y)));
+   }
    // Virus-only campaign beats use a dead-end branch so the clean solved route remains possible.
    // Virus + Antivirus stays on a target route, where Antivirus can clear the signal state.
-   if(!opts.antivirus){
+   if(!opts.antivirus&&!v){
     const branches=base.design&&base.design.falseBranches||[];
     for(const branch of branches){
      const route=(branch.path||[]).map(point=>byCoord.get(coord(point.x,point.y))).filter(Boolean);
@@ -317,7 +321,7 @@ function makeBaseCandidate(settings,seed){
   targetCount:settings.targetCount,wallCount:settings.wallCount,portalPairCount:settings.portalsEnabled?settings.portalPairCount:undefined,
   emptyMode:settings.emptyMode,emptyCount:settings.emptyCount,
   emptyMin:settings.emptyMin,emptyMax:settings.emptyMax,
-  allowedMechanics:settings.allowedMechanics,requireUnsolvedStart:true
+  allowedMechanics:settings.allowedMechanics,requireUnsolvedStart:true,allowUnclearedVirus:settings.allowUnclearedVirus,requireVirusBypass:settings.requireVirusBypass
  });
  if(!validation.valid)throw Error('V3 validator отклонил кандидата: '+validation.errors.map(e=>e.code+': '+e.message).join('; '));
  level.validation=validation;
@@ -377,7 +381,7 @@ function generateBatch(input,seed,count=4){
      portalPairCount:settings.portalsEnabled?settings.portalPairCount:undefined,
      emptyMode:settings.emptyMode,emptyCount:settings.emptyCount,
      emptyMin:settings.emptyMin,emptyMax:settings.emptyMax,
-     allowedMechanics:settings.allowedMechanics,requireUnsolvedStart:true
+     allowedMechanics:settings.allowedMechanics,requireUnsolvedStart:true,allowUnclearedVirus:settings.allowUnclearedVirus,requireVirusBypass:settings.requireVirusBypass
     });
     if(!validation.valid)throw Error('Механики не прошли проверку: '+validation.errors.map(e=>e.code+': '+e.message).join('; '));
     candidate.validation=validation;
