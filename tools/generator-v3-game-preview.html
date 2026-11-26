@@ -22,23 +22,12 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030914}
 <body>
 <main id="game"><canvas id="screen" aria-label="NEON LINK V3 test game"></canvas></main>
 <div id="error"></div>
-<div id="codeDialog" role="dialog" aria-modal="true" aria-labelledby="codeTitle" style="display:none;position:fixed;z-index:20;inset:0;background:#000b;align-items:center;justify-content:center;padding:16px;box-sizing:border-box">
- <section style="width:min(680px,100%);padding:18px;border:1px solid #34718d;border-radius:14px;background:#07182b;color:#dff8ff;font:14px system-ui,sans-serif;box-shadow:0 12px 48px #000b">
-  <h2 id="codeTitle" style="margin:0 0 8px;font-size:18px">Код выбранного уровня</h2>
-  <p style="margin:0 0 10px;color:#a9ccdc">Скопируй этот код и сохрани его. По нему можно восстановить точную партию и выбранный вариант.</p>
-  <textarea id="levelCode" readonly spellcheck="false" style="box-sizing:border-box;width:100%;height:118px;resize:vertical;padding:10px;border:1px solid #34718d;border-radius:8px;background:#020b16;color:#baf5ff;font:12px/1.45 monospace"></textarea>
-  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap">
-   <button id="copyCode" type="button">Копировать код</button><button id="closeCode" type="button">Закрыть</button>
-  </div>
-  <div id="codeStatus" style="min-height:18px;margin-top:7px;color:#65ffc0"></div>
- </section>
-</div>
 <nav id="testbar" aria-label="Инструменты тестирования">
 <label>Уровень <select id="level"></select></label>
 <label>Вариант <select id="variant"><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option></select></label>
 <button id="restart">↻ Заново</button>
 <button id="prev">←</button><button id="next">Следующий →</button>
-<button id="showCode">Показать код партии</button><button id="newBatch">Новая партия</button><button id="exportCampaign">Экспорт 21–30</button>
+<span id="batchCode" aria-live="polite" title="Короткий код для восстановления партии и выбранного варианта" style="padding:7px 10px;border:1px solid #39a9c7;border-radius:8px;background:#061d30;color:#72f3ff;font:700 13px ui-monospace,monospace;letter-spacing:1.5px;white-space:nowrap;user-select:all">КОД: —</span><button id="newBatch">Новая партия</button><button id="exportCampaign">Экспорт 21–30</button>
 <span id="teststatus">V3 · тест</span>
 </nav>
 <script src="../js/config.js"></script>
@@ -60,7 +49,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030914}
 'use strict';
 const $=id=>document.getElementById(id),canvas=$('screen'),status=$('teststatus'),error=$('error');
 const state={level:null,sim:null,phase:'play',phaseAt:0,levelPulseStartedAt:0,sound:true,won:false,debug:false,fps:0,seed:null};
-const STORAGE_KEY='neon-link-v3-preview-v2';
+const STORAGE_KEY='neon-link-v3-preview-v3';
 let campaignPreviewSessionSeed,selectedVariants={};
 const cache=new Map();let raf=0;
 function readSavedSession(){
@@ -76,13 +65,15 @@ function readSavedSession(){
  campaignPreviewSessionSeed=createSessionSeed();
 }
 function createSessionSeed(){
- try{const a=new Uint32Array(2);crypto.getRandomValues(a);return a[0].toString(36)+'-'+a[1].toString(36);}
- catch(e){return Math.random().toString(36).slice(2)+Date.now().toString(36);}
+ let value;
+ try{const a=new Uint32Array(1);crypto.getRandomValues(a);value=a[0];}
+ catch(e){value=Math.floor(Math.random()*4294967296);}
+ return value.toString(36).padStart(7,'0').slice(-7);
 }
 function saveSession(){
  try{
   const batches={};for(const [id,batch] of cache)batches[id]=batch;
-  localStorage.setItem(STORAGE_KEY,JSON.stringify({version:2,sessionSeed:campaignPreviewSessionSeed,selectedVariants,batches}));
+  localStorage.setItem(STORAGE_KEY,JSON.stringify({version:3,sessionSeed:campaignPreviewSessionSeed,selectedVariants,batches}));
   return true;
  }catch(e){console.warn('Не удалось сохранить сессию V3:',e);status.textContent='Предупреждение: хранилище заполнено';return false;}
 }
@@ -119,47 +110,6 @@ function generateCampaignBatch(id){
  }
  throw Error('Не удалось собрать проверенную партию кандидатов.');
 }
-function encodeLevelCode(payload){
- const bytes=new TextEncoder().encode(JSON.stringify(payload));
- let binary='';for(const byte of bytes)binary+=String.fromCharCode(byte);
- return 'NL3-1.'+btoa(binary).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
-}
-function selectedLevelCode(){
- const id=Number($('level').value),variant=Number($('variant').value),batch=batchFor(id);
- const level=batch.variants[variant];
- if(!level)throw Error('Выбранный вариант не найден в сохранённой партии.');
- const settings={};
- for(const [key,value] of Object.entries(batch.settings||{})){
-  if(key==='profile'||key==='allowedMechanics')continue;
-  settings[key]=value;
- }
- return encodeLevelCode({
-  format:'NEON-LINK-V3-LEVEL-CODE',
-  codeVersion:1,
-  generator:'V3',
-  levelId:id,
-  variant:variant+1,
-  batchSeed:String(batch.seed),
-  variantSeed:String(level.seed||''),
-  level:JSON.parse(JSON.stringify(level)),
-  settings
- });
-}
-function showLevelCode(){
- try{
-  const code=selectedLevelCode();
-  $('levelCode').value=code;$('codeStatus').textContent='Код готов. Сохрани его отдельно от браузера.';
-  $('codeDialog').style.display='flex';$('levelCode').focus();$('levelCode').select();
- }catch(e){error.textContent='Не удалось создать код уровня.\\n'+(e&&e.stack||e);error.style.display='block';}
-}
-async function copyLevelCode(){
- const field=$('levelCode');field.focus();field.select();
- try{
-  if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(field.value);
-  else if(!document.execCommand('copy'))throw Error('Копирование браузером не поддерживается.');
-  $('codeStatus').textContent='✓ Код скопирован. Сохрани его в заметках или отправь в чат.';
- }catch(e){$('codeStatus').textContent='Выдели текст в поле и скопируй вручную.';}
-}
 function batchFor(id){
  if(cache.has(id))return cache.get(id);
  let batch;
@@ -194,6 +144,7 @@ function load(){
   refresh();
   const activeMechanics=batch.settings?.mechanics||[];
   const note=activeMechanics.includes('keys')?' · Key/Hacker'+(batch.settings?.secondKeyPair?' ×2':'')+(activeMechanics.includes('locked')?' + Locked':'')+(activeMechanics.includes('portals')?' + Portal':''):activeMechanics.includes('locked')?' · Locked':activeMechanics.includes('portals')?' · Portal':'';
+  $('batchCode').textContent='КОД: '+String(id).padStart(2,'0')+(variant+1)+campaignPreviewSessionSeed.toUpperCase();
   status.textContent='Уровень '+id+' · вариант '+(variant+1)+' · V3'+note;
  }catch(e){error.textContent='Не удалось подготовить уровень V3.\\n'+(e&&e.stack||e);error.style.display='block';status.textContent='Ошибка';}
 }
@@ -224,7 +175,6 @@ $('level').addEventListener('change',()=>{
 });
 $('variant').addEventListener('change',load);
 $('restart').addEventListener('click',restart);$('next').addEventListener('click',next);$('prev').addEventListener('click',prev);
-$('showCode').addEventListener('click',showLevelCode);$('copyCode').addEventListener('click',copyLevelCode);$('closeCode').addEventListener('click',()=>$('codeDialog').style.display='none');$('codeDialog').addEventListener('click',e=>{if(e.target===$('codeDialog'))$('codeDialog').style.display='none';});
 $('newBatch').addEventListener('click',()=>{
  if(!confirm('Создать новую партию? Текущие сохранённые варианты 21–30 будут заменены.'))return;
  cache.clear();selectedVariants={};campaignPreviewSessionSeed=createSessionSeed();
