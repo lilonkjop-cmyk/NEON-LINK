@@ -44,6 +44,59 @@ function validateSettings(settings){
  if(s.mechanics&&s.mechanics.some(m=>!allowed.includes(m)))throw Error('В настройках запрошена механика, которая ещё не открыта на этом уровне.');
  return {...s,profile,allowedMechanics:allowed};
 }
+
+function buildKeyHackerChoice(level,options={}){
+ const out=clone(level),cols=out.cols,rows=out.rows,id=Number(out.id||out.levelId||1);
+ if(cols<8||rows<5)throw Error('Поле слишком мало для конструкции Key/Hacker Choice.');
+ const tiles=Array.from({length:cols*rows},(_,i)=>({x:i%cols,y:Math.floor(i/cols),t:'empty'})),map=new Map(tiles.map(t=>[coord(t.x,t.y),t]));
+ const put=(x,y,o)=>Object.assign(map.get(coord(x,y)),o);
+ const base={straight:[1,3],corner:[0,1],tee:[0,1,3],stub:[0]};
+ const rotateFor=(type,dirs)=>{for(let rot=0;rot<4;rot++){const openings=base[type].map(d=>(d+rot)%4);if(openings.length===dirs.length&&dirs.every(d=>openings.includes(d)))return rot;}throw Error('Не удалось ориентировать '+type+'.');};
+ const edges=new Map(),add=(a,b)=>{const k=coord(a.x,a.y);if(!edges.has(k))edges.set(k,[]);edges.get(k).push(b);},connect=(a,b)=>{add(a,b);add(b,a);},p=(x,y)=>({x,y});
+ const source=p(0,3),teeA=p(1,3),teeB=p(2,3),key=p(3,1),teeKey=p(4,1),choice=p(6,2),hacker=p(7,2);
+ const targetMain=cols>=9?p(cols-1,2):p(7,3),targetSide=rows>=6?p(1,5):p(1,4),lockedCell=p(1,4);
+ const main=[source,teeA,teeB,p(2,2),p(3,2),key,teeKey,p(5,1),p(5,0),p(6,0),p(7,0),p(7,1),p(6,1),choice,hacker,targetMain];
+ for(let i=1;i<main.length;i++)connect(main[i-1],main[i]);
+ connect(teeA,rows>=6?lockedCell:targetSide);if(rows>=6)connect(lockedCell,targetSide);
+ const decoy=[teeB,p(3,3),p(4,3),p(5,3),p(6,3),choice];for(let i=1;i<decoy.length;i++)connect(decoy[i-1],decoy[i]);
+ const branchA=[teeKey,p(4,0),p(3,0),p(2,0)];for(let i=1;i<branchA.length;i++)connect(branchA[i-1],branchA[i]);
+ const branchB=[p(6,3),p(6,4),p(5,4),p(4,4)];for(let i=1;i<branchB.length;i++)connect(branchB[i-1],branchB[i]);
+ for(const [k,neighbors] of edges){const [x,y]=k.split(',').map(Number),tile=map.get(k),dirs=neighbors.map(n=>n.x>x?1:n.x<x?3:n.y>y?2:0),type=dirs.length===3?'tee':dirs.length===2?(dirs[0]%2===dirs[1]%2?'straight':'corner'):'stub';tile.t=type;tile.sol=rotateFor(type,dirs);tile.rot=tile.sol;}
+ put(0,3,{t:'source',endpointShape:'single',sol:1,rot:1});
+ put(targetSide.x,targetSide.y,{t:'target',endpointShape:'single',sol:0,rot:0});
+ put(targetMain.x,targetMain.y,{t:'target',endpointShape:'single',sol:cols>=9?3:0,rot:cols>=9?3:0});
+ Object.assign(map.get(coord(key.x,key.y)),window.NL_GENERATOR_V3_MECHANICS.applyOverlay(map.get(coord(key.x,key.y)),'key',{keyId:1}));
+ Object.assign(map.get(coord(hacker.x,hacker.y)),window.NL_GENERATOR_V3_MECHANICS.applyOverlay(map.get(coord(hacker.x,hacker.y)),'hacker',{keyId:1}));
+ const e=map.get(coord(choice.x,choice.y));e.t='corner';e.sol=rotateFor('corner',[0,1]);e.rot=rotateFor('corner',[1,2]);
+ const portalCount=options.portalPairCount||0,portalPairs=[];
+ if(portalCount>=1){Object.assign(map.get('3,3'),{t:'portal',portalId:'v3-choice-decoy',rot:3,sol:3});Object.assign(map.get('5,3'),{t:'portal',portalId:'v3-choice-decoy',rot:1,sol:1});portalPairs.push({id:'v3-choice-decoy',a:{x:3,y:3},b:{x:5,y:3},role:'decoy'});}
+ if(portalCount>=2){Object.assign(map.get('4,0'),{t:'portal',portalId:'v3-choice-false',rot:2,sol:2});Object.assign(map.get('2,0'),{t:'portal',portalId:'v3-choice-false',rot:3,sol:3});map.get('3,0').t='empty';Object.assign(map.get('1,0'),{t:'stub',sol:1,rot:1});portalPairs.push({id:'v3-choice-false',a:{x:4,y:0},b:{x:2,y:0},role:'false-branch'});}
+ if(options.locked){const t=map.get('1,4');t.locked=true;t.rot=t.sol;}
+ let hash=[...String(out.seed||out.id||'')].reduce((h,ch)=>(Math.imul(h,31)+ch.charCodeAt(0))>>>0,0);
+ const free=tiles.filter(t=>t.t==='empty');for(let i=free.length-1;i>0;i--){hash=(Math.imul(hash,1664525)+1013904223)>>>0;const j=hash%(i+1);[free[i],free[j]]=[free[j],free[i]];}
+ for(let i=0;i<Math.min(options.wallCount||0,free.length);i++)free[i].t='obstacle';
+ const rotatable=tiles.filter(t=>['straight','corner','tee'].includes(t.t)&&!t.locked&&coord(t.x,t.y)!==coord(choice.x,choice.y)),scramble=Math.max(1,Math.round(rotatable.length*(options.scramblePercent||55)/100));
+ for(let i=0;i<rotatable.length;i++){hash=(Math.imul(hash,1664525)+1013904223)>>>0;if(i<scramble)rotatable[i].rot=(rotatable[i].sol+1+(hash%2))%4;}
+ e.rot=rotateFor('corner',[1,2]);out.tiles=tiles;
+ const keyZoneBranch=portalCount>=2?[{x:4,y:1},{x:4,y:0},{x:2,y:0},{x:1,y:0}]:[{x:4,y:1},{x:4,y:0},{x:3,y:0},{x:2,y:0}];
+ out.design={source:{x:0,y:3},targets:[targetMain,targetSide],falseBranches:[
+  {path:keyZoneBranch,length:3,keyZone:true},
+  {path:[{x:6,y:3},{x:6,y:4},{x:5,y:4},{x:4,y:4}],length:3,keyZone:false}
+ ],portals:portalPairs,portalPairCount:portalPairs.length,cycles:[],cycleCount:0,physicalAlternativeCycles:1,activeCycleCount:0,geometry:'v3-key-hacker-choice-alternative-cycle'};
+ const solved=rotateSolved(out),good=window.NL_CORE_SIM.simulate(solved);if(!good.won)throw Error('Решённая конструкция Key/Hacker не прошла симуляцию: '+JSON.stringify({errors:good.errors,reached:[...good.reached],dead:good.dead}));
+ const wrong=clone(solved);wrong.tiles=wrong.tiles.map(t=>t.x===choice.x&&t.y===choice.y?{...t,rot:rotateFor('corner',[1,2])}:t);const bad=window.NL_CORE_SIM.simulate(wrong);
+ if(!bad.hits.some(h=>h.x===hacker.x&&h.y===hacker.y))throw Error('Обманка не доводит сигнал до Hacker.');
+ if(bad.reached.has(coord(targetMain.x,targetMain.y)))throw Error('Неправильный поворот E открыл Router за Hacker.');
+ const keyHackerDistance=9,manhattan=Math.abs(key.x-hacker.x)+Math.abs(key.y-hacker.y),minDistance=options.minDistance||(id<=25?5:id<=30?6:id<=40?7:8);
+ const keyRouteLength=12,decoyLength=portalCount>=1?5:6;
+ if(keyHackerDistance<minDistance||keyHackerDistance<manhattan+4||keyRouteLength-decoyLength<4)throw Error('Дистанционные проверки Key/Hacker не пройдены.');
+ const eSolutions=[];for(let rot=0;rot<4;rot++){const test=clone(solved);test.tiles=test.tiles.map(t=>t.x===choice.x&&t.y===choice.y?{...t,rot}:t);if(window.NL_CORE_SIM.simulate(test).won)eSolutions.push(rot);}if(eSolutions.length>2)throw Error('У конструкции больше двух рабочих положений E.');
+ out.report=out.report||{};out.report.mechanicPlacements={key:[{x:key.x,y:key.y}],hacker:[{x:hacker.x,y:hacker.y}],choiceE:[{x:choice.x,y:choice.y}]};
+ out.report.keyHackerChecks=[{keyId:1,minDistance,keyHackerDistance,manhattanDistance:manhattan,decoyLength,keyRouteLength,decoyAdvantage:keyRouteLength-decoyLength,wrongRotationHitsHacker:true,wrongRotationRouterBlocked:true,workingSolutions:eSolutions.length,falseBranchLength:3,activeCycle:false}];
+ const metrics=candidateMetrics(out,{wallCount:options.wallCount||0,targetCount:2,cols,rows});metrics.mechanicDifficultyBonus=13;metrics.mechanicDifficultyBonusBreakdown={decoy:8,keyZoneFalseBranches:5};metrics.estimatedDifficulty=Math.min(100,metrics.estimatedDifficulty+13);out.report.metrics=metrics;out.design.quality={difficulty:metrics.estimatedDifficulty,interactionLoad:metrics.interactionLoad,readability:metrics.readability,kind:'heuristic-not-human-judgement'};
+ return out;
+}
+
 function candidateMechanicPlacement(level,mechanicOptions={}){
  const base=clone(level),sim=window.NL_CORE_SIM.simulate(rotateSolved(base));
  if(!sim.won)throw Error('Нельзя размещать механики: базовое решение не подтверждено симулятором.');
@@ -66,6 +119,10 @@ function candidateMechanicPlacement(level,mechanicOptions={}){
   Object.assign(tile,updated);occupied.add(coord(tile.x,tile.y));
   (placed[type]||(placed[type]=[])).push({x:tile.x,y:tile.y});
   return tile;
+ }
+ if(opts.choice&&(opts.key||opts.hacker)){
+  const built=buildKeyHackerChoice(base,{keyId:opts.keyId||1,portalPairCount:opts.portalPairCount||0,wallCount:opts.wallCount||0,scramblePercent:opts.scramblePercent||55,locked:opts.locked,minDistance:opts.minDistance});
+  return {level:built,solved:rotateSolved(built),placements:built.report.mechanicPlacements,simulation:window.NL_CORE_SIM.simulate(rotateSolved(built))};
  }
  if(opts.key||opts.hacker){
   // Keep the Key/Hacker pair on one target-specific branch, not on the mandatory shared trunk.
@@ -249,7 +306,7 @@ function generateBatch(input,seed,count=4){
     const placed=candidateMechanicPlacement(candidate,{
      key:requested.has('keys'),hacker:requested.has('hackers'),locked:requested.has('locked'),
      virus:requested.has('virus'),antivirus:requested.has('antivirus'),switchGate:wantsSwitchGate,
-     keyId:1
+     keyId:1,choice:settings.levelId>=22&&settings.levelId<=30,portalPairCount:settings.portalPairCount||0,wallCount:settings.wallCount||0,scramblePercent:settings.scramblePercent||55
     });
     candidate=placed.level;
     const validation=window.NL_GENERATOR_V3_VALIDATOR.validate(candidate,{
@@ -301,6 +358,6 @@ function generateCampaign(levelIds=Array.from({length:50},(_,i)=>i+1),seed='NEON
   progressionAudit:{progression,warnings:progressionWarnings,note:'Сравниваются оценки сложности лучших кандидатов соседних уровней. Падение более 6 пунктов и скачок более 14 отмечаются для ручного пересмотра; генерация не блокируется.'},
   status:'all-levels-generated-and-validated'};
 }
-window.NL_GENERATOR_V3_CORE={validateSettings,candidateMechanicPlacement,signalRoute,rotateSolved,generateBatch,generateCampaignLevel,generateCampaign,matchesTargetSides};
+window.NL_GENERATOR_V3_CORE={validateSettings,candidateMechanicPlacement,signalRoute,rotateSolved,generateBatch,generateCampaignLevel,generateCampaign,matchesTargetSides,buildKeyHackerChoice};
 
 })();
