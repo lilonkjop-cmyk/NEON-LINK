@@ -91,6 +91,7 @@ function getProfile(id){
   difficulty:{min:targetMin,max:targetMax,preferred:Math.round((targetMin+targetMax)/2)},
   cadence:intro.length?'gentle-introduction':isFinale?'boss-combination': 'full-puzzle',
   recommendedMechanics:recommendedMechanics(id),recommendedBoard:recommendedBoard(id),
+  recommendedSecondKeyPair:id>=28&&id<=30,
   generation:{candidateCount:6,allowCycles:false,requireCleanTargets:true,emptyMode:'auto'}
  };
 }
