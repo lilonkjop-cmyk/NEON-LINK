@@ -53,11 +53,11 @@ function buildKeyHackerChoice(level,options={}){
  const put=(x,y,o)=>Object.assign(map.get(coord(x,y)),o),base={straight:[1,3],corner:[0,1],tee:[0,1,3],stub:[0]};
  const rotateFor=(type,dirs)=>{for(let rot=0;rot<4;rot++){const openings=base[type].map(d=>(d+rot)%4);if(openings.length===dirs.length&&dirs.every(d=>openings.includes(d)))return rot;}throw Error('Не удалось ориентировать '+type+'.');};
  const edges=new Map(),add=(a,b)=>{const k=coord(a.x,a.y);if(!edges.has(k))edges.set(k,[]);edges.get(k).push(b);},connect=(a,b)=>{add(a,b);add(b,a);},p=(x,y)=>({x,y:rows-1-y});const direction=(from,to)=>to.x>from.x?1:to.x<from.x?3:to.y>from.y?2:0;
- const source=p(0,3),teeA=p(1,3),teeB=p(2,3),key1=p(3,1),teeKey=p(4,1),choice=p(6,2),hacker1=p(7,2);
+ const source=p(0,3),teeA=p(1,3),teeB=p(3,2),key1=p(3,1),teeKey=p(4,1),choice=p(6,2),hacker1=p(7,2);
  const hacker2=secondPair?(cols>=9?p(8,2):p(7,4)):null;
  const targetMain=secondPair?(cols>=9?p(8,3):p(7,5)):(cols>=9?p(cols-1,2):p(7,3));
  const targetSide=rows>=6?p(1,5):p(1,4),lockedCell=p(1,4);
- const main=[source,teeA,teeB,p(2,2),p(3,2),key1,teeKey,p(5,1),p(5,0),p(6,0),p(7,0),p(7,1),p(6,1),choice,hacker1];
+ const main=[source,teeA,p(2,3),p(2,2),teeB,key1,teeKey,p(5,1),p(5,0),p(6,0),p(7,0),p(7,1),p(6,1),choice,hacker1];
  if(secondPair){if(cols>=9)main.push(hacker2,targetMain);else main.push(p(7,3),hacker2,targetMain);}else main.push(targetMain);
  for(let i=1;i<main.length;i++)connect(main[i-1],main[i]);
  connect(teeA,rows>=6?lockedCell:targetSide);if(rows>=6)connect(lockedCell,targetSide);
@@ -103,7 +103,7 @@ function buildKeyHackerChoice(level,options={}){
  if(secondPair&&(!(good.passedHackers||[]).some(h=>h.keyId===2)||!(good.collectedKeys&2)))throw Error('Вторая пара Key/Hacker не подтверждена симулятором.');
  if(secondPair&&((blockedHit.keys&1)!==0||(blockedHit.keys&2)===0))throw Error('Обманка не несёт ключ неправильного цвета к первому Hacker.');
  const keyHackerDistance=main.indexOf(hacker1)-main.indexOf(key1),manhattan=Math.abs(key1.x-hacker1.x)+Math.abs(key1.y-hacker1.y),minDistance=options.minDistance||(id<=25?5:id<=30?6:id<=40?7:8);
- const keyRouteLength=main.indexOf(hacker1),decoyLength=portalCount>=1?6:8,decoyAdvantage=keyRouteLength-decoyLength;
+ const keyRouteLength=main.indexOf(hacker1)-main.indexOf(teeB),decoyLength=decoy.length,decoyAdvantage=keyRouteLength-decoyLength;
  if(keyHackerDistance<minDistance||keyHackerDistance<manhattan+4||decoyAdvantage<4)throw Error('Дистанционные проверки первой пары Key/Hacker не пройдены.');
  const eSolutions=[];for(let rot=0;rot<4;rot++){const test=clone(solved);test.tiles=test.tiles.map(t=>t.x===choice.x&&t.y===choice.y?{...t,rot}:t);if(window.NL_CORE_SIM.simulate(test).won)eSolutions.push(rot);}if(eSolutions.length>2)throw Error('У конструкции больше двух рабочих положений E.');
  const secondDistance=secondPair?main.indexOf(hacker2)-main.indexOf(teeB):0,secondManhattan=secondPair?Math.abs(teeB.x-hacker2.x)+Math.abs(teeB.y-hacker2.y):0;if(secondPair&&secondDistance<minDistance)throw Error('Дистанционные проверки второй пары Key/Hacker не пройдены.');
