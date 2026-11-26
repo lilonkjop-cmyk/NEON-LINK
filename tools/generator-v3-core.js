@@ -60,7 +60,8 @@ function buildKeyHackerChoice(level,options={}){
  connect(teeA,rows>=6?lockedCell:targetSide);if(rows>=6)connect(lockedCell,targetSide);
  const decoy=[teeB,p(3,3),p(4,3),p(5,3),p(6,3),choice];for(let i=1;i<decoy.length;i++)connect(decoy[i-1],decoy[i]);
  const branchA=[teeKey,p(4,0),p(3,0),p(2,0)];for(let i=1;i<branchA.length;i++)connect(branchA[i-1],branchA[i]);
- const branchB=[p(6,3),p(6,4),p(5,4),p(4,4)];for(let i=1;i<branchB.length;i++)connect(branchB[i-1],branchB[i]);
+ const falseBranchCount=Number.isInteger(options.falseBranchCount)?options.falseBranchCount:2;
+ const branchB=[p(6,3),p(6,4),p(5,4),p(4,4)];if(falseBranchCount>=2)for(let i=1;i<branchB.length;i++)connect(branchB[i-1],branchB[i]);
  for(const [k,neighbors] of edges){const [x,y]=k.split(',').map(Number),tile=map.get(k),dirs=neighbors.map(n=>n.x>x?1:n.x<x?3:n.y>y?2:0),type=dirs.length===3?'tee':dirs.length===2?(dirs[0]%2===dirs[1]%2?'straight':'corner'):'stub';tile.t=type;tile.sol=rotateFor(type,dirs);tile.rot=tile.sol;}
  put(0,3,{t:'source',endpointShape:'single',sol:1,rot:1});
  put(targetSide.x,targetSide.y,{t:'target',endpointShape:'single',sol:0,rot:0});
@@ -82,7 +83,7 @@ function buildKeyHackerChoice(level,options={}){
  out.design={source:{x:0,y:3},targets:[targetMain,targetSide],falseBranches:[
   {path:keyZoneBranch,length:3,keyZone:true},
   {path:[{x:6,y:3},{x:6,y:4},{x:5,y:4},{x:4,y:4}],length:3,keyZone:false}
- ],portals:portalPairs,portalPairCount:portalPairs.length,cycles:[],cycleCount:0,physicalAlternativeCycles:1,activeCycleCount:0,geometry:'v3-key-hacker-choice-alternative-cycle'};
+ ...(falseBranchCount>=2?[{path:[{x:6,y:3},{x:6,y:4},{x:5,y:4},{x:4,y:4}],length:3,keyZone:false}]:[])],portals:portalPairs,portalPairCount:portalPairs.length,cycles:[],cycleCount:0,physicalAlternativeCycles:1,activeCycleCount:0,geometry:'v3-key-hacker-choice-alternative-cycle'};
  const solved=rotateSolved(out),good=window.NL_CORE_SIM.simulate(solved);if(!good.won)throw Error('Решённая конструкция Key/Hacker не прошла симуляцию: '+JSON.stringify({errors:good.errors,reached:[...good.reached],dead:good.dead}));
  const wrong=clone(solved);wrong.tiles=wrong.tiles.map(t=>t.x===choice.x&&t.y===choice.y?{...t,rot:rotateFor('corner',[1,2])}:t);const bad=window.NL_CORE_SIM.simulate(wrong);
  if(!bad.hits.some(h=>h.x===hacker.x&&h.y===hacker.y))throw Error('Обманка не доводит сигнал до Hacker.');
@@ -305,7 +306,7 @@ function generateBatch(input,seed,count=4){
    if(requested.size){
     const placed=candidateMechanicPlacement(candidate,{
      key:requested.has('keys'),hacker:requested.has('hackers'),locked:requested.has('locked'),
-     virus:requested.has('virus'),antivirus:requested.has('antivirus'),switchGate:wantsSwitchGate,
+     virus:requested.has('virus'),antivirus:requested.has('antivirus'),switchGate:wantsSwitchGate,falseBranchCount:settings.falseBranchCount,
      keyId:1,choice:settings.levelId>=22&&settings.levelId<=30,portalPairCount:settings.portalPairCount||0,wallCount:settings.wallCount||0,scramblePercent:settings.scramblePercent||55
     });
     candidate=placed.level;
