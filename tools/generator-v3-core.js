@@ -328,7 +328,7 @@ function generateBatch(input,seed,count=4){
     const placed=candidateMechanicPlacement(candidate,{
      key:requested.has('keys'),hacker:requested.has('hackers'),locked:requested.has('locked'),
      virus:requested.has('virus'),antivirus:requested.has('antivirus'),switchGate:wantsSwitchGate,falseBranchCount:settings.falseBranchCount,
-     keyId:1,choice:settings.levelId>=22,portalPairCount:settings.portalPairCount||0,wallCount:settings.wallCount||0,scramblePercent:settings.scramblePercent||55,secondPair:settings.levelId>=31,virus:requested.has('virus'),antivirus:requested.has('antivirus'),switchGate:wantsSwitchGate
+     keyId:1,choice:settings.levelId>=22,portalPairCount:settings.portalPairCount||0,wallCount:settings.wallCount||0,scramblePercent:settings.scramblePercent||55,secondPair:!!settings.secondKeyPair,virus:requested.has('virus'),antivirus:requested.has('antivirus'),switchGate:wantsSwitchGate
     });
     candidate=placed.level;
     const validation=window.NL_GENERATOR_V3_VALIDATOR.validate(candidate,{
