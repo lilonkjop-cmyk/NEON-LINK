@@ -31,7 +31,7 @@ const mechanicCases=[
 ];
 for(const item of mechanicCases){
  try{
-  const settings={...baseSettings,levelId:item.id,cols:8,rows:5,mechanics:item.mechanics};
+  const settings={...baseSettings,levelId:item.id,cols:8,rows:6,targetCount:2,wallCount:1,falseBranchCount:2,falseBranchLength:3,mechanics:item.mechanics};
   const batch=NL_GENERATOR_V3_CORE.generateBatch(settings,'browser-mechanic-'+item.name,4);
   check(item.name+' mechanic batch validates',batch.variants.length===4&&batch.variants.every(v=>v.validation.valid));
  }catch(e){check(item.name+' mechanic batch validates',false,e.message);}
@@ -64,8 +64,16 @@ try{
   {id:36,mechanics:['switches'],name:'Switch/Gate initial and solution states'}
  ];
  for(const item of logicCases){
-  const batch=NL_GENERATOR_V3_CORE.generateBatch({...baseSettings,levelId:item.id,cols:8,rows:5,targetCount:1,mechanics:item.mechanics},'logical-check-'+item.id,4);
-  check(item.name+' logical validation',batch.variants.length===4&&batch.variants.every(v=>v.validation.valid));
+  const batch=NL_GENERATOR_V3_CORE.generateBatch({...baseSettings,levelId:item.id,cols:8,rows:6,targetCount:2,wallCount:1,falseBranchCount:2,falseBranchLength:3,mechanics:item.mechanics},'logical-check-'+item.id,4);
+  const semantic=batch.variants.every(v=>{
+   const placements=v.report.mechanicPlacements||{};
+   if(item.id===21){const k=placements.key?.[0],h=placements.hacker?.[0];return !!k&&!!h&&v.tiles.some(t=>t.x===k.x&&t.y===k.y&&(t.over?.type||t.overlay?.type)==='key')&&v.tiles.some(t=>t.x===h.x&&t.y===h.y&&(t.over?.type||t.overlay?.type)==='hacker');}
+   if(item.id===26){return v.tiles.filter(t=>t.locked).every(t=>t.rot===t.sol);}
+   if(item.id===31){const vpos=placements.virus?.[0],apos=placements.antivirus?.[0];return !!vpos&&!!apos;}
+   if(item.id===36){const g=placements.gate?.[0],sw=placements.switch?.[0],solved=NL_GENERATOR_V3_VALIDATOR.solvedState(v),sim=NL_CORE_SIM.simulate(solved);return !!g&&!!sw&&g.initialOpen===false&&g.solutionOpen===true&&sim.won;}
+   return true;
+  });
+  check(item.name+' logical validation',batch.variants.length===4&&batch.variants.every(v=>v.validation.valid)&&semantic);
  }
 }catch(e){check('Mechanic-specific logical validation',false,e.message);}
 try{
