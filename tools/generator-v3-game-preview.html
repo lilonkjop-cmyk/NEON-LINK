@@ -50,7 +50,7 @@ const $=id=>document.getElementById(id),canvas=$('screen'),status=$('teststatus'
 const state={level:null,sim:null,phase:'play',phaseAt:0,levelPulseStartedAt:0,sound:true,won:false,debug:false,fps:0,seed:null};
 const cache=new Map();let raf=0;
 window.addEventListener('error',e=>{error.textContent='Ошибка игрового предпросмотра: '+(e.message||'неизвестная ошибка')+'\\n'+(e.filename||'')+':'+(e.lineno||'');error.style.display='block';status.textContent='Ошибка';});
-for(let i=11;i<=30;i++){const o=document.createElement('option');o.value=String(i);o.textContent=String(i)+(i===21?' · Key/Hacker':i===25||i===30?' · мини-босс':'');$('level').appendChild(o);}
+for(let i=1;i<=50;i++){const o=document.createElement('option');o.value=String(i);o.textContent=String(i)+(i===21?' · Key/Hacker':i===25||i===30?' · мини-босс':'');$('level').appendChild(o);}
 function campaignSettings(id){
  const plans={
  21:{cols:8,rows:5,targetCount:2,wallCount:1,falseBranchCount:2,falseBranchLength:3,scramblePercent:52,sourceSide:'left',targetSides:['right','bottom'],mechanics:['keys']},
@@ -102,14 +102,16 @@ function addSecondKeyPair(level){
  return level;
 }
 function generateCampaignBatch(id){
- const settings=campaignSettings(id);
+ const profile=NL_GENERATOR_V3_CAMPAIGN.getProfile(id);
+ const settings=campaignSettings(id)||{...profile.recommendedBoard,sourceSide:'left',targetSides:['right','bottom'],mechanics:profile.recommendedMechanics.slice()};
  // 26–30 need two independent key/hacker pairs. Retry deterministic batches if a topology
  // does not provide enough room on the second route; never weaken the mechanic checks.
- for(let attempt=0;attempt<(id>=26?16:1);attempt++){
+ const needsSecondPair=id>=31&&settings.mechanics.includes('keys');
+ for(let attempt=0;attempt<(id>=22?16:1);attempt++){
   const seed='NEON-LINK-V3-PLAYTEST-BASE-'+id+(attempt?'|PAIR-2-TRY-'+attempt:'');
   try{
    const batch=NL_GENERATOR_V3_CORE.generateCampaignLevel(id,seed,4,settings);
-   if(id>=26)batch.variants=batch.variants.map(addSecondKeyPair);
+   if(needsSecondPair)batch.variants=batch.variants.map(addSecondKeyPair);
    return batch;
   }catch(e){if(attempt===(id>=26?15:0))throw e;}
  }
@@ -146,7 +148,7 @@ function load(){
   if(!Number.isInteger(level.world))level.world=0;
   state.level=level;state.seed=level.seed;state.phase='play';state.phaseAt=performance.now();state.levelPulseStartedAt=performance.now();state.won=false;
   refresh();
-  const note=id>=29?' · 2 пары порталов + ключи/хакеры':id>=26?' · 2 пары ключ/хакер':'';
+  const note=id>=31&&batch.settings?.mechanics?.includes('keys')?' · 2 пары Key/Hacker':id>=22&&id<=30?' · Key/Hacker + обманка':'';
   status.textContent='Уровень '+id+' · вариант '+(variant+1)+' · V3'+note;
  }catch(e){error.textContent='Не удалось подготовить уровень V3.\\n'+(e&&e.stack||e);error.style.display='block';status.textContent='Ошибка';}
 }
@@ -154,8 +156,8 @@ function refresh(){state.sim=NL_SIM.simulate(state.level);if(state.sim.won&&stat
 function rotate(tile){if(tile.locked)return;tile.rot=(tile.rot+1)%4;const l=NL_RENDER.layout();NL_RENDER.ring((l?.x||0)+(tile.x+.5)*(l?.tile||50),(l?.y||0)+(tile.y+.5)*(l?.tile||50),performance.now());refresh();}
 function sound(){state.sound=!state.sound;NL_AUDIO.setMuted(!state.sound);}
 function restart(){load();}
-function next(){const n=Math.min(30,Number($('level').value)+1);$('level').value=String(n);load();}
-function prev(){const n=Math.max(11,Number($('level').value)-1);$('level').value=String(n);load();}
+function next(){const n=Math.min(50,Number($('level').value)+1);$('level').value=String(n);load();}
+function prev(){const n=Math.max(1,Number($('level').value)-1);$('level').value=String(n);load();}
 function drawLockedMarks(){
  if(!state.level)return;
  const l=NL_RENDER.layout();if(!l)return;
