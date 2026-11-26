@@ -252,19 +252,19 @@ function drawKeyHackerTutorial(state,l,now){
  if(step===0)spotlight(key,'#ffbf45');else if(step===1)spotlight(hacker,'#ff4f87');else{spotlight(key,'#ffbf45');spotlight(hacker,'#ff4f87');}
  const w=Math.min(l.w-24,470),h=150,x=(l.w-w)/2,y=l.h-h-14;
  ctx.fillStyle='rgba(3,15,30,.98)';ctx.strokeStyle='#39cfff';ctx.lineWidth=1.6;ctx.beginPath();ctx.roundRect(x,y,w,h,14);ctx.fill();ctx.stroke();
- ctx.textAlign='left';ctx.textBaseline='top';ctx.fillStyle='#6fe5ff';ctx.font='bold 10px Arial';ctx.fillText('ОБУЧЕНИЕ  '+(step+1)+' / 3',x+16,y+12);
+ ctx.textAlign='left';ctx.textBaseline='top';ctx.fillStyle='#6fe5ff';ctx.font='bold 11px Arial';ctx.fillText('ОБУЧЕНИЕ  '+(step+1)+' / 3',x+16,y+12);
  const titles=['КЛЮЧ СОБИРАЕТСЯ АВТОМАТИЧЕСКИ','ХАКЕР ПРОВЕРЯЕТ КЛЮЧ','ТЕПЕРЬ ПОПРОБУЙ САМ'];
  const bodies=[
   'Когда сигнал проходит через плитку с ключом, он автоматически получает этот ключ.',
   'Хакер пропускает сигнал только при наличии ключа того же цвета. Без него сигнал блокируется.',
   'Поверни провода и проведи сигнал через нужный ключ к хакеру. Нажми, чтобы начать уровень.'
  ];
- ctx.fillStyle='#f1fbff';ctx.font='bold 14px Arial';ctx.fillText(titles[step],x+16,y+34);
- ctx.fillStyle='#b8d8e9';ctx.font='12px Arial';
- const words=bodies[step].split(' ');let line='',lineY=y+60;
- for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>w-32){ctx.fillText(line,x+16,lineY);line=test;lineY+=17;}else line=test;}
+ ctx.fillStyle='#f1fbff';ctx.font='bold 15px Arial';ctx.fillText(titles[step],x+16,y+34);
+ ctx.fillStyle='#b8d8e9';ctx.font='14px Arial';
+ const words=bodies[step].split(' ');let line='',lineY=y+62;
+ for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>w-32){ctx.fillText(line,x+16,lineY);line=test;lineY+=18;}else line=test;}
  if(line)ctx.fillText(line,x+16,lineY);
- const button=step===2?'НАЧАТЬ':'ДАЛЕЕ';ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillStyle='#55e0ff';ctx.font='bold 12px Arial';ctx.fillText(button+'  ›',x+w-16,y+h-19);
+ const button=step===2?'НАЧАТЬ':'ДАЛЕЕ';ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillStyle='#55e0ff';ctx.font='bold 13px Arial';ctx.fillText(button+'  ›',x+w-16,y+h-19);
  ctx.restore();
 }
 
