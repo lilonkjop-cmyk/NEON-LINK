@@ -94,7 +94,7 @@ function campaignSettings(id){
  30:{cols:9,rows:6,targetCount:2,wallCount:3,falseBranchCount:2,falseBranchLength:5,scramblePercent:66,sourceSide:'left',targetSides:['right','bottom'],mechanics:['keys','locked','portals'],portalPairCount:1},
  31:{cols:9,rows:6,targetCount:1,wallCount:1,falseBranchCount:1,falseBranchLength:2,scramblePercent:58,sourceSide:'left',targetSides:['right'],mechanics:['virus'],virusBypass:true,emptyMode:'range',emptyMin:30,emptyMax:36,allowUnclearedVirus:true,requireVirusBypass:true},
  32:{cols:9,rows:6,targetCount:1,wallCount:1,falseBranchCount:1,falseBranchLength:2,scramblePercent:60,sourceSide:'left',targetSides:['right'],mechanics:['virus','antivirus'],virusBypass:true,virusChoice:true,requireVirusBypass:true,emptyMode:'range',emptyMin:30,emptyMax:36},
- 33:{cols:8,rows:6,targetCount:2,wallCount:1,falseBranchCount:0,falseBranchLength:2,scramblePercent:62,sourceSide:'left',targetSides:null,mechanics:['virus','antivirus','keys','hackers'],choice:true,choiceLayoutVariant:3,emptyMode:'range',emptyMin:0,emptyMax:35},
+ 33:{cols:8,rows:6,targetCount:2,wallCount:2,falseBranchCount:0,falseBranchLength:2,scramblePercent:62,sourceSide:'left',targetSides:null,mechanics:['virus','antivirus','keys','hackers'],choice:true,choiceLayoutVariant:3,emptyMode:'range',emptyMin:0,emptyMax:35},
  34:{cols:10,rows:8,targetCount:2,wallCount:1,falseBranchCount:1,falseBranchLength:2,scramblePercent:64,sourceSide:'left',targetSides:['right','bottom'],mechanics:['virus','antivirus','portals'],portalPairCount:1,emptyMode:'range',emptyMin:20,emptyMax:40},
  35:{cols:9,rows:6,targetCount:2,wallCount:1,falseBranchCount:1,falseBranchLength:1,scramblePercent:66,sourceSide:'left',targetSides:['right','bottom'],mechanics:['virus','portals'],portalPairCount:2,virusBypass:true,allowUnclearedVirus:true,requireVirusBypass:true,emptyMode:'range',emptyMin:10,emptyMax:30}
  };
@@ -148,7 +148,7 @@ function load(){
   state.level=level;state.seed=level.seed;state.phase='play';state.phaseAt=performance.now();state.levelPulseStartedAt=performance.now();state.won=false;
   refresh();
   const activeMechanics=batch.settings?.mechanics||[];
-  const note=activeMechanics.includes('keys')?' · Key/Hacker'+(batch.settings?.secondKeyPair?' ×2':'')+(activeMechanics.includes('locked')?' + Locked':'')+(activeMechanics.includes('portals')?' + Portal':''):activeMechanics.includes('locked')?' · Locked':activeMechanics.includes('portals')?' · Portal':'';
+  const note=(activeMechanics.includes('keys')?' · Key/Hacker'+(batch.settings?.secondKeyPair?' ×2':'')+(activeMechanics.includes('locked')?' + Locked':'')+(activeMechanics.includes('portals')?' + Portal':''):activeMechanics.includes('locked')?' · Locked':activeMechanics.includes('portals')?' · Portal':'')+(activeMechanics.includes('virus')?' · Virus':'')+(activeMechanics.includes('antivirus')?' + Antivirus':'');
   $('batchCode').textContent='КОД: '+String(id).padStart(2,'0')+(variant+1)+campaignPreviewSessionSeed.toUpperCase();
   status.textContent='Уровень '+id+' · вариант '+(variant+1)+' · V3'+note;
  }catch(e){error.textContent='Не удалось подготовить уровень V3.\\n'+(e&&e.stack||e);error.style.display='block';status.textContent='Ошибка';}
