@@ -85,7 +85,7 @@ function buildKeyHackerChoice(level,options={}){
  const rotatable=tiles.filter(t=>['straight','corner','tee'].includes(t.t)&&!t.locked&&coord(t.x,t.y)!==coord(choice.x,choice.y)),scramble=Math.max(1,Math.round(rotatable.length*(options.scramblePercent||55)/100));
  for(let i=0;i<rotatable.length;i++){hash=(Math.imul(hash,1664525)+1013904223)>>>0;if(i<scramble)rotatable[i].rot=(rotatable[i].sol+1+(hash%2))%4;}
  if(options.switchGate){
-  const gatePoint=falseBranchCount>=2?p(6,4):p(3,0),gate=map.get(coord(gatePoint.x,gatePoint.y));if(!gate||!['straight','corner','tee'].includes(gate.t))throw Error('Не найден участок ложной ветки для Gate.');Object.assign(gate,{wire:gate.t,t:'gate',linkId:'v3-choice-gate',open:false});
+  const gatePoint=falseBranchCount>=2?p(6,4):portalCount>=1?p(5,0):p(3,0),gate=map.get(coord(gatePoint.x,gatePoint.y));if(!gate||!['straight','corner','tee'].includes(gate.t))throw Error('Не найден участок ложной ветки для Gate.');Object.assign(gate,{wire:gate.t,t:'gate',linkId:'v3-choice-gate',open:false});
   const sw=tiles.find(t=>t.t==='empty'&&Math.abs(t.x-6)+Math.abs(t.y-4)>1);if(!sw)throw Error('Не найдена клетка для Switch.');Object.assign(sw,{t:'switch',linkId:'v3-choice-gate',state:false});
  }
  out.tiles=tiles;
