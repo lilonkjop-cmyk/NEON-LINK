@@ -38,7 +38,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030914}
 <label>Вариант <select id="variant"><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option></select></label>
 <button id="restart">↻ Заново</button>
 <button id="prev">←</button><button id="next">Следующий →</button>
-<button id="showCode">Код выбранного уровня</button><button id="newBatch">Новая партия</button><button id="exportCampaign">Экспорт 21–30</button>
+<button id="showCode">Показать код партии</button><button id="newBatch">Новая партия</button><button id="exportCampaign">Экспорт 21–30</button>
 <span id="teststatus">V3 · тест</span>
 </nav>
 <script src="../js/config.js"></script>
@@ -141,6 +141,7 @@ function selectedLevelCode(){
   variant:variant+1,
   batchSeed:String(batch.seed),
   variantSeed:String(level.seed||''),
+  level:JSON.parse(JSON.stringify(level)),
   settings
  });
 }
