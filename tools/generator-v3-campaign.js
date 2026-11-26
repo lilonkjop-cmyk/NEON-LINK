@@ -10,7 +10,7 @@ const GROUPS=[
  {from:36,to:40,id:'switches',name:'Переключатели и ворота',unlock:['switches','gates']},
  {from:41,to:50,id:'finale',name:'Финальные комбинации',unlock:[]}
 ];
-const INTRO={11:['junctions','walls'],16:['portals'],21:['keys','hackers'],26:['locked'],31:['virus','antivirus'],36:['switches','gates']};
+const INTRO={11:['junctions','walls'],16:['portals'],21:['keys','hackers'],26:['locked'],31:['virus'],32:['antivirus'],36:['switches','gates']};
 const DIFFICULTY=[
  [1,10,8,25],[11,15,22,42],[16,20,28,50],[21,25,32,55],
  [26,30,38,62],[31,35,42,68],[36,40,48,74],[41,50,58,84]
@@ -33,7 +33,8 @@ function recommendedMechanics(id){
  if(id===27)return ['keys','locked'];
  if(id===28)return ['keys','locked'];
  if(id===29||id===30)return ['keys','locked','portals'];
- if(id===31||id===32||id===33)return ['virus','antivirus'];
+ if(id===31)return ['virus'];
+ if(id===32||id===33)return ['virus','antivirus'];
  if(id===34)return ['virus','antivirus','portals'];
  if(id===35)return ['virus','antivirus'];
  if(id===36||id===37)return ['switches'];
