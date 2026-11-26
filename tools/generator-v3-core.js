@@ -128,7 +128,7 @@ function buildKeyHackerChoice(level,options={}){
  if(secondCheck)out.report.keyHackerChecks.push(secondCheck);
  const metricLevel=clone(out);metricLevel.tiles=metricLevel.tiles.map(t=>t.t==='gate'?{...t,open:true}:t);
  const metrics=candidateMetrics(metricLevel,{wallCount:options.wallCount||0,targetCount:2,cols,rows});metrics.mechanicDifficultyBonus=secondPair?19:13;metrics.mechanicDifficultyBonusBreakdown={decoy:8,keyZoneFalseBranches:5,secondKeyDifferentColor:secondPair?6:0};metrics.estimatedDifficulty=Math.min(100,metrics.estimatedDifficulty+metrics.mechanicDifficultyBonus);out.report.metrics=metrics;out.design.quality={difficulty:metrics.estimatedDifficulty,interactionLoad:metrics.interactionLoad,readability:metrics.readability,kind:'heuristic-not-human-judgement'};
- const layoutVariant=seededLayoutVariant(out.seed||out.id||id);transformChoiceLayout(out,layoutVariant);
+ const layoutVariant=Number.isInteger(options.choiceLayoutVariant)?options.choiceLayoutVariant:seededLayoutVariant(out.seed||out.id||id);transformChoiceLayout(out,layoutVariant);
  const transformedSolved=rotateSolved(out);if(options.switchGate)transformedSolved.tiles=transformedSolved.tiles.map(t=>t.t==='gate'?{...t,open:true}:t);
  if(!window.NL_CORE_SIM.simulate(transformedSolved).won)throw Error('После изменения расположения роутеров решение не прошло симуляцию.');
  return out;
@@ -158,7 +158,7 @@ function candidateMechanicPlacement(level,mechanicOptions={}){
   return tile;
  }
  if(opts.choice&&(opts.key||opts.hacker)){
-  const built=buildKeyHackerChoice(base,{keyId:opts.keyId||1,portalPairCount:opts.portalPairCount||0,wallCount:opts.wallCount||0,scramblePercent:opts.scramblePercent||55,locked:opts.locked,minDistance:opts.minDistance,secondPair:opts.secondPair,virus:opts.virus,antivirus:opts.antivirus,switchGate:opts.switchGate,falseBranchCount:opts.falseBranchCount});
+  const built=buildKeyHackerChoice(base,{keyId:opts.keyId||1,portalPairCount:opts.portalPairCount||0,wallCount:opts.wallCount||0,scramblePercent:opts.scramblePercent||55,locked:opts.locked,minDistance:opts.minDistance,secondPair:opts.secondPair,choiceLayoutVariant:opts.choiceLayoutVariant,virus:opts.virus,antivirus:opts.antivirus,switchGate:opts.switchGate,falseBranchCount:opts.falseBranchCount});
   const solved=rotateSolved(built);if(opts.switchGate)solved.tiles=solved.tiles.map(t=>t.t==='gate'?{...t,open:true}:t);
   return {level:built,solved,placements:built.report.mechanicPlacements,simulation:window.NL_CORE_SIM.simulate(solved)};
  }
@@ -371,7 +371,7 @@ function generateBatch(input,seed,count=4){
    candidate=makeBaseCandidate(settings,variantSeed);
    if(requested.size){
     const placed=candidateMechanicPlacement(candidate,{
-     key:requested.has('keys'),hacker:requested.has('hackers'),choice:!!settings.choice,locked:requested.has('locked'),
+     key:requested.has('keys'),hacker:requested.has('hackers'),choice:!!settings.choice,choiceLayoutVariant:settings.choiceLayoutVariant,locked:requested.has('locked'),
      virus:requested.has('virus'),antivirus:requested.has('antivirus'),switchGate:wantsSwitchGate,falseBranchCount:settings.falseBranchCount,
      keyId:1,portalPairCount:settings.portalPairCount||0,wallCount:settings.wallCount||0,scramblePercent:settings.scramblePercent||55,secondPair:!!settings.secondKeyPair,virus:requested.has('virus'),antivirus:requested.has('antivirus'),switchGate:wantsSwitchGate
     });
