@@ -28,7 +28,7 @@ function recommendedMechanics(id){
  if(id===16)return ['portals'];
  if(id===21)return ['keys'];
  if(id===26)return ['locked'];
- if(id===31)return ['virus'];
+ if(id===31)return ['keys','virus'];
  if(id===36)return ['switches'];
  if(id<=15)return [];
  if(id<=20)return ['portals'];
