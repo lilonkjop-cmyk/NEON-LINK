@@ -224,6 +224,6 @@ function make(settings,seed){
  }
  throw Error('V3 topology не нашла допустимую сеть с заданными ограничениями; попробуйте увеличить поле или изменить число веток/пустот.');
 }
-function generate(settings,seed,count=1){const variants=[],errors=[];for(let i=0;i<count;i++){let candidate=null,last=null;for(let a=0;a<8&&!candidate;a++){try{candidate=make({...settings,virusBypassVariant:i+a},String(seed)+'|v3top|'+i+'|'+a);}catch(e){last=e;}}if(candidate)variants.push(candidate);else errors.push(last?.message||'Не удалось построить топологию.');}if(variants.length!==count)throw Error('V3 topology создала '+variants.length+' из '+count+' кандидатов. '+errors.join(' '));return{variants};}
+function generate(settings,seed,count=1){const variants=[],errors=[];for(let i=0;i<count;i++){let candidate=null,last=null;for(let a=0;a<8&&!candidate;a++){try{candidate=make({...settings,virusBypassVariant:Number.isInteger(settings.virusBypassVariant)?settings.virusBypassVariant:i+a},String(seed)+'|v3top|'+i+'|'+a);}catch(e){last=e;}}if(candidate)variants.push(candidate);else errors.push(last?.message||'Не удалось построить топологию.');}if(variants.length!==count)throw Error('V3 topology создала '+variants.length+' из '+count+' кандидатов. '+errors.join(' '));return{variants};}
 window.NL_GENERATOR_V3_TOPOLOGY={generate,make};
 })();
