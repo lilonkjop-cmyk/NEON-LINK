@@ -27,20 +27,25 @@ function recommendedMechanics(id){
  if(id===11)return [];
  if(id===16)return ['portals'];
  if(id===21)return ['keys'];
- if(id===26)return ['keys','locked'];
- if(id===31)return ['keys','virus'];
- if(id===36)return ['keys','switches'];
+ if(id===22||id===23)return ['keys'];
+ if(id===24||id===25)return ['keys','portals'];
+ if(id===26)return ['locked'];
+ if(id===27)return ['keys','locked'];
+ if(id===28)return ['keys','locked'];
+ if(id===29||id===30)return ['keys','locked','portals'];
+ if(id===31||id===32||id===33)return ['virus','antivirus'];
+ if(id===34)return ['virus','antivirus','portals'];
+ if(id===35)return ['virus','antivirus'];
+ if(id===36||id===37)return ['switches'];
+ if(id===38)return ['switches','portals'];
+ if(id===39||id===40)return ['switches','virus','antivirus'];
  if(id<=15)return [];
  if(id<=20)return ['portals'];
- if(id<=25)return id%2===0?['keys','portals']:['keys'];
- if(id<=30)return ['keys','locked'];
- if(id<=35)return id%2===0?['keys','virus']:['keys','virus','locked'];
- if(id<=40)return id%2===0?['keys','portals','switches']:['keys','virus','switches'];
  const finale=[
-  ['portals','keys','locked'],['keys','virus'],['keys','locked','virus','switches'],
-  ['keys','portals','switches'],['keys','virus','switches'],['keys','portals','locked','virus'],
-  ['keys','locked','switches'],['portals','keys','virus'],['keys','locked','virus','switches'],
-  ['portals','keys','locked','switches']
+  ['portals','locked'],['virus','antivirus'],['locked','switches'],
+  ['portals','switches'],['virus','antivirus','portals'],['locked','portals'],
+  ['switches','portals'],['virus','antivirus','locked'],['locked','switches'],
+  ['portals','virus','antivirus']
  ];
  return finale[(id-41)%finale.length];
 }
