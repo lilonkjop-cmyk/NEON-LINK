@@ -92,7 +92,7 @@ function makeVirusBypass(settings,seed){
   let type=dirs.length===3?'tee':dirs.length===2?(dirs[0]%2===dirs[1]%2?'straight':'corner'):'stub';
   if(portalByCell.has(key)){const portal=portalByCell.get(key),d=dir(pt,portal.wire);put(pt,{t:'portal',portalId:portal.id,sol:d,rot:d});continue;}
   if(key===coord(0,2)){put(pt,{t:'source',endpointShape:'single',sol:dir(pt,ns[0]),rot:dir(pt,ns[0])});continue;}
-  if(key===coord(8,2)||key===coord(target2.x,target2.y)){put(pt,{t:'target',endpointShape:'single',sol:dir(pt,ns[0]),rot:dir(pt,ns[0])});continue;}
+  if(key===coord(8,2)||(settings.targetCount===2&&key===coord(target2.x,target2.y))){put(pt,{t:'target',endpointShape:'single',sol:dir(pt,ns[0]),rot:dir(pt,ns[0])});continue;}
   const sol=orient(type,dirs);put(pt,{t:type,sol,rot:sol});
  }
  const emptyCells=tiles.filter(t=>t.t==='empty');
