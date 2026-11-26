@@ -130,7 +130,8 @@ function render(state,now){if(!canvas)return;const level=state.level,l=ensureLay
  }
  if(state.phase==='win')drawWinWave(state,l,now);else drawPulses(state,l,now);
  if(state.phase==='complete'){ctx.fillStyle='#b7faff';ctx.font='bold 42px Arial';ctx.textAlign='center';ctx.fillText('✓',l.w/2,l.h/2);}
- if(level.id<=3&&state.phase==='play')drawTutorial(level,l,now);
+ if(state.tutorial&&state.tutorial.active)drawKeyHackerTutorial(state,l,now);
+ else if(level.id<=3&&state.phase==='play')drawTutorial(level,l,now);
  drawRings(ctx,now);
 }
 function drawDebugHud(state,l){
@@ -236,6 +237,37 @@ function tracePoint(tile,a,b,p,s){
 }
 function dirPoint(d,s){return {x:d===1?s:d===3?-s:0,y:d===2?s:d===0?-s:0};}
 function sameOpenings(tile,rot){const a=NL_SIM.openings(tile).slice().sort((x,y)=>x-y).join(',');const b=NL_SIM.openings({...tile,rot}).slice().sort((x,y)=>x-y).join(',');return a===b;}
+
+function drawKeyHackerTutorial(state,l,now){
+ const step=Math.max(0,Math.min(2,state.tutorial.step|0));
+ const key=state.level.tiles.find(t=>{const o=t.over||t.overlay;return (typeof o==='string'?o:o&&o.type)==='key';});
+ const hacker=state.level.tiles.find(t=>{const o=t.over||t.overlay;return (typeof o==='string'?o:o&&o.type)==='hacker';});
+ ctx.save();ctx.fillStyle='rgba(1,7,17,.76)';ctx.fillRect(0,0,l.w,l.h);
+ const pulse=.5+.5*Math.sin(now/210);
+ function spotlight(tile,color){
+  if(!tile)return;const c=center(tile,l);ctx.save();ctx.globalAlpha=.25+.2*pulse;ctx.fillStyle=color;ctx.beginPath();ctx.arc(c.x,c.y,l.tile*.48+pulse*5,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=.95;ctx.strokeStyle=color;ctx.lineWidth=3;ctx.beginPath();ctx.arc(c.x,c.y,l.tile*.43+pulse*4,0,Math.PI*2);ctx.stroke();
+  ctx.restore();
+ }
+ if(step===0)spotlight(key,'#ffbf45');else if(step===1)spotlight(hacker,'#ff4f87');else{spotlight(key,'#ffbf45');spotlight(hacker,'#ff4f87');}
+ const w=Math.min(l.w-24,470),h=150,x=(l.w-w)/2,y=l.h-h-14;
+ ctx.fillStyle='rgba(3,15,30,.98)';ctx.strokeStyle='#39cfff';ctx.lineWidth=1.6;ctx.beginPath();ctx.roundRect(x,y,w,h,14);ctx.fill();ctx.stroke();
+ ctx.textAlign='left';ctx.textBaseline='top';ctx.fillStyle='#6fe5ff';ctx.font='bold 10px Arial';ctx.fillText('ОБУЧЕНИЕ  '+(step+1)+' / 3',x+16,y+12);
+ const titles=['КЛЮЧ СОБИРАЕТСЯ АВТОМАТИЧЕСКИ','ХАКЕР ПРОВЕРЯЕТ КЛЮЧ','ТЕПЕРЬ ПОПРОБУЙ САМ'];
+ const bodies=[
+  'Когда сигнал проходит через плитку с ключом, он автоматически получает этот ключ.',
+  'Хакер пропускает сигнал только при наличии ключа того же цвета. Без него сигнал блокируется.',
+  'Поверни провода и проведи сигнал через нужный ключ к хакеру. Нажми, чтобы начать уровень.'
+ ];
+ ctx.fillStyle='#f1fbff';ctx.font='bold 14px Arial';ctx.fillText(titles[step],x+16,y+34);
+ ctx.fillStyle='#b8d8e9';ctx.font='12px Arial';
+ const words=bodies[step].split(' ');let line='',lineY=y+60;
+ for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>w-32){ctx.fillText(line,x+16,lineY);line=test;lineY+=17;}else line=test;}
+ if(line)ctx.fillText(line,x+16,lineY);
+ const button=step===2?'НАЧАТЬ':'ДАЛЕЕ';ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillStyle='#55e0ff';ctx.font='bold 12px Arial';ctx.fillText(button+'  ›',x+w-16,y+h-19);
+ ctx.restore();
+}
+
 function drawTutorial(level,l,now){const t=level.tiles.find(v=>(v.t==='straight'||v.t==='corner')&&!sameOpenings(v,v.sol));if(!t)return;const c=center(t,l),pulse=.5+.5*Math.sin(now/190);ctx.save();ctx.globalAlpha=.35+.55*pulse;ctx.strokeStyle='#19d3ff';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(c.x,c.y,l.tile*.38+pulse*4,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=.95;ctx.fillStyle='#d9ffff';ctx.strokeStyle='#19d3ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(c.x+8,c.y+2);ctx.lineTo(c.x+8,c.y+20);ctx.lineTo(c.x+13,c.y+15);ctx.lineTo(c.x+18,c.y+25);ctx.lineTo(c.x+22,c.y+23);ctx.lineTo(c.x+17,c.y+13);ctx.lineTo(c.x+24,c.y+13);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
 function drawButton(x,y,s){ctx.save();ctx.fillStyle='rgba(7,25,43,.9)';ctx.strokeStyle='#28628d';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,17,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#c8f5ff';ctx.font='20px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s,x,y);ctx.restore();}
 function drawRotate(l){ctx.save();ctx.fillStyle='#b9eaff';ctx.textAlign='center';ctx.font='16px Arial';ctx.fillText('ROTATE DEVICE',l.w/2,l.h/2+65);ctx.strokeStyle='#49d9ff';ctx.lineWidth=5;ctx.strokeRect(l.w/2-42,l.h/2-75,84,48);ctx.restore();}
