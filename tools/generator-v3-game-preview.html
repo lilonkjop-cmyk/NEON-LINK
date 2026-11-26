@@ -66,12 +66,13 @@ function campaignSettings(id){
  };
  return plans[id];
 }
+const campaignPreviewSessionSeed=(()=>{try{const a=new Uint32Array(2);crypto.getRandomValues(a);return a[0].toString(36)+'-'+a[1].toString(36);}catch(e){return Math.random().toString(36).slice(2)+Date.now().toString(36);}})();
 function generateCampaignBatch(id){
  const profile=NL_GENERATOR_V3_CAMPAIGN.getProfile(id);
  const settings=campaignSettings(id)||{...profile.recommendedBoard,sourceSide:'left',targetSides:['right','bottom'],mechanics:profile.recommendedMechanics.slice()};
  // Key/Hacker is used only where the level plan requests it. The second independent pair is explicitly enabled in the late 20s, not globally.
  for(let attempt=0;attempt<(id>=22?16:1);attempt++){
-  const seed='NEON-LINK-V3-PLAYTEST-BASE-'+id+(attempt?'|PAIR-2-TRY-'+attempt:'');
+  const seed='NEON-LINK-V3-PLAYTEST-BASE-'+id+'|SESSION-'+campaignPreviewSessionSeed+(attempt?'|PAIR-2-TRY-'+attempt:'');
   try{
    const batch=NL_GENERATOR_V3_CORE.generateCampaignLevel(id,seed,4,{...settings,secondKeyPair:!!settings.secondKeyPair});
    // KeyId 2 is built only when explicitly requested by this level's plan.
