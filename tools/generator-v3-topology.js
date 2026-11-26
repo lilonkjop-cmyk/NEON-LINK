@@ -46,13 +46,13 @@ function makeVirusBypass(settings,seed){
   else link(branchAt,p(4,5));
   falseBranches.push({path:[branchAt,...(lowerY===3?[p(4,4),p(4,5)]:[p(4,5)])],length:lowerY===3?2:1});
  }
- const portalPairs=[],portalByCell=new Map(),usedPortalCells=new Set();
+ const portalPairs=[],portalByCell=new Map(),usedPortalCells=new Set(),usedPortalNodes=new Set();
  const routeForPair=i=>i%2===0?upper:lower;
  for(let pairIndex=0;pairIndex<(settings.portalPairCount||0);pairIndex++){
   const route=routeForPair(pairIndex),candidates=[];
-  for(let ri=3;ri<route.length-2;ri++){
+  for(let ri=1;ri<route.length-2;ri++){
    const a=route[ri],b=route[ri+1],ka=coord(a.x,a.y),kb=coord(b.x,b.y);
-   if(!adj.has(ka)||!adj.has(kb)||!adj.get(ka).some(q=>q.x===b.x&&q.y===b.y))continue;
+   if(usedPortalNodes.has(ka)||usedPortalNodes.has(kb)||!adj.has(ka)||!adj.has(kb)||!adj.get(ka).some(q=>q.x===b.x&&q.y===b.y))continue;
    const freeFor=endpoint=>{
     const out=[];
     for(let d=0;d<4;d++){
@@ -66,14 +66,14 @@ function makeVirusBypass(settings,seed){
    };
    for(const ca of freeFor(a))for(const cb of freeFor(b)){
     if(Math.abs(ca.x-cb.x)+Math.abs(ca.y-cb.y)<=1)continue;
-    candidates.push({a,b,ca,cb});
+    candidates.push({a,b,ca,cb,ri});
    }
   }
   if(!candidates.length)throw Error('V3 bypass: не хватает безопасных клеток для портальной пары '+(pairIndex+1)+'.');
-  const pick=candidates[(hashSeed(seed+'|portal|'+pairIndex))%candidates.length],ka=coord(pick.a.x,pick.a.y),kb=coord(pick.b.x,pick.b.y);
+  candidates.sort((x,y)=>y.ri-x.ri);const pick=candidates[(hashSeed(seed+'|portal|'+pairIndex))%candidates.length],ka=coord(pick.a.x,pick.a.y),kb=coord(pick.b.x,pick.b.y);
   adj.set(ka,adj.get(ka).filter(q=>!(q.x===pick.b.x&&q.y===pick.b.y)));
   adj.set(kb,adj.get(kb).filter(q=>!(q.x===pick.a.x&&q.y===pick.a.y)));
-  link(pick.a,pick.ca);link(pick.b,pick.cb);
+  link(pick.a,pick.ca);link(pick.b,pick.cb);usedPortalNodes.add(ka);usedPortalNodes.add(kb);
   const id='v3-virus-portal-'+(pairIndex+1);
   portalByCell.set(coord(pick.ca.x,pick.ca.y),{id,wire:pick.a});
   portalByCell.set(coord(pick.cb.x,pick.cb.y),{id,wire:pick.b});
