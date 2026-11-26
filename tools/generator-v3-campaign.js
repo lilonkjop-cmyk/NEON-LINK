@@ -37,7 +37,7 @@ function recommendedMechanics(id){
  if(id===31)return ['virus'];
  if(id===32||id===33)return ['virus','antivirus'];
  if(id===34)return ['virus','antivirus','portals'];
- if(id===35)return ['virus','antivirus'];
+ if(id===35)return ['virus','portals'];
  if(id===36||id===37)return ['switches'];
  if(id===38)return ['switches','portals'];
  if(id===39||id===40)return ['switches','virus','antivirus'];
