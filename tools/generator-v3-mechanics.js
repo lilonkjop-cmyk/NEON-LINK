@@ -80,12 +80,12 @@ function validate(level,options={}){
   for(const virus of viruses){
    const vi=coord(virus.x,virus.y);
    const cleared=antis.some(a=>routes.some(path=>path.indexOf(coord(a.x,a.y))>path.indexOf(vi)&&path.indexOf(vi)>=0));
-   if(!cleared&&!options.allowUnclearedVirus)fail('virus-not-cleared','После Virus не найден Antivirus на том же решённом маршруте.',{x:virus.x,y:virus.y});
+   if(!cleared&&!options.allowUnclearedVirus&&!level.design?.virusChoiceRoutes)fail('virus-not-cleared','После Virus не найден Antivirus на том же решённом маршруте.',{x:virus.x,y:virus.y});
   }
   for(const a of antis){
    const ai=coord(a.x,a.y);
    const followsVirus=viruses.some(v=>routes.some(path=>path.indexOf(ai)>path.indexOf(coord(v.x,v.y))&&path.indexOf(coord(v.x,v.y))>=0));
-   if(!followsVirus)fail('antivirus-before-virus','Antivirus должен следовать после Virus по решённому маршруту.',{x:a.x,y:a.y});
+   if(!followsVirus&&!level.design?.virusChoiceRoutes)fail('antivirus-before-virus','Antivirus должен следовать после Virus по решённому маршруту.',{x:a.x,y:a.y});
   }
  }
  for(const t of tiles)if(t.locked===true&&Number.isInteger(t.sol)&&t.rot!==t.sol)
