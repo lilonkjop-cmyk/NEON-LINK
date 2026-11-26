@@ -21,7 +21,7 @@ function makeVirusBypass(settings,seed){
  const key=(x,y)=>x+','+y,coord=key,map=new Map(tiles.map(t=>[key(t.x,t.y),t])),adj=new Map();
  const link=(a,b)=>{const ka=key(a.x,a.y),kb=key(b.x,b.y);if(!adj.has(ka))adj.set(ka,[]);if(!adj.has(kb))adj.set(kb,[]);if(!adj.get(ka).some(q=>q.x===b.x&&q.y===b.y))adj.get(ka).push(b);if(!adj.get(kb).some(q=>q.x===a.x&&q.y===a.y))adj.get(kb).push(a);};
  const p=(x,y)=>({x,y}),source=p(0,2),trunk=p(1,2),split=p(2,2),join=p(7,2),target=p(8,2);
- const pattern=Number.isInteger(settings.virusBypassVariant)?settings.virusBypassVariant%4:hashSeed(seed)%4,upperY=pattern&1?1:0,lowerY=pattern&2?3:4;
+ const pattern=(settings.portalPairCount||0)>=2?1:(Number.isInteger(settings.virusBypassVariant)?settings.virusBypassVariant%4:hashSeed(seed)%4),upperY=pattern&1?1:0,lowerY=pattern&2?3:4;
  const upper=[source,trunk,split];
  if(upperY===0)upper.push(p(2,1),p(2,0));else upper.push(p(2,1));
  for(let x=3;x<=7;x++)upper.push(p(x,upperY));
@@ -70,7 +70,8 @@ function makeVirusBypass(settings,seed){
    }
   }
   if(!candidates.length)throw Error('V3 bypass: не хватает безопасных клеток для портальной пары '+(pairIndex+1)+'.');
-  candidates.sort((x,y)=>y.ri-x.ri);const pick=candidates[(hashSeed(seed+'|portal|'+pairIndex))%candidates.length],ka=coord(pick.a.x,pick.a.y),kb=coord(pick.b.x,pick.b.y);
+  candidates.sort((x,y)=>y.ri-x.ri);const pickIndex=Number.isInteger(settings.virusBypassVariant)?(settings.virusBypassVariant+pairIndex*7)%candidates.length:hashSeed(seed+'|portal|'+pairIndex)%candidates.length;
+  const pick=candidates[pickIndex],ka=coord(pick.a.x,pick.a.y),kb=coord(pick.b.x,pick.b.y);
   adj.set(ka,adj.get(ka).filter(q=>!(q.x===pick.b.x&&q.y===pick.b.y)));
   adj.set(kb,adj.get(kb).filter(q=>!(q.x===pick.a.x&&q.y===pick.a.y)));
   link(pick.a,pick.ca);link(pick.b,pick.cb);usedPortalNodes.add(ka);usedPortalNodes.add(kb);
