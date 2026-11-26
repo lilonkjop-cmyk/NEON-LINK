@@ -321,7 +321,7 @@ function makeBaseCandidate(settings,seed){
   targetCount:settings.targetCount,wallCount:settings.wallCount,portalPairCount:settings.portalsEnabled?settings.portalPairCount:undefined,
   emptyMode:settings.emptyMode,emptyCount:settings.emptyCount,
   emptyMin:settings.emptyMin,emptyMax:settings.emptyMax,
-  allowedMechanics:settings.allowedMechanics,requireUnsolvedStart:true,allowUnclearedVirus:settings.allowUnclearedVirus,requireVirusBypass:settings.requireVirusBypass
+  allowedMechanics:settings.allowedMechanics,requireUnsolvedStart:true,allowUnclearedVirus:settings.allowUnclearedVirus
  });
  if(!validation.valid)throw Error('V3 validator отклонил кандидата: '+validation.errors.map(e=>e.code+': '+e.message).join('; '));
  level.validation=validation;
