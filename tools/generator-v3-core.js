@@ -78,7 +78,7 @@ function buildKeyHackerChoice(level,options={}){
  const portalCount=options.portalPairCount||0,portalPairs=[];
  if(portalCount>=1){const pa=p(4,0),pb=p(2,0),clear=p(3,0),stub=p(1,0);Object.assign(map.get(coord(pa.x,pa.y)),{t:'portal',portalId:'v3-choice-false',rot:2,sol:2});Object.assign(map.get(coord(pb.x,pb.y)),{t:'portal',portalId:'v3-choice-false',rot:3,sol:3});map.get(coord(clear.x,clear.y)).t='empty';Object.assign(map.get(coord(stub.x,stub.y)),{t:'stub',sol:1,rot:1});portalPairs.push({id:'v3-choice-false',a:pa,b:pb,role:'key-zone-false-branch'});}
  if(portalCount>=2){const pa2=p(4,0),pb2=p(2,0),clear=p(3,0),stub=p(1,0);Object.assign(map.get(coord(pa2.x,pa2.y)),{t:'portal',portalId:'v3-choice-false',rot:2,sol:2});Object.assign(map.get(coord(pb2.x,pb2.y)),{t:'portal',portalId:'v3-choice-false',rot:3,sol:3});map.get(coord(clear.x,clear.y)).t='empty';Object.assign(map.get(coord(stub.x,stub.y)),{t:'stub',sol:1,rot:1});portalPairs.push({id:'v3-choice-false',a:pa2,b:pb2,role:'false-branch'});}
- if(options.locked){const lockedPoint=p(1,4),t=map.get(coord(lockedPoint.x,lockedPoint.y));t.locked=true;t.rot=t.sol;}
+ if(options.locked){const lockedPoint=p(5,0),t=map.get(coord(lockedPoint.x,lockedPoint.y));if(!t||!['straight','corner','tee'].includes(t.t))throw Error('Не найдена обычная проводная плитка для Locked.');t.locked=true;t.rot=t.sol;}
  let hash=[...String(out.seed||out.id||'')].reduce((h,ch)=>(Math.imul(h,31)+ch.charCodeAt(0))>>>0,0);
  const free=tiles.filter(t=>t.t==='empty');for(let i=free.length-1;i>0;i--){hash=(Math.imul(hash,1664525)+1013904223)>>>0;const j=hash%(i+1);[free[i],free[j]]=[free[j],free[i]];}
  for(let i=0;i<Math.min(options.wallCount||0,free.length);i++)free[i].t='obstacle';
