@@ -82,8 +82,8 @@ function buildKeyHackerChoice(level,options={}){
  const keyZoneBranch=portalCount>=2?[{x:4,y:1},{x:4,y:0},{x:2,y:0},{x:1,y:0}]:[{x:4,y:1},{x:4,y:0},{x:3,y:0},{x:2,y:0}];
  out.design={source:{x:0,y:3},targets:[targetMain,targetSide],falseBranches:[
   {path:keyZoneBranch,length:3,keyZone:true},
-  {path:[{x:6,y:3},{x:6,y:4},{x:5,y:4},{x:4,y:4}],length:3,keyZone:false}
- ...(falseBranchCount>=2?[{path:[{x:6,y:3},{x:6,y:4},{x:5,y:4},{x:4,y:4}],length:3,keyZone:false}]:[])],portals:portalPairs,portalPairCount:portalPairs.length,cycles:[],cycleCount:0,physicalAlternativeCycles:1,activeCycleCount:0,geometry:'v3-key-hacker-choice-alternative-cycle'};
+  ...(falseBranchCount>=2?[{path:[{x:6,y:3},{x:6,y:4},{x:5,y:4},{x:4,y:4}],length:3,keyZone:false}]:[])
+ ],portals:portalPairs,portalPairCount:portalPairs.length,cycles:[],cycleCount:0,physicalAlternativeCycles:1,activeCycleCount:0,geometry:'v3-key-hacker-choice-alternative-cycle'};
  const solved=rotateSolved(out),good=window.NL_CORE_SIM.simulate(solved);if(!good.won)throw Error('Решённая конструкция Key/Hacker не прошла симуляцию: '+JSON.stringify({errors:good.errors,reached:[...good.reached],dead:good.dead}));
  const wrong=clone(solved);wrong.tiles=wrong.tiles.map(t=>t.x===choice.x&&t.y===choice.y?{...t,rot:rotateFor('corner',[1,2])}:t);const bad=window.NL_CORE_SIM.simulate(wrong);
  if(!bad.hits.some(h=>h.x===hacker.x&&h.y===hacker.y))throw Error('Обманка не доводит сигнал до Hacker.');
