@@ -134,6 +134,15 @@ function drawRouterGlitch(x,y,size,now){
  ctx.fillRect(x+size*.18-shift,cy+size*.045,size*.64,size*.025);
  ctx.restore();
 }
+function drawCellNumber(t,l){
+ const n=t.y*l.cols+t.x+1,x=l.x+t.x*l.tile,y=l.y+t.y*l.tile;
+ const font=Math.max(7,Math.min(9,l.tile*.105)),w=n>=100?19:15,h=12;
+ ctx.save();ctx.fillStyle='rgba(1,8,19,.72)';
+ ctx.beginPath();ctx.roundRect(x+3,y+3,w,h,3);ctx.fill();
+ ctx.fillStyle='rgba(190,220,240,.78)';ctx.font='bold '+font+'px Arial';
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(n),x+3+w/2,y+3+h/2+.2);
+ ctx.restore();
+}
 function drawEndpointCaption(t,x,y,size){
  const source=t.t==='source',label=source?'WI-FI':'ROUTER';
  const color=source?'#48dfff':'#65ffc0';
@@ -152,13 +161,14 @@ function render(state,now){if(!canvas)return;const level=state.level,l=ensureLay
  ctx.fillStyle='#b9eaff';ctx.font='600 13px Arial';ctx.textAlign='left';ctx.fillText('LEVEL '+level.id,20,28);if(state.debug)drawDebugHud(state,l);
  drawButton(26,52,'↻');drawButton(l.w-26,52,state.sound?'◖':'◗');
  if(l.w<l.h&&!window.NL_PREVIEW_ALLOW_PORTRAIT){drawRotate(l);return;}
- for(const t of level.tiles){const x=l.x+t.x*l.tile,y=l.y+t.y*l.tile;if(t.t==='empty')continue;
+ for(const t of level.tiles){const x=l.x+t.x*l.tile,y=l.y+t.y*l.tile;if(t.t==='empty'){drawCellNumber(t,l);continue;}
   if(t.t==='source'||t.t==='target'){
    drawEndpointPorts(t,x,y,l.tile);
    const glitch=t.t==='target'&&targetGlitching(state,t);
     drawEndpointIcon(t,x,y,l.tile,t.t==='target'&&targetActivated(state,t,now));
     if(glitch)drawRouterGlitch(x,y,l.tile,now);
    drawEndpointCaption(t,x,y,l.tile);
+   drawCellNumber(t,l);
    continue;
   }
   ctx.fillStyle='rgba(5,19,35,.78)';ctx.strokeStyle=C.border;ctx.lineWidth=1.4;roundRect(x+2,y+2,l.tile-4,l.tile-4,8);ctx.fill();ctx.stroke();
@@ -167,6 +177,7 @@ function render(state,now){if(!canvas)return;const level=state.level,l=ensureLay
   const overlay=t.over||t.overlay,overlayType=typeof overlay==='string'?overlay:overlay&&overlay.type;
   if(overlayType==='key'||overlayType==='hacker'||overlayType==='virus')drawOverlay(t,l);
   if(state.debug&&(t.t==='straight'||t.t==='corner'||t.t==='tee'||t.t==='stub'))drawDebugSol(t,l);
+  drawCellNumber(t,l);
  }
  if(state.phase==='win')drawWinWave(state,l,now);else drawPulses(state,l,now);
  if(state.phase==='complete'){ctx.fillStyle='#b7faff';ctx.font='bold 42px Arial';ctx.textAlign='center';ctx.fillText('✓',l.w/2,l.h/2);}
