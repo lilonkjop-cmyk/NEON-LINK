@@ -136,20 +136,20 @@ function drawEndpointIcon(t,x,y,size,won){
  }
 }
 function targetGlitching(state,t){
- return !!(state.sim&&state.sim.rejectedTargets&&state.sim.rejectedTargets.some(r=>r.x===t.x&&r.y===t.y&&r.infected));
+ return !!(state.sim&&Array.isArray(state.sim.rejectedTargets)&&state.sim.rejectedTargets.some(r=>r.x===t.x&&r.y===t.y));
 }
 function drawRouterGlitch(x,y,size,now){
  // Alternate red/green every 260 ms: a visible electrical fault, not a victory pulse.
  const green=Math.floor(now/260)%2===1,color=green?'#45ff91':'#ff304f';
- const cx=x+size/2,cy=y+size/2,r=size*.37;
+ const cx=x+size/2,cy=y+size/2,r=size*.39;
  ctx.save();
- ctx.globalAlpha=.26;ctx.fillStyle=color;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();
- ctx.globalAlpha=.98;ctx.strokeStyle=color;ctx.lineWidth=Math.max(3,size*.055);
- ctx.shadowColor=color;ctx.shadowBlur=size*.16;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.stroke();
- ctx.shadowBlur=0;ctx.globalAlpha=.7;ctx.fillStyle=color;
- const shift=green?size*.035:-size*.035;
- ctx.fillRect(x+size*.18+shift,cy-size*.055,size*.64,size*.035);
- ctx.fillRect(x+size*.18-shift,cy+size*.045,size*.64,size*.025);
+ ctx.globalAlpha=.42;ctx.fillStyle=color;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();
+ ctx.globalAlpha=1;ctx.strokeStyle=color;ctx.lineWidth=Math.max(4,size*.075);
+ ctx.shadowColor=color;ctx.shadowBlur=size*.22;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.stroke();
+ ctx.shadowBlur=0;ctx.fillStyle=color;ctx.globalAlpha=.95;
+ const bar=size*.075,shift=green?size*.045:-size*.045;
+ ctx.fillRect(x+size*.16+shift,cy-bar/2,size*.68,bar);
+ ctx.fillRect(x+size*.16-shift,cy+bar*.9,size*.68,bar*.55);
  ctx.restore();
 }
 function drawCellNumber(t,l,cols){
