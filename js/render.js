@@ -242,22 +242,27 @@ function drawWinWave(state,l,now){
   const c=center(tile,l);
   // Completed cable glows continuously; the leading edge is a single bright wave.
   ctx.beginPath();ctx.moveTo(c.x+a.x,c.y+a.y);
-  const steps=tile.t==='corner'||tile.t==='tee'?18:1;
-  for(let i=1;i<=steps*p;i++){
-   const q=i/steps,u=1-q;
-   const x=u*u*a.x+2*u*q*0+q*q*b.x;
-   const y=u*u*a.y+2*u*q*0+q*q*b.y;
-   ctx.lineTo(c.x+x,c.y+y);
-  }
-  if(p>0&&p<1){
-   const q=p,u=1-q,point=tile.t==='tee'?(q<=.5?{x:a.x*(1-q*2),y:a.y*(1-q*2)}:{x:b.x*((q-.5)*2),y:b.y*((q-.5)*2)}):{x:u*u*a.x+q*q*b.x,y:u*u*a.y+q*q*b.y},x=point.x,y=point.y;
-   ctx.lineTo(c.x+x,c.y+y);
+  if(tile.t==='cross'){
+   const point=p<=.5?{x:a.x*(1-p*2),y:a.y*(1-p*2)}:{x:b.x*((p-.5)*2),y:b.y*((p-.5)*2)};
+   ctx.lineTo(c.x+point.x,c.y+point.y);
+  }else{
+   const steps=tile.t==='corner'||tile.t==='tee'?18:1;
+   for(let i=1;i<=steps*p;i++){
+    const q=i/steps,u=1-q;
+    const x=u*u*a.x+q*q*b.x,y=u*u*a.y+q*q*b.y;
+    ctx.lineTo(c.x+x,c.y+y);
+   }
+   if(p>0&&p<1){
+    const q=p,u=1-q,point=tile.t==='tee'?(q<=.5?{x:a.x*(1-q*2),y:a.y*(1-q*2)}:{x:b.x*((q-.5)*2),y:b.y*((q-.5)*2)}):{x:u*u*a.x+q*q*b.x,y:u*u*a.y+q*q*b.y};
+    ctx.lineTo(c.x+point.x,c.y+point.y);
+   }
   }
   ctx.strokeStyle='rgba(45,255,154,.24)';ctx.lineWidth=Math.max(8,l.tile*.13);ctx.stroke();
   ctx.strokeStyle='rgba(45,255,154,.95)';ctx.lineWidth=Math.max(3,l.tile*.055);ctx.stroke();
   // Bright wave head with a cheap layered glow (no shadowBlur).
   const q=p,u=1-q;
-  const hx=c.x+u*u*a.x+q*q*b.x,hy=c.y+u*u*a.y+q*q*b.y;
+  const head=tile.t==='cross'?(q<=.5?{x:a.x*(1-q*2),y:a.y*(1-q*2)}:{x:b.x*((q-.5)*2),y:b.y*((q-.5)*2)}):{x:u*u*a.x+q*q*b.x,y:u*u*a.y+q*q*b.y};
+  const hx=c.x+head.x,hy=c.y+head.y;
   ctx.globalAlpha=.28;ctx.fillStyle='#2dff9a';ctx.beginPath();ctx.arc(hx,hy,l.tile*.14,0,Math.PI*2);ctx.fill();
   ctx.globalAlpha=.75;ctx.beginPath();ctx.arc(hx,hy,l.tile*.085,0,Math.PI*2);ctx.fill();
   ctx.globalAlpha=1;ctx.fillStyle='#efffff';ctx.beginPath();ctx.arc(hx,hy,Math.max(3,l.tile*.035),0,Math.PI*2);ctx.fill();
@@ -298,6 +303,7 @@ function drawPulses(state,l,now){
 }
 function tracePoint(tile,a,b,p,s){
  if(tile.t==='tee')return p<=.5?{x:a.x*(1-p*2),y:a.y*(1-p*2)}:{x:b.x*((p-.5)*2),y:b.y*((p-.5)*2)};
+ if(tile.t==='cross')return p<=.5?{x:a.x*(1-p*2),y:a.y*(1-p*2)}:{x:b.x*((p-.5)*2),y:b.y*((p-.5)*2)};
  if(tile.t!=='corner')return {x:a.x+(b.x-a.x)*p,y:a.y+(b.y-a.y)*p};
  // Match the exact quadratic curve used by wirePath: endpoint -> center -> endpoint.
  const steps=24;let total=0,prev=a,distances=[0];
