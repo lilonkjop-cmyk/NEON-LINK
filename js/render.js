@@ -117,6 +117,23 @@ function drawEndpointIcon(t,x,y,size,won){
   const c=center(t,{x,y,tile:size});drawNode(t,{x,y,tile:size},won);
  }
 }
+function targetGlitching(state,t){
+ return !!(state.sim&&state.sim.rejectedTargets&&state.sim.rejectedTargets.some(r=>r.x===t.x&&r.y===t.y&&r.infected));
+}
+function drawRouterGlitch(x,y,size,now){
+ // Alternate red/green every 260 ms: a visible electrical fault, not a victory pulse.
+ const green=Math.floor(now/260)%2===1,color=green?'#45ff91':'#ff304f';
+ const cx=x+size/2,cy=y+size/2,r=size*.37;
+ ctx.save();
+ ctx.globalAlpha=.26;ctx.fillStyle=color;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();
+ ctx.globalAlpha=.98;ctx.strokeStyle=color;ctx.lineWidth=Math.max(3,size*.055);
+ ctx.shadowColor=color;ctx.shadowBlur=size*.16;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.stroke();
+ ctx.shadowBlur=0;ctx.globalAlpha=.7;ctx.fillStyle=color;
+ const shift=green?size*.035:-size*.035;
+ ctx.fillRect(x+size*.18+shift,cy-size*.055,size*.64,size*.035);
+ ctx.fillRect(x+size*.18-shift,cy+size*.045,size*.64,size*.025);
+ ctx.restore();
+}
 function drawEndpointCaption(t,x,y,size){
  const source=t.t==='source',label=source?'WI-FI':'ROUTER';
  const color=source?'#48dfff':'#65ffc0';
@@ -138,7 +155,9 @@ function render(state,now){if(!canvas)return;const level=state.level,l=ensureLay
  for(const t of level.tiles){const x=l.x+t.x*l.tile,y=l.y+t.y*l.tile;if(t.t==='empty')continue;
   if(t.t==='source'||t.t==='target'){
    drawEndpointPorts(t,x,y,l.tile);
-   drawEndpointIcon(t,x,y,l.tile,t.t==='target'&&targetActivated(state,t,now));
+   const glitch=t.t==='target'&&targetGlitching(state,t);
+    drawEndpointIcon(t,x,y,l.tile,t.t==='target'&&targetActivated(state,t,now));
+    if(glitch)drawRouterGlitch(x,y,l.tile,now);
    drawEndpointCaption(t,x,y,l.tile);
    continue;
   }
