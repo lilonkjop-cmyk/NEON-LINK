@@ -58,7 +58,12 @@ function readSavedSession(){
   if(saved&&typeof saved.sessionSeed==='string'){
    campaignPreviewSessionSeed=saved.sessionSeed;
    selectedVariants=saved.selectedVariants&&typeof saved.selectedVariants==='object'?saved.selectedVariants:{};
-   for(const [id,batch] of Object.entries(saved.batches||{}))if(batch&&Array.isArray(batch.variants))cache.set(Number(id),batch);
+   const refreshLevel31=Number(saved.campaignPlanVersion||0)<1;
+   for(const [id,batch] of Object.entries(saved.batches||{})){
+    if(refreshLevel31&&Number(id)===31)continue;
+    if(batch&&Array.isArray(batch.variants))cache.set(Number(id),batch);
+   }
+   if(refreshLevel31)delete selectedVariants[31];
    return;
   }
  }catch(e){console.warn('Не удалось восстановить сессию V3:',e);}
@@ -73,7 +78,7 @@ function createSessionSeed(){
 function saveSession(){
  try{
   const batches={};for(const [id,batch] of cache)batches[id]=batch;
-  localStorage.setItem(STORAGE_KEY,JSON.stringify({version:3,sessionSeed:campaignPreviewSessionSeed,selectedVariants,batches}));
+  localStorage.setItem(STORAGE_KEY,JSON.stringify({version:3,campaignPlanVersion:1,sessionSeed:campaignPreviewSessionSeed,selectedVariants,batches}));
   return true;
  }catch(e){console.warn('Не удалось сохранить сессию V3:',e);status.textContent='Предупреждение: хранилище заполнено';return false;}
 }
