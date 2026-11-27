@@ -38,9 +38,10 @@ function recommendedMechanics(id){
  if(id===32||id===33)return ['virus','antivirus'];
  if(id===34)return ['virus','antivirus','portals'];
  if(id===35)return ['virus','portals'];
- if(id===36||id===37)return ['switches'];
- if(id===38)return ['switches','portals'];
- if(id===39||id===40)return ['switches','virus','antivirus'];
+ if(id===36)return ['switches','gates'];
+ if(id===37)return ['keys','hackers','portals'];
+ if(id===38)return ['switches','gates','portals'];
+ if(id===39||id===40)return ['switches','gates','virus','antivirus','portals'];
  if(id<=15)return [];
  if(id<=20)return ['portals'];
  const finale=[
