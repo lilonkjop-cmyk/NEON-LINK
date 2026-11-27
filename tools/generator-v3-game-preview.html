@@ -153,7 +153,7 @@ function load(){
   state.level=level;state.seed=level.seed;state.phase='play';state.phaseAt=performance.now();state.levelPulseStartedAt=performance.now();state.won=false;
   refresh();
   const activeMechanics=batch.settings?.mechanics||[];
-  const note=(activeMechanics.includes('keys')?' · Key/Hacker'+(batch.settings?.secondKeyPair?' ×2':'')+(activeMechanics.includes('locked')?' + Locked':'')+(activeMechanics.includes('portals')?' + Portal':''):activeMechanics.includes('locked')?' · Locked':activeMechanics.includes('portals')?' · Portal':'')+(activeMechanics.includes('virus')?' · Virus':'')+(activeMechanics.includes('antivirus')?' + Antivirus':'');
+  const note=(activeMechanics.includes('keys')?' · Key/Hacker'+(batch.settings?.secondKeyPair?' ×2':'')+(activeMechanics.includes('locked')?' + Locked':'')+(activeMechanics.includes('portals')?' + Portal':''):activeMechanics.includes('locked')?' · Locked':activeMechanics.includes('portals')?' · Portal':'')+(activeMechanics.includes('virus')?' · Virus':'')+(activeMechanics.includes('antivirus')?' + Antivirus':'')+(activeMechanics.includes('switches')?' · Switch/Gate':'');
   $('batchCode').textContent='КОД: '+String(id).padStart(2,'0')+(variant+1)+campaignPreviewSessionSeed.toUpperCase();
   status.textContent='Уровень '+id+' · вариант '+(variant+1)+' · V3'+note;
  }catch(e){error.textContent='Не удалось подготовить уровень V3.\\n'+(e&&e.stack||e);error.style.display='block';status.textContent='Ошибка';}
@@ -188,7 +188,7 @@ function drawSwitchGateMarks(){
    const on=!!t.state,color=on?'#63ffc1':'#ffbd62';c.save();c.shadowColor=color;c.shadowBlur=s*.18;c.fillStyle=on?'#123c37':'#3d2b18';c.strokeStyle=color;c.lineWidth=2.5;c.beginPath();c.roundRect(x-s*.31,y-s*.27,s*.62,s*.54,s*.13);c.fill();c.stroke();c.shadowBlur=0;c.fillStyle=color;c.beginPath();c.arc(x+(on?s*.14:-s*.14),y,s*.105,0,Math.PI*2);c.fill();c.fillStyle='#eafaff';c.font='bold '+Math.max(8,s*.13)+'px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('SW',x,y+s*.39);c.restore();
   }
  }
- if(state.level.id===36){const label='НАЖМИ SWITCH — ОТКРОЙ GATE';c.save();c.font='bold '+Math.max(10,Math.min(14,l.w*.026))+'px Arial';c.textAlign='center';c.textBaseline='middle';const w=Math.min(l.w-28,c.measureText(label).width+24),h=30,bx=(l.w-w)/2,by=40;c.fillStyle='rgba(3,15,30,.94)';c.strokeStyle='#63ffc1';c.lineWidth=1.5;c.beginPath();c.roundRect(bx,by,w,h,9);c.fill();c.stroke();c.fillStyle='#d8fff1';c.fillText(label,l.w/2,by+h/2);c.restore();}
+ if(state.level.id===36){const switchTile=state.level.tiles.find(t=>t.t==='switch'),label=switchTile&&switchTile.state?'GATE ОТКРЫТ — СОЕДИНИ ПРОВОДА':'НАЖМИ SWITCH — ОТКРОЙ GATE';c.save();c.font='bold '+Math.max(10,Math.min(14,l.w*.026))+'px Arial';c.textAlign='center';c.textBaseline='middle';const w=Math.min(l.w-28,c.measureText(label).width+24),h=30,bx=(l.w-w)/2,by=40;c.fillStyle='rgba(3,15,30,.94)';c.strokeStyle='#63ffc1';c.lineWidth=1.5;c.beginPath();c.roundRect(bx,by,w,h,9);c.fill();c.stroke();c.fillStyle='#d8fff1';c.fillText(label,l.w/2,by+h/2);c.restore();}
  c.restore();
 }
 NL_RENDER.init(canvas);NL_INPUT.bind(canvas,()=>state,{restart,sound,rotate});
