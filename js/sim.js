@@ -114,7 +114,7 @@ function simulate(level){
    maxDistance=Math.max(maxDistance,q.distance+.5);edges.push({ax:q.prev.x,ay:q.prev.y,bx:q.x,by:q.y,keys,infected});
    const shape=tile.endpointShape;
    if(shape==='tee'||shape==='cross'){
-    const exits=shape==='cross'?[(q.from+2)%4]:ops.filter(d=>d!==q.from);
+    const exits=ops.filter(d=>d!==q.from);
     for(const d of exits){
      const nx=q.x+DX[d],ny=q.y+DY[d],next=map.get(coord(nx,ny));
      traces.push({x:tile.x,y:tile.y,from:-1,to:d,distance:q.distance+.5,length:.5,keys,infected});
@@ -165,7 +165,7 @@ function simulate(level){
    continue;
   }
   // Crosses are two independent straight channels; tee branches copy state.
-  const exits=tile.t==='cross'?[(q.from+2)%4]:ops.filter(d=>d!==q.from);
+  const exits=ops.filter(d=>d!==q.from);
   for(const d of exits){
    const nx=q.x+DX[d],ny=q.y+DY[d],next=map.get(coord(nx,ny)),length=tile.t==='corner'?Math.PI/4:1;
    traces.push({x:tile.x,y:tile.y,from:q.from,to:d,distance:q.distance,length,keys,infected});
