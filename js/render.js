@@ -39,6 +39,24 @@ function drawPortal(t,l,now,state){
  ctx.globalAlpha=1;ctx.fillStyle='#dffaff';ctx.font='bold '+Math.max(9,Math.round(s*.16))+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(id.endsWith('2')?'Ⅱ':'Ⅰ',0,1);
  ctx.restore();
 }
+function drawVirusOverlay(size){
+ const spikes=12,outer=size*.225,inner=size*.17;
+ ctx.save();ctx.rotate(-Math.PI/2);
+ ctx.beginPath();
+ for(let i=0;i<spikes*2;i++){
+  const a=i*Math.PI/spikes,r=i%2===0?outer:inner,x=Math.cos(a)*r,y=Math.sin(a)*r;
+  if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+ }
+ ctx.closePath();
+ ctx.fillStyle='#d7193f';ctx.strokeStyle='#ff6576';ctx.lineWidth=Math.max(1.5,size*.022);
+ ctx.shadowColor='#ff244f';ctx.shadowBlur=size*.09;ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+ const core=ctx.createRadialGradient(-size*.045,-size*.055,size*.012,0,0,size*.155);
+ core.addColorStop(0,'#ffb0a8');core.addColorStop(.28,'#ff5265');core.addColorStop(1,'#9d102e');
+ ctx.beginPath();ctx.arc(0,0,size*.148,0,Math.PI*2);ctx.fillStyle=core;ctx.fill();
+ ctx.strokeStyle='#ff9a9c';ctx.globalAlpha=.8;ctx.lineWidth=Math.max(1,size*.012);ctx.stroke();
+ ctx.globalAlpha=.65;ctx.fillStyle='#ffe1d8';ctx.beginPath();ctx.ellipse(-size*.045,-size*.065,size*.035,size*.018,-.5,0,Math.PI*2);ctx.fill();
+ ctx.restore();
+}
 function drawOverlay(t,l){
  const overlay=t.over||t.overlay,overlayType=typeof overlay==='string'?overlay:overlay&&overlay.type;
  const c=center(t,l),s=l.tile;
@@ -49,7 +67,10 @@ function drawOverlay(t,l){
  ctx.beginPath();ctx.arc(0,0,s*.285,0,Math.PI*2);ctx.fill();
  ctx.strokeStyle='rgba(74,163,240,.5)';ctx.lineWidth=Math.max(1,s*.012);
  ctx.beginPath();ctx.arc(0,0,s*.285,0,Math.PI*2);ctx.stroke();
- if(overlayType==='key'){
+ if(overlayType==='virus'){
+  // A red spiked virus orb, intentionally distinct from the magenta Hacker symbol.
+  drawVirusOverlay(s);
+ }else if(overlayType==='key'){
   // Gold key: unmistakable round bow, long shaft and two teeth.
   const gold='#ffb02e',shine='#fff1cf';
   ctx.lineCap='round';ctx.lineJoin='round';
@@ -125,7 +146,7 @@ function render(state,now){if(!canvas)return;const level=state.level,l=ensureLay
   if(t.t==='straight'||t.t==='corner'||t.t==='tee'||t.t==='cross'||t.t==='stub')drawWire(t,l,!!(state.sim&&state.sim.visited&&Array.from(state.sim.visited).some(v=>v.startsWith(t.x+','+t.y+','))));
   if(t.t==='portal')drawPortal(t,l,now,state);
   const overlay=t.over||t.overlay,overlayType=typeof overlay==='string'?overlay:overlay&&overlay.type;
-  if(overlayType==='key'||overlayType==='hacker')drawOverlay(t,l);
+  if(overlayType==='key'||overlayType==='hacker'||overlayType==='virus')drawOverlay(t,l);
   if(state.debug&&(t.t==='straight'||t.t==='corner'||t.t==='tee'||t.t==='stub'))drawDebugSol(t,l);
  }
  if(state.phase==='win')drawWinWave(state,l,now);else drawPulses(state,l,now);
