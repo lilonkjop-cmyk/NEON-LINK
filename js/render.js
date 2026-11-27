@@ -39,6 +39,22 @@ function drawPortal(t,l,now,state){
  ctx.globalAlpha=1;ctx.fillStyle='#dffaff';ctx.font='bold '+Math.max(9,Math.round(s*.16))+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(id.endsWith('2')?'Ⅱ':'Ⅰ',0,1);
  ctx.restore();
 }
+function drawAntivirusOverlay(size){
+ // Blue protective shield with a bright medical cross: distinct from the red virus.
+ ctx.save();
+ const s=size;
+ ctx.beginPath();
+ ctx.moveTo(0,-s*.205);ctx.lineTo(s*.155,-s*.135);ctx.lineTo(s*.14,s*.055);
+ ctx.quadraticCurveTo(s*.105,s*.155,0,s*.215);
+ ctx.quadraticCurveTo(-s*.105,s*.155,-s*.14,s*.055);
+ ctx.lineTo(-s*.155,-s*.135);ctx.closePath();
+ ctx.fillStyle='#073d70';ctx.strokeStyle='#55dfff';ctx.lineWidth=Math.max(2,s*.025);
+ ctx.shadowColor='#19cfff';ctx.shadowBlur=s*.09;ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+ ctx.fillStyle='#e8ffff';
+ ctx.fillRect(-s*.035,-s*.115,s*.07,s*.23);
+ ctx.fillRect(-s*.115,-s*.035,s*.23,s*.07);
+ ctx.restore();
+}
 function drawVirusOverlay(size){
  const spikes=12,outer=size*.225,inner=size*.17;
  ctx.save();ctx.rotate(-Math.PI/2);
@@ -70,6 +86,8 @@ function drawOverlay(t,l){
  if(overlayType==='virus'){
   // A red spiked virus orb, intentionally distinct from the magenta Hacker symbol.
   drawVirusOverlay(s);
+ }else if(overlayType==='antivirus'){
+  drawAntivirusOverlay(s);
  }else if(overlayType==='key'){
   // Gold key: unmistakable round bow, long shaft and two teeth.
   const gold='#ffb02e',shine='#fff1cf';
@@ -161,7 +179,12 @@ function render(state,now){if(!canvas)return;const level=state.level,l=ensureLay
  ctx.fillStyle='#b9eaff';ctx.font='600 13px Arial';ctx.textAlign='left';ctx.fillText('LEVEL '+level.id,20,28);if(state.debug)drawDebugHud(state,l);
  drawButton(26,52,'↻');drawButton(l.w-26,52,state.sound?'◖':'◗');
  if(l.w<l.h&&!window.NL_PREVIEW_ALLOW_PORTRAIT){drawRotate(l);return;}
- for(const t of level.tiles){const x=l.x+t.x*l.tile,y=l.y+t.y*l.tile;if(t.t==='empty'){drawCellNumber(t,l,level.cols);continue;}
+ for(const t of level.tiles){const x=l.x+t.x*l.tile,y=l.y+t.y*l.tile;if(t.t==='empty'){
+   // Empty cells are still visible board slots; they are not missing cells.
+   ctx.fillStyle='rgba(5,19,35,.42)';ctx.strokeStyle='rgba(76,132,169,.58)';ctx.lineWidth=1.2;
+   roundRect(x+2,y+2,l.tile-4,l.tile-4,8);ctx.fill();ctx.stroke();
+   drawCellNumber(t,l,level.cols);continue;
+  }
   if(t.t==='source'||t.t==='target'){
    drawEndpointPorts(t,x,y,l.tile);
    const glitch=t.t==='target'&&targetGlitching(state,t);
