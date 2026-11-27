@@ -180,10 +180,12 @@ function render(state,now){if(!canvas)return;const level=state.level,l=ensureLay
  drawButton(26,52,'↻');drawButton(l.w-26,52,state.sound?'◖':'◗');
  if(l.w<l.h&&!window.NL_PREVIEW_ALLOW_PORTRAIT){drawRotate(l);return;}
  for(const t of level.tiles){const x=l.x+t.x*l.tile,y=l.y+t.y*l.tile;if(t.t==='empty'){
-   // Empty cells are still visible board slots; they are not missing cells.
-   ctx.fillStyle='rgba(5,19,35,.42)';ctx.strokeStyle='rgba(76,132,169,.58)';ctx.lineWidth=1.2;
-   roundRect(x+2,y+2,l.tile-4,l.tile-4,8);ctx.fill();ctx.stroke();
-   drawCellNumber(t,l,level.cols);continue;
+   // Only explicitly requested empty slots get a tile body; all other empties show the bare background.
+   if(t.slot){
+    ctx.fillStyle='rgba(5,19,35,.78)';ctx.strokeStyle=C.border;ctx.lineWidth=1.4;
+    roundRect(x+2,y+2,l.tile-4,l.tile-4,8);ctx.fill();ctx.stroke();
+   }
+   continue;
   }
   if(t.t==='source'||t.t==='target'){
    drawEndpointPorts(t,x,y,l.tile);
@@ -198,7 +200,7 @@ function render(state,now){if(!canvas)return;const level=state.level,l=ensureLay
   if(t.t==='straight'||t.t==='corner'||t.t==='tee'||t.t==='cross'||t.t==='stub')drawWire(t,l,!!(state.sim&&state.sim.visited&&Array.from(state.sim.visited).some(v=>v.startsWith(t.x+','+t.y+','))));
   if(t.t==='portal')drawPortal(t,l,now,state);
   const overlay=t.over||t.overlay,overlayType=typeof overlay==='string'?overlay:overlay&&overlay.type;
-  if(overlayType==='key'||overlayType==='hacker'||overlayType==='virus')drawOverlay(t,l);
+  if(overlayType==='key'||overlayType==='hacker'||overlayType==='virus'||overlayType==='antivirus')drawOverlay(t,l);
   if(state.debug&&(t.t==='straight'||t.t==='corner'||t.t==='tee'||t.t==='stub'))drawDebugSol(t,l);
   drawCellNumber(t,l,level.cols);
  }
