@@ -209,7 +209,7 @@ $('newBatch').addEventListener('click',()=>{
  if(!confirm('Создать новую партию? Все сохранённые варианты 21–40 будут заменены.'))return;
  cache.clear();selectedVariants={};campaignPreviewSessionSeed=createSessionSeed();
  try{localStorage.removeItem(STORAGE_KEY);}catch(e){}
- saveSession();$('level').value='21';$('variant').value='0';load();
+ saveSession();$('level').value='31';$('variant').value='0';load();
 });
 $('exportCampaign').addEventListener('click',()=>{
  try{
@@ -240,7 +240,7 @@ $('exportCampaign31').addEventListener('click',()=>{
 });
 function frame(now){if(state.phase==='win'&&now-state.phaseAt>=NL_CONFIG.WIN_TRAVEL_MS)state.phase='next';NL_RENDER.render(state,now);drawLockedMarks();drawSwitchGateMarks();raf=requestAnimationFrame(frame);}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;}else if(!raf)raf=requestAnimationFrame(frame);});
-$('level').value='21';$('variant').value=String(Number.isInteger(selectedVariants[21])?selectedVariants[21]:0);NL_AUDIO.setMuted(false);load();raf=requestAnimationFrame(frame);
+$('level').value='31';$('variant').value=String(Number.isInteger(selectedVariants[31])?selectedVariants[31]:0);NL_AUDIO.setMuted(false);load();raf=requestAnimationFrame(frame);
 })();
 </script>
 </body>
