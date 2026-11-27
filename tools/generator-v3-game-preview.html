@@ -27,7 +27,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030914}
 <label>Вариант <select id="variant"><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option></select></label>
 <button id="restart">↻ Заново</button>
 <button id="prev">←</button><button id="next">Следующий →</button>
-<span id="batchCode" aria-live="polite" title="Короткий код для восстановления партии и выбранного варианта" style="padding:7px 10px;border:1px solid #39a9c7;border-radius:8px;background:#061d30;color:#72f3ff;font:700 13px ui-monospace,monospace;letter-spacing:1.5px;white-space:nowrap;user-select:all">КОД: —</span><button id="newBatch">Новая партия</button><button id="exportCampaign">Экспорт 21–30</button>
+<span id="batchCode" aria-live="polite" title="Короткий код для восстановления партии и выбранного варианта" style="padding:7px 10px;border:1px solid #39a9c7;border-radius:8px;background:#061d30;color:#72f3ff;font:700 13px ui-monospace,monospace;letter-spacing:1.5px;white-space:nowrap;user-select:all">КОД: —</span><button id="newBatch">Новая партия</button><button id="exportCampaign">Экспорт 21–30</button><button id="exportCampaign31">Экспорт 31–35</button>
 <span id="teststatus">V3 · тест</span>
 </nav>
 <script src="../js/config.js"></script>
@@ -217,6 +217,20 @@ $('exportCampaign').addEventListener('click',()=>{
   const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='neon-link-campaign-21-30.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   status.textContent='Экспорт 21–30 сохранён';
+ }catch(e){error.textContent='Не удалось экспортировать кампанию.\\n'+(e&&e.stack||e);error.style.display='block';}
+});
+
+$('exportCampaign31').addEventListener('click',()=>{
+ try{
+  const selected=[];
+  for(let id=31;id<=35;id++){
+   const batch=batchFor(id),variant=Number.isInteger(selectedVariants[id])?selectedVariants[id]:0;
+   selected.push({id,variant:variant+1,seed:batch.variants[variant].seed,settings:batch.settings,level:batch.variants[variant]});
+  }
+  const payload={format:'NEON-LINK-approved-campaign-v1',sessionSeed:campaignPreviewSessionSeed,exportedAt:new Date().toISOString(),levels:selected};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='neon-link-campaign-31-35.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  status.textContent='Экспорт 31–35 сохранён';
  }catch(e){error.textContent='Не удалось экспортировать кампанию.\\n'+(e&&e.stack||e);error.style.display='block';}
 });
 function frame(now){if(state.phase==='win'&&now-state.phaseAt>=NL_CONFIG.WIN_TRAVEL_MS)state.phase='next';NL_RENDER.render(state,now);drawLockedMarks();drawSwitchGateMarks();raf=requestAnimationFrame(frame);}
