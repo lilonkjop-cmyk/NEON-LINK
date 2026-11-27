@@ -96,7 +96,12 @@ function campaignSettings(id){
  32:{cols:9,rows:6,targetCount:1,wallCount:1,falseBranchCount:1,falseBranchLength:2,scramblePercent:60,sourceSide:'left',targetSides:['right'],mechanics:['virus','antivirus'],virusBypass:true,virusChoice:true,requireVirusBypass:true,emptyMode:'range',emptyMin:30,emptyMax:36},
  33:{cols:8,rows:6,targetCount:2,wallCount:2,falseBranchCount:0,falseBranchLength:2,scramblePercent:62,sourceSide:'left',targetSides:null,mechanics:['virus','antivirus','keys','hackers'],choice:true,choiceLayoutVariant:3,emptyMode:'range',emptyMin:0,emptyMax:35},
  34:{cols:10,rows:8,targetCount:2,wallCount:1,falseBranchCount:1,falseBranchLength:2,scramblePercent:64,sourceSide:'left',targetSides:['right','bottom'],mechanics:['virus','antivirus','portals'],portalPairCount:1,emptyMode:'range',emptyMin:20,emptyMax:40},
- 35:{cols:9,rows:6,targetCount:2,wallCount:1,falseBranchCount:1,falseBranchLength:1,scramblePercent:66,sourceSide:'left',targetSides:['right','bottom'],mechanics:['virus','portals'],portalPairCount:2,virusBypass:true,allowUnclearedVirus:true,requireVirusBypass:true,emptyMode:'range',emptyMin:10,emptyMax:30}
+ 35:{cols:9,rows:6,targetCount:2,wallCount:1,falseBranchCount:1,falseBranchLength:1,scramblePercent:66,sourceSide:'left',targetSides:['right','bottom'],mechanics:['virus','portals'],portalPairCount:2,virusBypass:true,allowUnclearedVirus:true,requireVirusBypass:true,emptyMode:'range',emptyMin:10,emptyMax:30},
+ 36:{cols:8,rows:6,targetCount:1,wallCount:0,falseBranchCount:1,falseBranchLength:3,scramblePercent:50,sourceSide:'left',targetSides:['right'],mechanics:['switches','gates']},
+ 37:{cols:9,rows:7,targetCount:2,wallCount:1,falseBranchCount:2,falseBranchLength:3,scramblePercent:60,sourceSide:'left',targetSides:['right','bottom'],mechanics:['keys','hackers','portals'],portalPairCount:2},
+ 38:{cols:9,rows:7,targetCount:2,wallCount:1,falseBranchCount:1,falseBranchLength:3,scramblePercent:62,sourceSide:'left',targetSides:['right','bottom'],mechanics:['switches','gates','portals'],portalPairCount:1},
+ 39:{cols:10,rows:8,targetCount:2,wallCount:1,falseBranchCount:1,falseBranchLength:3,scramblePercent:65,sourceSide:'left',targetSides:['right','bottom'],mechanics:['switches','gates','virus','antivirus','portals'],portalPairCount:1},
+ 40:{cols:10,rows:8,targetCount:2,wallCount:1,falseBranchCount:1,falseBranchLength:3,scramblePercent:68,sourceSide:'left',targetSides:['right','bottom'],mechanics:['switches','gates','virus','antivirus','portals'],portalPairCount:2}
  };
  return plans[id];
 }
@@ -154,7 +159,7 @@ function load(){
  }catch(e){error.textContent='Не удалось подготовить уровень V3.\\n'+(e&&e.stack||e);error.style.display='block';status.textContent='Ошибка';}
 }
 function refresh(){state.sim=NL_SIM.simulate(state.level);if(state.sim.won&&state.phase==='play'){state.won=true;state.phase='win';state.phaseAt=performance.now();status.textContent='✓ Решено! Следующий уровень доступен';}}
-function rotate(tile){if(tile.locked)return;tile.rot=(tile.rot+1)%4;const l=NL_RENDER.layout();NL_RENDER.ring((l?.x||0)+(tile.x+.5)*(l?.tile||50),(l?.y||0)+(tile.y+.5)*(l?.tile||50),performance.now());refresh();}
+function rotate(tile){if(tile.t==='switch'){const toggled=NL_SIM.toggleSwitch(state.level,tile.x,tile.y);state.level.tiles=toggled.tiles.map(t=>t.t==='switch'&&t.x===tile.x&&t.y===tile.y?{...t,state:!t.state}:t);const l=NL_RENDER.layout();NL_RENDER.ring((l?.x||0)+(tile.x+.5)*(l?.tile||50),(l?.y||0)+(tile.y+.5)*(l?.tile||50),performance.now());refresh();return;}if(tile.locked)return;tile.rot=(tile.rot+1)%4;const l=NL_RENDER.layout();NL_RENDER.ring((l?.x||0)+(tile.x+.5)*(l?.tile||50),(l?.y||0)+(tile.y+.5)*(l?.tile||50),performance.now());refresh();}
 function sound(){state.sound=!state.sound;NL_AUDIO.setMuted(!state.sound);}
 function restart(){load();}
 function next(){const n=Math.min(50,Number($('level').value)+1);$('level').value=String(n);load();}
@@ -172,6 +177,19 @@ function drawLockedMarks(){
  }
  c.restore();
 }
+function drawSwitchGateMarks(){
+ if(!state.level)return;const l=NL_RENDER.layout();if(!l)return;const c=canvas.getContext('2d');c.save();
+ for(const t of state.level.tiles){const x=l.x+(t.x+.5)*l.tile,y=l.y+(t.y+.5)*l.tile,s=l.tile;
+  if(t.t==='gate'){
+   const wire={...t,open:true},dirs=NL_SIM.openings(wire),color=t.open?'#63ffc1':'#ff657d';c.save();c.lineCap='round';c.lineJoin='round';c.strokeStyle=color;c.lineWidth=Math.max(4,s*.13);c.shadowColor=color;c.shadowBlur=s*.12;c.beginPath();
+   for(const d of dirs){const dx=[0,1,0,-1][d],dy=[-1,0,1,0][d];c.moveTo(x,y);c.lineTo(x+dx*s*.34,y+dy*s*.34);}c.stroke();c.shadowBlur=0;c.fillStyle=t.open?'#123b36':'#431d31';c.strokeStyle=color;c.lineWidth=2;c.beginPath();c.arc(x,y,s*.16,0,Math.PI*2);c.fill();c.stroke();
+   if(!t.open){c.fillStyle='#ffe5eb';c.font='bold '+Math.max(9,s*.2)+'px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('×',x,y+.5);}c.restore();
+  }else if(t.t==='switch'){
+   const on=!!t.state,color=on?'#63ffc1':'#ffbd62';c.save();c.shadowColor=color;c.shadowBlur=s*.18;c.fillStyle=on?'#123c37':'#3d2b18';c.strokeStyle=color;c.lineWidth=2.5;c.beginPath();c.roundRect(x-s*.31,y-s*.27,s*.62,s*.54,s*.13);c.fill();c.stroke();c.shadowBlur=0;c.fillStyle=color;c.beginPath();c.arc(x+(on?s*.14:-s*.14),y,s*.105,0,Math.PI*2);c.fill();c.fillStyle='#eafaff';c.font='bold '+Math.max(8,s*.13)+'px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('SW',x,y+s*.39);c.restore();
+  }
+ }
+ c.restore();
+}
 NL_RENDER.init(canvas);NL_INPUT.bind(canvas,()=>state,{restart,sound,rotate});
 $('level').addEventListener('change',()=>{
  const id=Number($('level').value),saved=selectedVariants[id];
@@ -181,7 +199,7 @@ $('level').addEventListener('change',()=>{
 $('variant').addEventListener('change',load);
 $('restart').addEventListener('click',restart);$('next').addEventListener('click',next);$('prev').addEventListener('click',prev);
 $('newBatch').addEventListener('click',()=>{
- if(!confirm('Создать новую партию? Все сохранённые варианты 21–35 будут заменены.'))return;
+ if(!confirm('Создать новую партию? Все сохранённые варианты 21–40 будут заменены.'))return;
  cache.clear();selectedVariants={};campaignPreviewSessionSeed=createSessionSeed();
  try{localStorage.removeItem(STORAGE_KEY);}catch(e){}
  saveSession();$('level').value='21';$('variant').value='0';load();
@@ -199,7 +217,7 @@ $('exportCampaign').addEventListener('click',()=>{
   status.textContent='Экспорт 21–30 сохранён';
  }catch(e){error.textContent='Не удалось экспортировать кампанию.\\n'+(e&&e.stack||e);error.style.display='block';}
 });
-function frame(now){if(state.phase==='win'&&now-state.phaseAt>=NL_CONFIG.WIN_TRAVEL_MS)state.phase='next';NL_RENDER.render(state,now);drawLockedMarks();raf=requestAnimationFrame(frame);}
+function frame(now){if(state.phase==='win'&&now-state.phaseAt>=NL_CONFIG.WIN_TRAVEL_MS)state.phase='next';NL_RENDER.render(state,now);drawLockedMarks();drawSwitchGateMarks();raf=requestAnimationFrame(frame);}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;}else if(!raf)raf=requestAnimationFrame(frame);});
 $('level').value='21';$('variant').value=String(Number.isInteger(selectedVariants[21])?selectedVariants[21]:0);NL_AUDIO.setMuted(false);load();raf=requestAnimationFrame(frame);
 })();
