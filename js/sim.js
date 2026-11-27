@@ -84,13 +84,13 @@ function simulate(level){
  for(const d of openings(source)){
   const nx=source.x+DX[d],ny=source.y+DY[d],next=map.get(coord(nx,ny));
   if(next&&openings(next).includes((d+2)%4)){
-   queue.push({x:nx,y:ny,from:(d+2)%4,keys:0,infected:false,prev:source,distance:.5});
+   queue.push({x:nx,y:ny,from:(d+2)%4,keys:0,infected:false,antivirusPrimed:false,prev:source,distance:.5});
    traces.push({x:source.x,y:source.y,from:-1,to:d,distance:0,length:.5,keys:0,infected:false});
   }else if(next)dead.push({x:source.x,y:source.y,d,reason:'open-end'});
  }
  while(queue.length){
   const q=queue.shift(),tile=map.get(coord(q.x,q.y));if(!tile)continue;
-  const stateKey=[q.x,q.y,q.from,q.keys,q.infected?1:0].join(',');
+  const stateKey=[q.x,q.y,q.from,q.keys,q.infected?1:0,q.antivirusPrimed?1:0].join(',');
   if(visited.has(stateKey))continue;
   visited.add(stateKey);
   const ops=openings(tile);
@@ -98,7 +98,7 @@ function simulate(level){
   if(tile.t==='empty'||tile.t==='obstacle'||(tile.t==='gate'&&tile.open===false)){
    dead.push({x:q.x,y:q.y,d:q.from,reason:tile.t==='gate'?'closed-gate':'blocked'});continue;
   }
-  let keys=q.keys>>>0,infected=!!q.infected;
+  let keys=q.keys>>>0,infected=!!q.infected,antivirusPrimed=!!q.antivirusPrimed;
   const overlay=tile.over||tile.overlay||null;
   if(overlay==='hacker'||overlay?.type==='hacker'){
    const required=Number.isInteger(tile.keyId)?tile.keyId:(Number.isInteger(overlay.keyId)?overlay.keyId:1);
@@ -106,8 +106,8 @@ function simulate(level){
    passedHackers.push({x:q.x,y:q.y,keyId:required,keys,infected});
   }
   if(overlay==='key'||overlay?.type==='key'){keys=(keys|bit({keyId:Number.isInteger(tile.keyId)?tile.keyId:(Number.isInteger(overlay.keyId)?overlay.keyId:1)}))>>>0;collectedKeys|=keys;}
-  if(overlay==='virus'||overlay?.type==='virus')infected=true;
-  if(overlay==='antivirus'||overlay?.type==='antivirus')infected=false;
+  if(overlay==='antivirus'||overlay?.type==='antivirus'){antivirusPrimed=true;infected=true;}
+  if(overlay==='virus'||overlay?.type==='virus'){infected=antivirusPrimed?false:true;}
   if(tile.t==='target'){
    if(infected)rejectedTargets.push({x:tile.x,y:tile.y,keys,infected:true});else reached.add(coord(tile.x,tile.y));
    traces.push({x:tile.x,y:tile.y,from:q.from,to:-1,distance:q.distance,length:.5,keys,infected});
@@ -121,7 +121,7 @@ function simulate(level){
      maxDistance=Math.max(maxDistance,q.distance+1);
      if(next&&openings(next).includes((d+2)%4)){
       edges.push({ax:q.x,ay:q.y,bx:nx,by:ny,keys,infected});
-      queue.push({x:nx,y:ny,from:(d+2)%4,keys,infected,prev:tile,distance:q.distance+1});
+      queue.push({x:nx,y:ny,from:(d+2)%4,keys,infected,antivirusPrimed,prev:tile,distance:q.distance+1});
      }else dead.push({x:q.x,y:q.y,d,reason:'open-end',keys,infected});
     }
    }
@@ -158,7 +158,7 @@ function simulate(level){
    edges.push({ax:q.prev.x,ay:q.prev.y,bx:q.x,by:q.y,keys,infected});
    if(next&&openings(next).includes((exitDir+2)%4)){
     edges.push({ax:mate.x,ay:mate.y,bx:nx,by:ny,keys,infected});
-    queue.push({x:nx,y:ny,from:(exitDir+2)%4,keys,infected,prev:mate,distance:nextDistance});
+    queue.push({x:nx,y:ny,from:(exitDir+2)%4,keys,infected,antivirusPrimed,prev:mate,distance:nextDistance});
    }else{
     dead.push({x:mate.x,y:mate.y,d:exitDir,reason:'portal-exit-open-end',keys,infected});
    }
@@ -173,7 +173,7 @@ function simulate(level){
    maxDistance=Math.max(maxDistance,nextDistance);
    if(next&&openings(next).includes((d+2)%4)){
     edges.push({ax:q.x,ay:q.y,bx:nx,by:ny,keys,infected});
-    queue.push({x:nx,y:ny,from:(d+2)%4,keys,infected,prev:tile,distance:nextDistance});
+    queue.push({x:nx,y:ny,from:(d+2)%4,keys,infected,antivirusPrimed,prev:tile,distance:nextDistance});
    }else dead.push({x:q.x,y:q.y,d,reason:'open-end',keys,infected});
   }
  }
