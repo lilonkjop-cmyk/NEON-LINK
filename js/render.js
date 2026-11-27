@@ -136,7 +136,11 @@ function drawEndpointIcon(t,x,y,size,won){
  }
 }
 function targetGlitching(state,t){
- return !!(state.sim&&Array.isArray(state.sim.rejectedTargets)&&state.sim.rejectedTargets.some(r=>r.x===t.x&&r.y===t.y));
+ if(!state.sim)return false;
+ const key=t.x+','+t.y;
+ // A clean signal reaching this Router takes priority over infected branches.
+ if(state.sim.reached&&state.sim.reached.has(key))return false;
+ return Array.isArray(state.sim.rejectedTargets)&&state.sim.rejectedTargets.some(r=>r.x===t.x&&r.y===t.y);
 }
 function drawRouterGlitch(x,y,size,now){
  // Alternate red/green every 260 ms: a visible electrical fault, not a victory pulse.
