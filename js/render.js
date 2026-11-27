@@ -24,9 +24,9 @@ function wirePath(t,ops,s){
  else{for(const d of ops){ctx.moveTo(0,0);ctx.lineTo(NLX(d,s),NLY(d,s));}}
 }
 function NLX(d,s){return d===1?s:d===3?-s:0;}function NLY(d,s){return d===2?s:d===0?-s:0;}
-function drawPortal(t,l,now,state){
+function drawPortal(t,l,now,state,level){
  const c=center(t,l),s=l.tile,ops=NL_SIM.openings(t),d=ops[0]??0;
- const id=String(t.portalId||'portal-1'),color=id.endsWith('2')?'#69f0a8':'#43cfff';
+ const id=String(t.portalId||'portal-1'),ids=[...new Set((level.tiles||[]).filter(q=>q.t==='portal').map(q=>String(q.portalId||'portal-1')))],pairIndex=Math.max(0,ids.indexOf(id)),palette=['#69f0a8','#43cfff','#b56cff','#ff9b45','#ff5c83'],color=palette[pairIndex%palette.length];
  const start=d*Math.PI/2-Math.PI/4,end=start+Math.PI*1.5;
  const active=!!(state.sim&&state.sim.portalActivated&&state.sim.portalActivated.has(t.x+','+t.y));
  const pulse=.5+.5*Math.sin(now/210);
@@ -36,7 +36,7 @@ function drawPortal(t,l,now,state){
  ctx.globalAlpha=active?.8:.95;ctx.beginPath();ctx.arc(0,0,s*(.29+(active?pulse*.025:0)),start,end);ctx.stroke();
  ctx.globalAlpha=.35;ctx.lineWidth=Math.max(1.5,s*.018);ctx.beginPath();ctx.arc(0,0,s*.19,0,Math.PI*2);ctx.stroke();
  ctx.globalAlpha=active?.65:.3;ctx.fillStyle=color;ctx.beginPath();ctx.arc(0,0,s*.075,0,Math.PI*2);ctx.fill();
- ctx.globalAlpha=1;ctx.fillStyle='#dffaff';ctx.font='bold '+Math.max(9,Math.round(s*.16))+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(id.endsWith('2')?'Ⅱ':'Ⅰ',0,1);
+ ctx.globalAlpha=1;ctx.fillStyle='#dffaff';ctx.font='bold '+Math.max(9,Math.round(s*.16))+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(['Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ'][pairIndex%5],0,1);
  ctx.restore();
 }
 function drawAntivirusOverlay(size){
@@ -202,7 +202,7 @@ function render(state,now){if(!canvas)return;const level=state.level,l=ensureLay
   }
   ctx.fillStyle='rgba(5,19,35,.78)';ctx.strokeStyle=C.border;ctx.lineWidth=1.4;roundRect(x+2,y+2,l.tile-4,l.tile-4,8);ctx.fill();ctx.stroke();
   if(t.t==='straight'||t.t==='corner'||t.t==='tee'||t.t==='cross'||t.t==='stub')drawWire(t,l,!!(state.sim&&state.sim.visited&&Array.from(state.sim.visited).some(v=>v.startsWith(t.x+','+t.y+','))));
-  if(t.t==='portal')drawPortal(t,l,now,state);
+  if(t.t==='portal')drawPortal(t,l,now,state,level);
   const overlay=t.over||t.overlay,overlayType=typeof overlay==='string'?overlay:overlay&&overlay.type;
   if(overlayType==='key'||overlayType==='hacker'||overlayType==='virus'||overlayType==='antivirus')drawOverlay(t,l);
   if(state.debug&&(t.t==='straight'||t.t==='corner'||t.t==='tee'||t.t==='stub'))drawDebugSol(t,l);
