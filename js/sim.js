@@ -169,7 +169,7 @@ function simulate(level){
   // Crosses are two independent straight channels; tee branches copy state.
   const exits=ops.filter(d=>d!==q.from);
   for(const d of exits){
-   const nx=q.x+DX[d],ny=q.y+DY[d],next=map.get(coord(nx,ny)),length=tile.t==='corner'?Math.PI/4:1;
+   const nx=q.x+DX[d],ny=q.y+DY[d],next=map.get(coord(nx,ny)),length=wireType(tile)==='corner'?Math.PI/4:1;
    traces.push({x:tile.x,y:tile.y,from:q.from,to:d,distance:q.distance,length,keys,infected});
    const nextDistance=q.distance+length;
    maxDistance=Math.max(maxDistance,nextDistance);
