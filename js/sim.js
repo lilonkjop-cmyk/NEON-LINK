@@ -6,6 +6,8 @@ const ENDPOINT_BASE={single:[0],tee:[0,1,3],cross:[0,1,2,3]};
 function wireType(tile){return (tile.t==='gate'||tile.t==='switch')?(tile.wire||'straight'):tile.t;}
 function openings(tile){
  if(!tile)return [];
+ // A switch without a wire is a four-way signal sensor: it activates when signal reaches its cell.
+ if(tile.t==='switch'&&tile.wire===undefined)return [0,1,2,3];
  if(tile.t==='source'||tile.t==='target'){
   const base=ENDPOINT_BASE[tile.endpointShape];
   if(!base)return [0,1,2,3];
