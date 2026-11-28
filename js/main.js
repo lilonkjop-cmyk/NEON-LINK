@@ -14,13 +14,21 @@ function refresh(){
  state.sim=NL_SIM.simulate(state.level);
  // The gate follows the live signal: powered switch = open/moved gate;
  // no signal = closed/home gate. This is recalculated after every rotation.
- const signalSwitch=state.level.tiles.find(t=>t.t==='switch'&&t.linkId!==undefined);
- if(signalSwitch){
-  const powered=!!(state.sim.visited&&Array.from(state.sim.visited).some(v=>v.startsWith(signalSwitch.x+','+signalSwitch.y+',')));
-  const gate=state.level.tiles.find(t=>t.t==='gate'&&t.linkId===signalSwitch.linkId);
-  if(gate&&(gate.open===true)!==powered){
-   state.level=NL_SIM.setSwitchSignal(state.level,signalSwitch.x,signalSwitch.y,powered);
-   state.sim=NL_SIM.simulate(state.level);
+ const signalSwitches=state.level.tiles.filter(t=>t.t==='switch'&&t.linkId!==undefined);
+ if(signalSwitches.length){
+  const links=new Map();
+  for(const sw of signalSwitches){
+   if(!links.has(sw.linkId))links.set(sw.linkId,false);
+   const powered=!!(state.sim.visited&&Array.from(state.sim.visited).some(v=>v.startsWith(sw.x+','+sw.y+',')));
+   if(powered)links.set(sw.linkId,true);
+  }
+  for(const [linkId,powered] of links){
+   const gate=state.level.tiles.find(t=>t.t==='gate'&&t.linkId===linkId);
+   const sw=signalSwitches.find(t=>t.linkId===linkId);
+   if(gate&&sw&&(gate.open===true)!==powered){
+    state.level=NL_SIM.setSwitchSignal(state.level,sw.x,sw.y,powered);
+    state.sim=NL_SIM.simulate(state.level);
+   }
   }
  }
  if(state.sim.won&&state.phase==='play'){state.won=true;state.phase='win';state.phaseAt=performance.now();}
