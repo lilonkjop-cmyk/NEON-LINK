@@ -10,7 +10,7 @@ function background(level,l){const world=level.world||0;if(bg&&bg.width===l.w&&b
 function ensureLayout(level){const key=[level.id,level.cols,level.rows,innerWidth,innerHeight].join(':');if(!layout||layoutKey!==key){layout=makeLayout(level);layoutKey=key;}return layout;}
 function center(tile,l){return {x:l.x+(tile.x+.5)*l.tile,y:l.y+(tile.y+.5)*l.tile};}
 function drawWire(t,l,active){
- const c=center(t,l),s=l.tile*.5,ops=NL_SIM.openings(t);if(!ops.length)return;
+ const c=center(t,l),s=l.tile*.5,visualTile=t.t==='gate'?{...t,open:true}:t,ops=NL_SIM.openings(visualTile);if(!ops.length)return;
  ctx.save();ctx.translate(c.x,c.y);ctx.strokeStyle=active?C.active:C.wire;ctx.lineCap='round';ctx.lineJoin='round';
  const width=Math.max(3,l.tile*.055);ctx.lineWidth=width+5;ctx.globalAlpha=.17;wirePath(t,ops,s);ctx.stroke();
  ctx.globalAlpha=1;ctx.lineWidth=width;wirePath(t,ops,s);ctx.stroke();
@@ -309,7 +309,7 @@ function drawPulses(state,l,now){
  const speed=state.phase==='win'?Math.max(1, (sim.maxDistance||1)/.85):1.15;
  const spacing=2.25,travel=elapsed*speed;
  for(const tr of sim.traces){
-  const tile=tiles.get(tr.x+','+tr.y);if(!tile)continue;
+  const tile=tiles.get(tr.x+','+tr.y);if(!tile||tile.t==='switch')continue;
   const length=Math.max(.001,tr.length||0);
   let pos=((travel-tr.distance)%spacing+spacing)%spacing;
   if(pos>length)continue;
