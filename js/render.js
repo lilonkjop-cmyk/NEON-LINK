@@ -18,9 +18,9 @@ function drawWire(t,l,active){
  ctx.restore();
 }
 function wirePath(t,ops,s){
- ctx.beginPath();
- if(t.t==='straight'){const a=ops[0],b=ops[1];ctx.moveTo(NLX(a,s),NLY(a,s));ctx.lineTo(NLX(b,s),NLY(b,s));}
- else if(t.t==='corner'){const a=ops[0],b=ops[1];ctx.moveTo(NLX(a,s),NLY(a,s));ctx.quadraticCurveTo(0,0,NLX(b,s),NLY(b,s));}
+ ctx.beginPath();const shape=t.t==='gate'?(t.wire||'straight'):t.t;
+ if(shape==='straight'){const a=ops[0],b=ops[1];ctx.moveTo(NLX(a,s),NLY(a,s));ctx.lineTo(NLX(b,s),NLY(b,s));}
+ else if(shape==='corner'){const a=ops[0],b=ops[1];ctx.moveTo(NLX(a,s),NLY(a,s));ctx.quadraticCurveTo(0,0,NLX(b,s),NLY(b,s));}
  else{for(const d of ops){ctx.moveTo(0,0);ctx.lineTo(NLX(d,s),NLY(d,s));}}
 }
 function NLX(d,s){return d===1?s:d===3?-s:0;}function NLY(d,s){return d===2?s:d===0?-s:0;}
@@ -270,14 +270,14 @@ function drawWinWave(state,l,now){
    const point=p<=.5?{x:a.x*(1-p*2),y:a.y*(1-p*2)}:{x:b.x*((p-.5)*2),y:b.y*((p-.5)*2)};
    ctx.lineTo(c.x+point.x,c.y+point.y);
   }else{
-   const steps=tile.t==='corner'||tile.t==='tee'?18:1;
+   const shape=tile.t==='gate'?(tile.wire||'straight'):tile.t;const steps=shape==='corner'||shape==='tee'?18:1;
    for(let i=1;i<=steps*p;i++){
     const q=i/steps,u=1-q;
     const x=u*u*a.x+q*q*b.x,y=u*u*a.y+q*q*b.y;
     ctx.lineTo(c.x+x,c.y+y);
    }
    if(p>0&&p<1){
-    const q=p,u=1-q,point=tile.t==='tee'?(q<=.5?{x:a.x*(1-q*2),y:a.y*(1-q*2)}:{x:b.x*((q-.5)*2),y:b.y*((q-.5)*2)}):{x:u*u*a.x+q*q*b.x,y:u*u*a.y+q*q*b.y};
+    const q=p,u=1-q,point=shape==='tee'?(q<=.5?{x:a.x*(1-q*2),y:a.y*(1-q*2)}:{x:b.x*((q-.5)*2),y:b.y*((q-.5)*2)}):{x:u*u*a.x+q*q*b.x,y:u*u*a.y+q*q*b.y};
     ctx.lineTo(c.x+point.x,c.y+point.y);
    }
   }
@@ -285,7 +285,7 @@ function drawWinWave(state,l,now){
   ctx.strokeStyle='rgba(45,255,154,.95)';ctx.lineWidth=Math.max(3,l.tile*.055);ctx.stroke();
   // Bright wave head with a cheap layered glow (no shadowBlur).
   const q=p,u=1-q;
-  const head=tile.t==='cross'?(q<=.5?{x:a.x*(1-q*2),y:a.y*(1-q*2)}:{x:b.x*((q-.5)*2),y:b.y*((q-.5)*2)}):{x:u*u*a.x+q*q*b.x,y:u*u*a.y+q*q*b.y};
+  const shape=tile.t==='gate'?(tile.wire||'straight'):tile.t;const head=shape==='cross'?(q<=.5?{x:a.x*(1-q*2),y:a.y*(1-q*2)}:{x:b.x*((q-.5)*2),y:b.y*((q-.5)*2)}):{x:u*u*a.x+q*q*b.x,y:u*u*a.y+q*q*b.y};
   const hx=c.x+head.x,hy=c.y+head.y;
   ctx.globalAlpha=.28;ctx.fillStyle='#2dff9a';ctx.beginPath();ctx.arc(hx,hy,l.tile*.14,0,Math.PI*2);ctx.fill();
   ctx.globalAlpha=.75;ctx.beginPath();ctx.arc(hx,hy,l.tile*.085,0,Math.PI*2);ctx.fill();
@@ -326,9 +326,10 @@ function drawPulses(state,l,now){
  }
 }
 function tracePoint(tile,a,b,p,s){
- if(tile.t==='tee')return p<=.5?{x:a.x*(1-p*2),y:a.y*(1-p*2)}:{x:b.x*((p-.5)*2),y:b.y*((p-.5)*2)};
- if(tile.t==='cross')return p<=.5?{x:a.x*(1-p*2),y:a.y*(1-p*2)}:{x:b.x*((p-.5)*2),y:b.y*((p-.5)*2)};
- if(tile.t!=='corner')return {x:a.x+(b.x-a.x)*p,y:a.y+(b.y-a.y)*p};
+ const shape=tile.t==='gate'?(tile.wire||'straight'):tile.t;
+ if(shape==='tee')return p<=.5?{x:a.x*(1-p*2),y:a.y*(1-p*2)}:{x:b.x*((p-.5)*2),y:b.y*((p-.5)*2)};
+ if(shape==='cross')return p<=.5?{x:a.x*(1-p*2),y:a.y*(1-p*2)}:{x:b.x*((p-.5)*2),y:b.y*((p-.5)*2)};
+ if(shape!=='corner')return {x:a.x+(b.x-a.x)*p,y:a.y+(b.y-a.y)*p};
  // Match the exact quadratic curve used by wirePath: endpoint -> center -> endpoint.
  const steps=24;let total=0,prev=a,distances=[0];
  for(let i=1;i<=steps;i++){
