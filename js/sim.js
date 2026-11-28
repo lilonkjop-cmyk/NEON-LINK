@@ -190,8 +190,9 @@ function toggleGates(level,linkId){
   const home={x:Number(gate.homeX??gate.x),y:Number(gate.homeY??gate.y)};
   const dest={x:gate.moveTo.x,y:gate.moveTo.y};
   if(opening){
+   // The gate slides onto the destination cell; its corner wire is underneath it.
+   // The old home cell is cleared completely (no leftover corner).
    next=next.filter(t=>!(t.x===home.x&&t.y===home.y)&&!(t.x===dest.x&&t.y===dest.y));
-   next.push({x:home.x,y:home.y,t:gate.homeWire||'corner',rot:gate.homeRot??gate.rot,sol:gate.homeSol??gate.sol});
    const moved={...gate,x:dest.x,y:dest.y,wire:gate.moveWire||gate.wire,rot:gate.moveRot??gate.rot,sol:gate.moveSol??gate.sol,open:true,homeX:home.x,homeY:home.y};
    next.push(moved);
   }else{
