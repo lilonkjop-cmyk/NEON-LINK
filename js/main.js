@@ -12,16 +12,16 @@ function loadLevel(id){
 }
 function refresh(){
  state.sim=NL_SIM.simulate(state.level);
- // A switch is triggered by the first signal that reaches its connected input.
- // The signal may be clean or infected; reaching the switch is what matters.
- const reachedSwitch=state.level.tiles.find(t=>t.t==='switch'&&!t.activated&&state.sim.visited&&
-  Array.from(state.sim.visited).some(v=>v.startsWith(t.x+','+t.y+',')));
- if(reachedSwitch){
-  reachedSwitch.activated=true;
-  state.level=NL_SIM.toggleSwitch(state.level,reachedSwitch.x,reachedSwitch.y);
-  const movedSwitch=state.level.tiles.find(t=>t.t==='switch'&&t.x===reachedSwitch.x&&t.y===reachedSwitch.y);
-  if(movedSwitch)movedSwitch.activated=true;
-  state.sim=NL_SIM.simulate(state.level);
+ // The gate follows the live signal: powered switch = open/moved gate;
+ // no signal = closed/home gate. This is recalculated after every rotation.
+ const signalSwitch=state.level.tiles.find(t=>t.t==='switch'&&t.linkId!==undefined);
+ if(signalSwitch){
+  const powered=!!(state.sim.visited&&Array.from(state.sim.visited).some(v=>v.startsWith(signalSwitch.x+','+signalSwitch.y+',')));
+  const gate=state.level.tiles.find(t=>t.t==='gate'&&t.linkId===signalSwitch.linkId);
+  if(gate&&(gate.open===true)!==powered){
+   state.level=NL_SIM.setSwitchSignal(state.level,signalSwitch.x,signalSwitch.y,powered);
+   state.sim=NL_SIM.simulate(state.level);
+  }
  }
  if(state.sim.won&&state.phase==='play'){state.won=true;state.phase='win';state.phaseAt=performance.now();}
 }
