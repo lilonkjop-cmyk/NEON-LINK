@@ -108,7 +108,9 @@ function simulate(level){
    passedHackers.push({x:q.x,y:q.y,keyId:required,keys,infected});
   }
   if(overlay==='key'||overlay?.type==='key'){keys=(keys|bit({keyId:Number.isInteger(tile.keyId)?tile.keyId:(Number.isInteger(overlay.keyId)?overlay.keyId:1)}))>>>0;collectedKeys|=keys;}
-  if(overlay==='antivirus'||overlay?.type==='antivirus'){antivirusPrimed=true;infected=true;}
+  // Antivirus is protective: it never infects a clean signal. It clears an
+  // existing infection and primes the signal so later viruses are neutralized.
+  if(overlay==='antivirus'||overlay?.type==='antivirus'){antivirusPrimed=true;infected=false;}
   if(overlay==='virus'||overlay?.type==='virus'){infected=antivirusPrimed?false:true;}
   if(tile.t==='target'){
    if(infected)rejectedTargets.push({x:tile.x,y:tile.y,keys,infected:true});else reached.add(coord(tile.x,tile.y));
