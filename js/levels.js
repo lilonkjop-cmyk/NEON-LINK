@@ -75,18 +75,6 @@ function makeFinalLevel10(){
  return {id:10,cols,rows,world:0,tiles};
 }
 function direction(a,b){const dx=b[0]-a[0],dy=b[1]-a[1];if(dx===1)return 1;if(dx===-1)return 3;if(dy===1)return 2;return 0;}
-const levels=[
- makeLevel(1,5,1,[[0,0],[1,0],[2,0],[3,0],[4,0]],3),
- makeLevel(2,5,1,[[0,0],[1,0],[2,0],[3,0],[4,0]],2),
- makeLevel(3,5,2,[[0,0],[1,0],[2,0],[2,1],[3,1],[4,1]],3),
- makeLevel(4,4,3,[[0,0],[1,0],[2,0],[2,1],[2,2],[3,2]],3),
- makeLevel(5,4,3,[[0,0],[1,0],[1,1],[2,1],[3,1],[3,2]],3),
- makeLevel(6,5,3,[[0,0],[1,0],[2,0],[2,1],[3,1],[4,1],[4,2]],4),
- makeLevel(7,5,3,[[0,0],[1,0],[2,0],[2,1],[3,1],[3,2],[4,2]],4),
- makeTeeLevel8(),
- makeStubLevel9(),
- makeFinalLevel10()
-];
 const handcraftedLevels=[
  makeLevel(1,5,1,[[0,0],[1,0],[2,0],[3,0],[4,0]],3),
  makeLevel(2,5,1,[[0,0],[1,0],[2,0],[3,0],[4,0]],2),
