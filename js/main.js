@@ -11,26 +11,30 @@ function loadLevel(id){
  state.phase='play';state.phaseAt=performance.now();state.levelPulseStartedAt=performance.now();state.won=false;refresh();
 }
 function refresh(){
- state.sim=NL_SIM.simulate(state.level);
- // The gate follows the live signal: powered switch = open/moved gate;
- // no signal = closed/home gate. This is recalculated after every rotation.
+ // Reconcile linked gates against the current signal graph until the board is stable.
+ // This also closes a moved gate immediately when its switch loses all incoming power.
  const signalSwitches=state.level.tiles.filter(t=>t.t==='switch'&&t.linkId!==undefined);
- if(signalSwitches.length){
+ const maxPasses=Math.max(2,signalSwitches.length+2);
+ for(let pass=0;pass<maxPasses;pass++){
+  state.sim=NL_SIM.simulate(state.level);
+  let changed=false;
   const links=new Map();
   for(const sw of signalSwitches){
-   if(!links.has(sw.linkId))links.set(sw.linkId,false);
-   const powered=!!(state.sim.visited&&Array.from(state.sim.visited).some(v=>v.startsWith(sw.x+','+sw.y+',')));
-   if(powered)links.set(sw.linkId,true);
+   const key=sw.x+','+sw.y+',';
+   const powered=!!(state.sim.visited&&Array.from(state.sim.visited).some(v=>v.startsWith(key)));
+   links.set(sw.linkId,(links.get(sw.linkId)||false)||powered);
   }
   for(const [linkId,powered] of links){
    const gate=state.level.tiles.find(t=>t.t==='gate'&&t.linkId===linkId);
    const sw=signalSwitches.find(t=>t.linkId===linkId);
    if(gate&&sw&&(gate.open===true)!==powered){
     state.level=NL_SIM.setSwitchSignal(state.level,sw.x,sw.y,powered);
-    state.sim=NL_SIM.simulate(state.level);
+    changed=true;
    }
   }
+  if(!changed)break;
  }
+ state.sim=NL_SIM.simulate(state.level);
  if(state.sim.won&&state.phase==='play'){state.won=true;state.phase='win';state.phaseAt=performance.now();}
 }
 function rotate(t){if(t.locked)return;t.rot=(t.rot+1)%4;const l=NL_RENDER.layout();NL_RENDER.ring((l?.x||0)+(t.x+.5)*(l?.tile||50),(l?.y||0)+(t.y+.5)*(l?.tile||50),performance.now());refresh();}
