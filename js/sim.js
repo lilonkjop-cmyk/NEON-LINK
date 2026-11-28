@@ -184,7 +184,29 @@ function toggleGates(level,linkId){
  const linked=tiles.filter(t=>t.t==='gate'&&t.linkId===linkId);
  if(!linked.length)return {...level,tiles};
  const nextOpen=linked.some(t=>t.open===false);
- for(const t of linked)t.open=nextOpen;
+ for(const gate of linked){
+  if(gate.moveTo){
+   const home={x:Number(gate.homeX??gate.x),y:Number(gate.homeY??gate.y)};
+   const dest={x:gate.moveTo.x,y:gate.moveTo.y};
+   if(nextOpen){
+    gate.homeX=home.x;gate.homeY=home.y;
+    const homeWire={x:home.x,y:home.y,t:gate.homeTileType||'corner',rot:gate.homeRot??gate.rot,sol:gate.homeSol??gate.sol};
+    const index=tiles.indexOf(gate);tiles[index]=homeWire;
+    const occupied=tiles.findIndex(t=>t.x===dest.x&&t.y===dest.y);
+    if(occupied>=0)tiles.splice(occupied,1);
+    const moved={...gate,x:dest.x,y:dest.y,wire:gate.moveWire||gate.wire,rot:gate.moveRot??gate.rot,sol:gate.moveSol??gate.sol,open:true};
+    tiles.push(moved);
+   }else{
+    const index=tiles.indexOf(gate);
+    const occupied=tiles.findIndex(t=>t.x===home.x&&t.y===home.y);
+    if(occupied>=0)tiles.splice(occupied,1);
+    const moved={...gate,x:home.x,y:home.y,wire:gate.homeWire||'corner',rot:gate.homeRot??gate.rot,sol:gate.homeSol??gate.sol,open:false};
+    delete moved.homeX;delete moved.homeY;
+    tiles[index]=moved;
+    if(!tiles.some(t=>t.x===dest.x&&t.y===dest.y))tiles.push({x:dest.x,y:dest.y,t:'empty',slot:true});
+   }
+  }else gate.open=nextOpen;
+ }
  return {...level,tiles};
 }
 function toggleSwitch(level,x,y){
