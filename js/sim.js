@@ -137,6 +137,12 @@ function simulate(level){
    continue;
   }
   if(tile.t==='portal'){
+   // Directional portals: an input-only portal accepts the signal and sends it
+   // to its paired output; an output-only portal can never be entered.
+   if(tile.portalRole==='out'){
+    dead.push({x:q.x,y:q.y,d:q.from,reason:'portal-output-only',portalId:tile.portalId,keys,infected});
+    continue;
+   }
    const mate=portalPairs.get(coord(tile.x,tile.y));
    if(!mate){
     dead.push({x:q.x,y:q.y,d:q.from,reason:'invalid-portal-pair',portalId:tile.portalId,keys,infected});
@@ -144,6 +150,10 @@ function simulate(level){
    }
    portalActivated.add(coord(tile.x,tile.y));
    portalActivated.add(coord(mate.x,mate.y));
+   if(tile.portalRole==='in'&&mate.portalRole!=='out'){
+    dead.push({x:mate.x,y:mate.y,d:-1,reason:'portal-output-role-required',portalId:tile.portalId,keys,infected});
+    continue;
+   }
    const mateOps=openings(mate);
    if(mateOps.length!==1){
     dead.push({x:mate.x,y:mate.y,d:-1,reason:'invalid-portal-opening',portalId:tile.portalId,keys,infected});
