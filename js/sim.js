@@ -3,11 +3,11 @@
 const DIR={N:0,E:1,S:2,W:3},DX=[0,1,0,-1],DY=[-1,0,1,0];
 const BASE={straight:[1,3],corner:[0,1],tee:[0,1,3],cross:[0,1,2,3],stub:[0],portal:[0]};
 const ENDPOINT_BASE={single:[0],tee:[0,1,3],cross:[0,1,2,3]};
-function wireType(tile){return (tile.t==='gate'||tile.t==='switch')?(tile.wire||'straight'):tile.t;}
+function wireType(tile){return tile.t==='gate'?(tile.wire||'straight'):tile.t;}
 function openings(tile){
  if(!tile)return [];
- // A switch without a wire is a four-way signal sensor: it activates when signal reaches its cell.
- if(tile.t==='switch'&&tile.wire===undefined)return [0,1,2,3];
+ // A switch accepts signal from any side, but it is a terminal: it never conducts onward.
+ if(tile.t==='switch')return [0,1,2,3];
  if(tile.t==='source'||tile.t==='target'){
   const base=ENDPOINT_BASE[tile.endpointShape];
   if(!base)return [0,1,2,3];
@@ -129,6 +129,12 @@ function simulate(level){
      }else dead.push({x:q.x,y:q.y,d,reason:'open-end',keys,infected});
     }
    }
+   continue;
+  }
+  if(tile.t==='switch'){
+   // The switch is powered by incoming signal only; no signal leaves this tile.
+   traces.push({x:tile.x,y:tile.y,from:q.from,to:-1,distance:q.distance,length:.5,keys,infected});
+   maxDistance=Math.max(maxDistance,q.distance+.5);
    continue;
   }
   if(tile.t==='stub'){
