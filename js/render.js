@@ -326,21 +326,15 @@ function drawPulses(state,l,now){
  }
 }
 function tracePoint(tile,a,b,p,s){
- const shape=tile.t==='gate'?(tile.wire||'straight'):tile.t;
- if(shape==='tee')return p<=.5?{x:a.x*(1-p*2),y:a.y*(1-p*2)}:{x:b.x*((p-.5)*2),y:b.y*((p-.5)*2)};
- if(shape==='cross')return p<=.5?{x:a.x*(1-p*2),y:a.y*(1-p*2)}:{x:b.x*((p-.5)*2),y:b.y*((p-.5)*2)};
+ const shape=tile.t==='gate'||tile.t==='switch'?(tile.wire||'straight'):tile.t;
+ if(shape==='tee'||shape==='cross')return p<=.5?{x:a.x*(1-p*2),y:a.y*(1-p*2)}:{x:b.x*((p-.5)*2),y:b.y*((p-.5)*2)};
  if(shape!=='corner')return {x:a.x+(b.x-a.x)*p,y:a.y+(b.y-a.y)*p};
- // Match the exact quadratic curve used by wirePath: endpoint -> center -> endpoint.
- const steps=24;let total=0,prev=a,distances=[0];
- for(let i=1;i<=steps;i++){
-  const t=i/steps,u=1-t;
-  const cur={x:u*u*a.x+p*0+2*u*t*0+t*t*b.x,y:u*u*a.y+2*u*t*0+t*t*b.y};
-  total+=Math.hypot(cur.x-prev.x,cur.y-prev.y);distances.push(total);prev=cur;
- }
- const target=total*p;let i=1;while(i<steps&&distances[i]<target)i++;
- const span=distances[i]-distances[i-1],f=span?(target-distances[i-1])/span:0;
- const t=((i-1)+f)/steps,u=1-t;
- return {x:u*u*a.x+t*t*b.x,y:u*u*a.y+t*t*b.y};
+ // Follow the exact quadratic cable curve (same control point as wirePath), parameterised by distance.
+ const steps=96,points=[a];let total=0;
+ for(let i=1;i<=steps;i++){const t=i/steps,u=1-t;const q={x:u*u*a.x+2*u*t*0+t*t*b.x,y:u*u*a.y+2*u*t*0+t*t*b.y};total+=Math.hypot(q.x-points[points.length-1].x,q.y-points[points.length-1].y);points.push(q);}
+ let remaining=total*Math.max(0,Math.min(1,p));
+ for(let i=1;i<points.length;i++){const prev=points[i-1],next=points[i],d=Math.hypot(next.x-prev.x,next.y-prev.y);if(remaining<=d){const f=d?remaining/d:0;return {x:prev.x+(next.x-prev.x)*f,y:prev.y+(next.y-prev.y)*f};}remaining-=d;}
+ return b;
 }
 function dirPoint(d,s){return {x:d===1?s:d===3?-s:0,y:d===2?s:d===0?-s:0};}
 function sameOpenings(tile,rot){const a=NL_SIM.openings(tile).slice().sort((x,y)=>x-y).join(',');const b=NL_SIM.openings({...tile,rot}).slice().sort((x,y)=>x-y).join(',');return a===b;}
