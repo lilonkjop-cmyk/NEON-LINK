@@ -179,11 +179,12 @@ function simulate(level){
  }
  return result();
 }
-function toggleGates(level,linkId){
+function toggleGates(level,linkId,desiredOpen){
  const tiles=(level.tiles||[]).map(t=>({...t}));
  const gates=tiles.filter(t=>t.t==='gate'&&t.linkId===linkId);
  if(!gates.length)return {...level,tiles};
- const opening=gates.some(g=>g.open===false);
+ const opening=typeof desiredOpen==='boolean'?desiredOpen:gates.some(g=>g.open===false);
+ if(gates.every(g=>(g.open===true)===opening))return {...level,tiles};
  let next=tiles.filter(t=>!(t.t==='gate'&&t.linkId===linkId));
  for(const gate of gates){
   if(!gate.moveTo){next.push({...gate,open:opening});continue;}
@@ -205,10 +206,15 @@ function toggleGates(level,linkId){
  }
  return {...level,tiles:next};
 }
+function setSwitchSignal(level,x,y,active){
+ const sw=(level.tiles||[]).find(t=>t.x===x&&t.y===y&&t.t==='switch');
+ if(!sw||sw.linkId===undefined)return {...level,tiles:(level.tiles||[]).map(t=>({...t}))};
+ return toggleGates(level,sw.linkId,!!active);
+}
 function toggleSwitch(level,x,y){
  const sw=(level.tiles||[]).find(t=>t.x===x&&t.y===y&&t.t==='switch');
  if(!sw||sw.linkId===undefined)return {...level,tiles:(level.tiles||[]).map(t=>({...t}))};
  return toggleGates(level,sw.linkId);
 }
-window.NL_SIM={DIR,DX,DY,openings,validatePortals,simulate,toggleGates,toggleSwitch};
+window.NL_SIM={DIR,DX,DY,openings,validatePortals,simulate,toggleGates,toggleSwitch,setSwitchSignal};
 })();
