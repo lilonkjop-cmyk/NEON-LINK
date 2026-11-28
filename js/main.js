@@ -10,7 +10,21 @@ function loadLevel(id){
  state.seed=state.level.seed||0;
  state.phase='play';state.phaseAt=performance.now();state.levelPulseStartedAt=performance.now();state.won=false;refresh();
 }
-function refresh(){state.sim=NL_SIM.simulate(state.level);if(state.sim.won&&state.phase==='play'){state.won=true;state.phase='win';state.phaseAt=performance.now();}}
+function refresh(){
+ state.sim=NL_SIM.simulate(state.level);
+ // A switch is triggered by the first signal that reaches its connected input.
+ // The signal may be clean or infected; reaching the switch is what matters.
+ const reachedSwitch=state.level.tiles.find(t=>t.t==='switch'&&!t.activated&&state.sim.visited&&
+  Array.from(state.sim.visited).some(v=>v.startsWith(t.x+','+t.y+',')));
+ if(reachedSwitch){
+  reachedSwitch.activated=true;
+  state.level=NL_SIM.toggleSwitch(state.level,reachedSwitch.x,reachedSwitch.y);
+  const movedSwitch=state.level.tiles.find(t=>t.t==='switch'&&t.x===reachedSwitch.x&&t.y===reachedSwitch.y);
+  if(movedSwitch)movedSwitch.activated=true;
+  state.sim=NL_SIM.simulate(state.level);
+ }
+ if(state.sim.won&&state.phase==='play'){state.won=true;state.phase='win';state.phaseAt=performance.now();}
+}
 function rotate(t){if(t.locked)return;t.rot=(t.rot+1)%4;const l=NL_RENDER.layout();NL_RENDER.ring((l?.x||0)+(t.x+.5)*(l?.tile||50),(l?.y||0)+(t.y+.5)*(l?.tile||50),performance.now());refresh();}
 function restart(){loadLevel(state.level.id);}
 function toggleSwitch(t){state.level=NL_SIM.toggleSwitch(state.level,t.x,t.y);const l=NL_RENDER.layout();NL_RENDER.ring((l?.x||0)+(t.x+.5)*(l?.tile||50),(l?.y||0)+(t.y+.5)*(l?.tile||50),performance.now());refresh();}
