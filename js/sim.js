@@ -196,6 +196,8 @@ function toggleGates(level,linkId,desiredOpen){
    // The gate slides onto the destination cell; its corner wire is underneath it.
    // The old home cell is cleared completely (no leftover corner).
    next=next.filter(t=>!(t.x===home.x&&t.y===home.y)&&!(t.x===dest.x&&t.y===dest.y));
+   // Leave the correctly oriented home cable in place while the gate slides away.
+   next.push({x:home.x,y:home.y,t:gate.homeWire||gate.wire||'corner',rot:gate.homeRot??gate.rot,sol:gate.homeSol??gate.sol});
    const moved={...gate,x:dest.x,y:dest.y,wire:gate.moveWire||gate.wire,rot:gate.moveRot??gate.rot,sol:gate.moveSol??gate.sol,open:true,homeX:home.x,homeY:home.y};
    next.push(moved);
   }else{
