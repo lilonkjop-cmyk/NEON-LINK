@@ -3,7 +3,7 @@
 const DIR={N:0,E:1,S:2,W:3},DX=[0,1,0,-1],DY=[-1,0,1,0];
 const BASE={straight:[1,3],corner:[0,1],tee:[0,1,3],cross:[0,1,2,3],stub:[0],portal:[0]};
 const ENDPOINT_BASE={single:[0],tee:[0,1,3],cross:[0,1,2,3]};
-function wireType(tile){return tile.t==='gate'?(tile.wire||'straight'):tile.t;}
+function wireType(tile){return (tile.t==='gate'||tile.t==='switch')?(tile.wire||'straight'):tile.t;}
 function openings(tile){
  if(!tile)return [];
  if(tile.t==='source'||tile.t==='target'){
