@@ -175,6 +175,42 @@ function drawEndpointIcon(t,x,y,size,won){
   const c=center(t,{x,y,tile:size});drawNode(t,{x,y,tile:size},won);
  }
 }
+function routerInputConnected(t,tilesByCoord){
+ const side=NL_SIM.openings(t)[0];
+ if(side===undefined)return true;
+ const nx=t.x+NL_SIM.DX[side],ny=t.y+NL_SIM.DY[side];
+ const neighbor=tilesByCoord.get(nx+','+ny);
+ if(!neighbor)return false;
+ // A closed Gate still has a visible cable: test its physical cable shape,
+ // not its current signal-blocking state.
+ const physical=neighbor.t==='gate'?{...neighbor,open:true}:neighbor;
+ return NL_SIM.openings(physical).includes((side+2)%4);
+}
+function drawRouterInputArrow(t,l,now,tilesByCoord){
+ if(routerInputConnected(t,tilesByCoord))return;
+ const side=NL_SIM.openings(t)[0];
+ if(side===undefined)return;
+ const c=center(t,l),s=l.tile;
+ const pulse=.78+.22*Math.sin(now/190);
+ ctx.save();
+ ctx.translate(c.x,c.y);
+ ctx.rotate(side*Math.PI/2);
+ ctx.globalAlpha=pulse;
+ ctx.lineCap='round';ctx.lineJoin='round';
+ // Animated dashed stem, positioned just inside the Router's input edge.
+ const dash=Math.max(2,s*.045),gap=Math.max(2,s*.035);
+ ctx.setLineDash([dash,gap]);
+ ctx.lineDashOffset=-(now/95)%(dash+gap);
+ ctx.strokeStyle='#55ff9a';ctx.lineWidth=Math.max(2,s*.035);
+ ctx.shadowColor='#28ff85';ctx.shadowBlur=s*.13;
+ ctx.beginPath();ctx.moveTo(0,-s*.43);ctx.lineTo(0,-s*.245);ctx.stroke();
+ ctx.setLineDash([]);
+ // Arrowhead points inward, toward the center of the Router.
+ ctx.beginPath();ctx.moveTo(-s*.085,-s*.32);ctx.lineTo(0,-s*.225);ctx.lineTo(s*.085,-s*.32);ctx.stroke();
+ ctx.shadowBlur=0;ctx.strokeStyle='#eafff1';ctx.lineWidth=Math.max(1,s*.012);
+ ctx.beginPath();ctx.moveTo(-s*.045,-s*.305);ctx.lineTo(0,-s*.255);ctx.lineTo(s*.045,-s*.305);ctx.stroke();
+ ctx.restore();
+}
 function targetGlitching(state,t){
  if(!state.sim)return false;
  const key=t.x+','+t.y;
@@ -222,6 +258,7 @@ function drawEndpointCaption(t,x,y,size){
 }
 function drawNode(t,l,won){const c=center(t,l),r=l.tile*.29;ctx.save();ctx.fillStyle='#071b2b';ctx.strokeStyle=t.t==='source'?C.source:(won?C.targetOn:C.target);ctx.lineWidth=3;ctx.beginPath();ctx.arc(c.x,c.y,r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle=ctx.strokeStyle;ctx.font='bold '+Math.round(l.tile*.27)+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t.t==='source'?'⌁':(won?'✓':'◎'),c.x,c.y+1);ctx.restore();}
 function render(state,now){if(!canvas)return;const level=state.level,l=ensureLayout(level);ctx.clearRect(0,0,l.w,l.h);ctx.drawImage(background(level,l),0,0);
+ const tilesByCoord=new Map(level.tiles.map(t=>[t.x+','+t.y,t]));
  const compact=l.compact;ctx.fillStyle='#b9eaff';ctx.font=(compact?'600 11px':'600 13px')+' Arial';ctx.textAlign='left';ctx.fillText('LEVEL '+level.id,compact?12:20,compact?20:28);if(state.debug)drawDebugHud(state,l);
  drawButton(compact?82:26,compact?18:52,'↻',compact?14:17);drawButton(l.w-(compact?20:26),compact?18:52,state.sound?'◖':'◗',compact?14:17);
  if(l.w<l.h&&!window.NL_PREVIEW_ALLOW_PORTRAIT){drawRotate(l);return;}
@@ -238,6 +275,7 @@ function render(state,now){if(!canvas)return;const level=state.level,l=ensureLay
    const glitch=t.t==='target'&&targetGlitching(state,t);
     drawEndpointIcon(t,x,y,l.tile,t.t==='target'&&targetActivated(state,t,now));
     if(glitch)drawRouterGlitch(x,y,l.tile,now);
+    if(t.t==='target')drawRouterInputArrow(t,l,now,tilesByCoord);
    drawEndpointCaption(t,x,y,l.tile);
    drawCellNumber(t,l,level.cols);
    continue;
@@ -285,7 +323,7 @@ function drawWinWave(state,l,now){
  for(const tr of sim.traces){
   const local=progress-tr.distance;if(local<=0)continue;
   const p=Math.min(1,local/Math.max(.001,tr.length));
-  const tile=state.level.tiles.find(t=>t.x===tr.x&&t.y===tr.y);if(!tile)continue;
+  const tile=state.level.tiles.find(t=>t.x===tr.x&&t.y===tr.y);if(!tile||tile.t==='target')continue;
   const a=tr.from<0?{x:0,y:0}:dirPoint(tr.from,half);
   const b=tr.to<0?{x:0,y:0}:dirPoint(tr.to,half);
   const c=center(tile,l);
@@ -334,7 +372,7 @@ function drawPulses(state,l,now){
  const speed=state.phase==='win'?Math.max(1, (sim.maxDistance||1)/.85):1.15;
  const spacing=2.25,travel=elapsed*speed;
  for(const tr of sim.traces){
-  const tile=tiles.get(tr.x+','+tr.y);if(!tile||tile.t==='switch')continue;
+  const tile=tiles.get(tr.x+','+tr.y);if(!tile||tile.t==='switch'||tile.t==='target')continue;
   const length=Math.max(.001,tr.length||0);
   let pos=((travel-tr.distance)%spacing+spacing)%spacing;
   if(pos>length)continue;
