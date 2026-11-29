@@ -18,7 +18,7 @@ function drawWire(t,l,active){
  ctx.restore();
 }
 function wirePath(t,ops,s){
- ctx.beginPath();const shape=t.t==='gate'?(t.wire||'straight'):t.t;
+ ctx.beginPath();const shape=(t.t==='gate'||t.t==='switch')?(t.wire||'straight'):t.t;
  if(shape==='straight'){const a=ops[0],b=ops[1];ctx.moveTo(NLX(a,s),NLY(a,s));ctx.lineTo(NLX(b,s),NLY(b,s));}
  else if(shape==='corner'){const a=ops[0],b=ops[1];ctx.moveTo(NLX(a,s),NLY(a,s));ctx.quadraticCurveTo(0,0,NLX(b,s),NLY(b,s));}
  else{for(const d of ops){ctx.moveTo(0,0);ctx.lineTo(NLX(d,s),NLY(d,s));}}
