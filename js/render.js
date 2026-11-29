@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 const C=NL_CONFIG.colors;
-let canvas,ctx,bg=null,bgWorld=-1,layout=null,layoutKey='';const rings=[];const iconSheet=new Image();iconSheet.src=new URL('../neon_icons.svg',document.currentScript.src).href;
+let canvas,ctx,bg=null,bgWorld=-1,layout=null,layoutKey='';const rings=[];const iconSheet=new Image();iconSheet.src=new URL('../neon_icons.svg',document.currentScript.src).href;const tileSheet=new Image();tileSheet.src=new URL('../neon_tiles.svg',document.currentScript.src).href;
 function resize(){const d=Math.min(window.devicePixelRatio||1,NL_CONFIG.DPR_MAX),w=innerWidth,h=innerHeight;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);layout=null;layoutKey='';bg=null;bgWorld=-1;}
 function makeLayout(level){const w=innerWidth,h=innerHeight,margin=36,top=74,bottom=36;const tile=Math.max(34,Math.min((w-margin*2)/level.cols,(h-top-bottom)/level.rows,118));const gw=tile*level.cols,gh=tile*level.rows;return {w,h,tile,x:(w-gw)/2,y:top+(h-top-bottom-gh)/2};}
 function background(level,l){const world=level.world||0;if(bg&&bg.width===l.w&&bg.height===l.h&&bgWorld===world)return bg;const b=document.createElement('canvas');b.width=Math.ceil(l.w);b.height=Math.ceil(l.h);const g=b.getContext('2d'),p=NL_CONFIG.palette[world%NL_CONFIG.palette.length];g.fillStyle=p.bg;g.fillRect(0,0,b.width,b.height);g.strokeStyle=p.line;g.lineWidth=1;
@@ -39,36 +39,35 @@ function drawPortal(t,l,now,state,level){
  ctx.globalAlpha=1;ctx.fillStyle='#dffaff';ctx.font='bold '+Math.max(9,Math.round(s*.16))+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(['Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ'][pairIndex%5],0,1);
  ctx.restore();
 }
-function drawSwitchGate(t,l,now,state){
- const c=center(t,l),s=l.tile,open=t.t==='gate'&&t.open===true;
- ctx.save();ctx.translate(c.x,c.y);
- if(t.t==='switch'){
-  // Match the switch-off / switch-on artwork in neon_tiles.svg.
-  // A switch is visually on when the signal reaches its terminal.
-  const active=!!(state.sim&&state.sim.traces&&state.sim.traces.some(tr=>tr.x===t.x&&tr.y===t.y&&tr.to===-1));
-  const endpointX=active?64:36;
-  ctx.scale(s/100,s/100);
-  ctx.lineCap='round';ctx.lineJoin='round';
-  function leverStroke(color,width,alpha){
-   ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=width;
-   ctx.beginPath();ctx.moveTo(30,68);ctx.lineTo(70,68);ctx.moveTo(50,60);ctx.lineTo(endpointX,36);ctx.stroke();
-   ctx.beginPath();ctx.arc(50,60,4,0,Math.PI*2);ctx.stroke();
-  }
-  leverStroke('#b6ff3b',10,.08);
-  leverStroke('#b6ff3b',5.5,.22);
-  leverStroke('#b6ff3b',2.6,1);
-  leverStroke('#f3ffd6',1,.9);
-  ctx.globalAlpha=1;
-  ctx.fillStyle='rgba(182,255,59,.18)';ctx.beginPath();ctx.arc(endpointX,36,8,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#b6ff3b';ctx.beginPath();ctx.arc(endpointX,36,5,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#f3ffd6';ctx.beginPath();ctx.arc(endpointX,36,2,0,Math.PI*2);ctx.fill();
- }else{
-  ctx.fillStyle='rgba(3,10,23,.95)';ctx.strokeStyle=open?'#49ffad':'#ff5268';ctx.lineWidth=Math.max(2,s*.035);
-  ctx.beginPath();ctx.roundRect(-s*.25,-s*.23,s*.5,s*.46,6);ctx.fill();ctx.stroke();
-  ctx.strokeStyle=open?'#49ffad':'#ff5268';ctx.lineWidth=Math.max(3,s*.045);ctx.lineCap='round';
-  if(open){for(const x of [-.13,0,.13]){ctx.beginPath();ctx.moveTo(x*s-s*.18,-s*.16);ctx.lineTo(x*s-s*.18,s*.16);ctx.stroke();}}
-  else{for(const x of [-.13,0,.13]){ctx.beginPath();ctx.moveTo(x*s,-s*.16);ctx.lineTo(x*s,s*.16);ctx.stroke();}}
+function switchIsActive(t,state){
+ return !!(state.sim&&state.sim.traces&&state.sim.traces.some(tr=>tr.x===t.x&&tr.y===t.y&&tr.to===-1));
+}
+function drawSwitchSprite(t,x,y,size,state){
+ if(tileSheet.complete&&tileSheet.naturalWidth){
+  // neon_tiles.svg is rendered at 2x its viewBox dimensions.
+  // These source rectangles are the exact switch-off and switch-on sprites.
+  const sx=switchIsActive(t,state)?760:520;
+  ctx.drawImage(tileSheet,sx,616,200,200,x,y,size,size);
+  return;
  }
+ // Fallback while the SVG sprite sheet is loading.
+ const cX=x+size/2,cY=y+size/2,endpointX=switchIsActive(t,state)?size*.64:size*.36;
+ ctx.save();ctx.translate(cX-size/2,cY-size/2);ctx.scale(size/100,size/100);
+ ctx.lineCap='round';ctx.lineJoin='round';
+ for(const [color,width,alpha] of [['#b6ff3b',10,.08],['#b6ff3b',5.5,.22],['#b6ff3b',2.6,1],['#f3ffd6',1,.9]]){
+  ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(30,68);ctx.lineTo(70,68);ctx.moveTo(50,60);ctx.lineTo(endpointX,36);ctx.stroke();ctx.beginPath();ctx.arc(50,60,4,0,Math.PI*2);ctx.stroke();
+ }
+ ctx.globalAlpha=1;ctx.fillStyle='#b6ff3b';ctx.beginPath();ctx.arc(endpointX,36,5,0,Math.PI*2);ctx.fill();ctx.restore();
+}
+function drawSwitchGate(t,l,now,state){
+ if(t.t!=='gate')return;
+ const c=center(t,l),s=l.tile,open=t.open===true;
+ ctx.save();ctx.translate(c.x,c.y);
+ ctx.fillStyle='rgba(3,10,23,.95)';ctx.strokeStyle=open?'#49ffad':'#ff5268';ctx.lineWidth=Math.max(2,s*.035);
+ ctx.beginPath();ctx.roundRect(-s*.25,-s*.23,s*.5,s*.46,6);ctx.fill();ctx.stroke();
+ ctx.strokeStyle=open?'#49ffad':'#ff5268';ctx.lineWidth=Math.max(3,s*.045);ctx.lineCap='round';
+ if(open){for(const x of [-.13,0,.13]){ctx.beginPath();ctx.moveTo(x*s-s*.18,-s*.16);ctx.lineTo(x*s-s*.18,s*.16);ctx.stroke();}}
+ else{for(const x of [-.13,0,.13]){ctx.beginPath();ctx.moveTo(x*s,-s*.16);ctx.lineTo(x*s,s*.16);ctx.stroke();}}
  ctx.restore();
 }
 function drawAntivirusOverlay(size){
@@ -232,11 +231,13 @@ function render(state,now){if(!canvas)return;const level=state.level,l=ensureLay
    drawCellNumber(t,l,level.cols);
    continue;
   }
-  ctx.fillStyle='rgba(5,19,35,.78)';ctx.strokeStyle=C.border;ctx.lineWidth=1.4;roundRect(x+2,y+2,l.tile-4,l.tile-4,8);ctx.fill();ctx.stroke();
+  if(t.t==='switch'&&tileSheet.complete&&tileSheet.naturalWidth)drawSwitchSprite(t,x,y,l.tile,state);
+  else{ctx.fillStyle='rgba(5,19,35,.78)';ctx.strokeStyle=C.border;ctx.lineWidth=1.4;roundRect(x+2,y+2,l.tile-4,l.tile-4,8);ctx.fill();ctx.stroke();}
   if(t.t==='straight'||t.t==='corner'||t.t==='tee'||t.t==='cross'||t.t==='stub'||(t.t==='switch'&&t.wire!==undefined)||t.t==='gate')drawWire(t,l,!!(state.sim&&state.sim.visited&&Array.from(state.sim.visited).some(v=>v.startsWith(t.x+','+t.y+','))));
+  if(t.t==='switch'&&!(tileSheet.complete&&tileSheet.naturalWidth))drawSwitchSprite(t,x,y,l.tile,state);
   if(t.t==='portal')drawPortal(t,l,now,state,level);
   const overlay=t.over||t.overlay,overlayType=typeof overlay==='string'?overlay:overlay&&overlay.type;
-  if(t.t==='switch'||t.t==='gate')drawSwitchGate(t,l,now,state);
+  if(t.t==='gate')drawSwitchGate(t,l,now,state);
   if(overlayType==='key'||overlayType==='hacker'||overlayType==='virus'||overlayType==='antivirus')drawOverlay(t,l);
   if(state.debug&&(t.t==='straight'||t.t==='corner'||t.t==='tee'||t.t==='stub'))drawDebugSol(t,l);
   drawCellNumber(t,l,level.cols);
