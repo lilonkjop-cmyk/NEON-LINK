@@ -46,7 +46,7 @@ function drawSwitchGate(t,l,now,state){
   // Match the switch-off / switch-on artwork in neon_tiles.svg.
   // A switch is visually on when the signal reaches its terminal.
   const active=!!(state.sim&&state.sim.traces&&state.sim.traces.some(tr=>tr.x===t.x&&tr.y===t.y&&tr.to===-1));
-  const endX=active?14:-14,endpointX=active?64:36;
+  const endpointX=active?64:36;
   ctx.scale(s/100,s/100);
   ctx.lineCap='round';ctx.lineJoin='round';
   function leverStroke(color,width,alpha){
