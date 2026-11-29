@@ -241,7 +241,7 @@ function drawCellNumber(t,l,cols){
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(n),x+3+w/2,y+3+h/2+.2);
  ctx.restore();
 }
-function drawEndpointCaption(t,x,y,size){
+function drawEndpointCaption(t,x,y,size,inputSide){
  const source=t.t==='source',label=source?'WI-FI':'ROUTER';
  const color=source?'#48dfff':'#65ffc0';
  ctx.save();
@@ -250,7 +250,10 @@ function drawEndpointCaption(t,x,y,size){
  if(measured>size-8)font*=((size-8)/measured);
  ctx.font='bold '+font+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
  const w=Math.min(size-4,ctx.measureText(label).width+8),h=Math.max(8,font+4);
- const bx=x+(size-w)/2,by=y+size-h-2;
+ // Keep the Router caption away from its animated input arrow.
+ // If the cable enters from the bottom, move the caption to the top edge.
+ const by=y+(t.t==='target'&&inputSide===2?2:size-h-2);
+ const bx=x+(size-w)/2;
  ctx.fillStyle='rgba(2,10,23,.94)';ctx.strokeStyle=color;ctx.lineWidth=1;
  ctx.beginPath();ctx.roundRect(bx,by,w,h,4);ctx.fill();ctx.stroke();
  ctx.fillStyle=color;ctx.fillText(label,x+size/2,by+h/2+.3);
@@ -276,7 +279,7 @@ function render(state,now){if(!canvas)return;const level=state.level,l=ensureLay
     drawEndpointIcon(t,x,y,l.tile,t.t==='target'&&targetActivated(state,t,now));
     if(glitch)drawRouterGlitch(x,y,l.tile,now);
     if(t.t==='target')drawRouterInputArrow(t,l,now,tilesByCoord);
-   drawEndpointCaption(t,x,y,l.tile);
+   drawEndpointCaption(t,x,y,l.tile,t.t==='target'?NL_SIM.openings(t)[0]:undefined);
    drawCellNumber(t,l,level.cols);
    continue;
   }
