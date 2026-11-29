@@ -43,21 +43,30 @@ function switchIsActive(t,state){
  return !!(state.sim&&state.sim.traces&&state.sim.traces.some(tr=>tr.x===t.x&&tr.y===t.y&&tr.to===-1));
 }
 function drawSwitchSprite(t,x,y,size,state){
- if(tileSheet.complete&&tileSheet.naturalWidth){
-  // neon_tiles.svg is rendered at 2x its viewBox dimensions.
-  // These source rectangles are the exact switch-off and switch-on sprites.
-  const sx=switchIsActive(t,state)?768:528;
-  ctx.drawImage(tileSheet,sx,624,200,200,x,y,size,size);
-  return;
+ // Draw only the lever artwork. The cell background is rendered separately,
+ // just like every other tile, and the cable remains underneath the lever.
+ const active=switchIsActive(t,state),pivotX=x+size*.5,pivotY=y+size*.60;
+ const tipX=x+size*(active?.64:.36),tipY=y+size*.36;
+ ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+ // Thick layered glow makes the small lever clearly readable at game scale.
+ for(const [color,width,alpha] of [
+  ['#b6ff3b',size*.17,.10],
+  ['#b6ff3b',size*.115,.24],
+  ['#b6ff3b',size*.075,.42],
+  ['#b6ff3b',size*.052,1],
+  ['#f3ffd6',size*.019,.95]
+ ]){
+  ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=width;
+  ctx.beginPath();ctx.moveTo(x+size*.30,y+size*.68);ctx.lineTo(x+size*.70,y+size*.68);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(pivotX,pivotY);ctx.lineTo(tipX,tipY);ctx.stroke();
  }
- // Fallback while the SVG sprite sheet is loading.
- const cX=x+size/2,cY=y+size/2,endpointX=switchIsActive(t,state)?size*.64:size*.36;
- ctx.save();ctx.translate(cX-size/2,cY-size/2);ctx.scale(size/100,size/100);
- ctx.lineCap='round';ctx.lineJoin='round';
- for(const [color,width,alpha] of [['#b6ff3b',10,.08],['#b6ff3b',5.5,.22],['#b6ff3b',2.6,1],['#f3ffd6',1,.9]]){
-  ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(30,68);ctx.lineTo(70,68);ctx.moveTo(50,60);ctx.lineTo(endpointX,36);ctx.stroke();ctx.beginPath();ctx.arc(50,60,4,0,Math.PI*2);ctx.stroke();
- }
- ctx.globalAlpha=1;ctx.fillStyle='#b6ff3b';ctx.beginPath();ctx.arc(endpointX,36,5,0,Math.PI*2);ctx.fill();ctx.restore();
+ ctx.globalAlpha=1;
+ ctx.fillStyle='rgba(182,255,59,.24)';ctx.beginPath();ctx.arc(tipX,tipY,size*.105,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#b6ff3b';ctx.beginPath();ctx.arc(tipX,tipY,size*.072,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#f3ffd6';ctx.beginPath();ctx.arc(tipX,tipY,size*.026,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#b6ff3b';ctx.beginPath();ctx.arc(pivotX,pivotY,size*.052,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#f3ffd6';ctx.beginPath();ctx.arc(pivotX,pivotY,size*.019,0,Math.PI*2);ctx.fill();
+ ctx.restore();
 }
 function drawSwitchGate(t,l,now,state){
  if(t.t!=='gate')return;
@@ -231,11 +240,11 @@ function render(state,now){if(!canvas)return;const level=state.level,l=ensureLay
    drawCellNumber(t,l,level.cols);
    continue;
   }
-  if(t.t!=='switch'||!(tileSheet.complete&&tileSheet.naturalWidth)){ctx.fillStyle='rgba(5,19,35,.78)';ctx.strokeStyle=C.border;ctx.lineWidth=1.4;roundRect(x+2,y+2,l.tile-4,l.tile-4,8);ctx.fill();ctx.stroke();}
+  // Every tile, including switch, keeps the same cell background and border.
+  ctx.fillStyle='rgba(5,19,35,.78)';ctx.strokeStyle=C.border;ctx.lineWidth=1.4;roundRect(x+2,y+2,l.tile-4,l.tile-4,8);ctx.fill();ctx.stroke();
   if(t.t==='straight'||t.t==='corner'||t.t==='tee'||t.t==='cross'||t.t==='stub'||(t.t==='switch'&&t.wire!==undefined)||t.t==='gate')drawWire(t,l,!!(state.sim&&state.sim.visited&&Array.from(state.sim.visited).some(v=>v.startsWith(t.x+','+t.y+','))));
-  // Render the switch sprite last so its lever stays clearly visible above the cable.
-  // A modest oversize makes the lever easier to notice without changing the cell layout.
-  if(t.t==='switch'){const pad=l.tile*.08;drawSwitchSprite(t,x-pad,y-pad,l.tile*1.16,state);}
+  // Cable first, lever artwork on top; only the lever is emphasized, not the cell.
+  if(t.t==='switch')drawSwitchSprite(t,x,y,l.tile,state);
   if(t.t==='portal')drawPortal(t,l,now,state,level);
   const overlay=t.over||t.overlay,overlayType=typeof overlay==='string'?overlay:overlay&&overlay.type;
   if(t.t==='gate')drawSwitchGate(t,l,now,state);
