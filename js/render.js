@@ -46,8 +46,8 @@ function drawSwitchSprite(t,x,y,size,state){
  if(tileSheet.complete&&tileSheet.naturalWidth){
   // neon_tiles.svg is rendered at 2x its viewBox dimensions.
   // These source rectangles are the exact switch-off and switch-on sprites.
-  const sx=switchIsActive(t,state)?760:520;
-  ctx.drawImage(tileSheet,sx,616,200,200,x,y,size,size);
+  const sx=switchIsActive(t,state)?768:528;
+  ctx.drawImage(tileSheet,sx,624,200,200,x,y,size,size);
   return;
  }
  // Fallback while the SVG sprite sheet is loading.
@@ -231,10 +231,11 @@ function render(state,now){if(!canvas)return;const level=state.level,l=ensureLay
    drawCellNumber(t,l,level.cols);
    continue;
   }
-  if(t.t==='switch'&&tileSheet.complete&&tileSheet.naturalWidth)drawSwitchSprite(t,x,y,l.tile,state);
-  else{ctx.fillStyle='rgba(5,19,35,.78)';ctx.strokeStyle=C.border;ctx.lineWidth=1.4;roundRect(x+2,y+2,l.tile-4,l.tile-4,8);ctx.fill();ctx.stroke();}
+  if(t.t!=='switch'||!(tileSheet.complete&&tileSheet.naturalWidth)){ctx.fillStyle='rgba(5,19,35,.78)';ctx.strokeStyle=C.border;ctx.lineWidth=1.4;roundRect(x+2,y+2,l.tile-4,l.tile-4,8);ctx.fill();ctx.stroke();}
   if(t.t==='straight'||t.t==='corner'||t.t==='tee'||t.t==='cross'||t.t==='stub'||(t.t==='switch'&&t.wire!==undefined)||t.t==='gate')drawWire(t,l,!!(state.sim&&state.sim.visited&&Array.from(state.sim.visited).some(v=>v.startsWith(t.x+','+t.y+','))));
-  if(t.t==='switch'&&!(tileSheet.complete&&tileSheet.naturalWidth))drawSwitchSprite(t,x,y,l.tile,state);
+  // Render the switch sprite last so its lever stays clearly visible above the cable.
+  // A modest oversize makes the lever easier to notice without changing the cell layout.
+  if(t.t==='switch'){const pad=l.tile*.08;drawSwitchSprite(t,x-pad,y-pad,l.tile*1.16,state);}
   if(t.t==='portal')drawPortal(t,l,now,state,level);
   const overlay=t.over||t.overlay,overlayType=typeof overlay==='string'?overlay:overlay&&overlay.type;
   if(t.t==='gate')drawSwitchGate(t,l,now,state);
