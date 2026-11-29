@@ -5,7 +5,8 @@ let tutorial21Seen=saved.tutorial21Seen===true;
 const state={level:null,sim:null,phase:'play',phaseAt:0,sound:saved.sound,won:false,debug:query.get('debug')==='1',fps:0,seed:null,tutorial:null};
 let raf=0,fpsFrames=0,fpsStamp=0;
 function loadLevel(id){
- state.level=NL_LEVELS.get(id)||NL_GENERATOR.generate(id);
+ state.level=NL_LEVELS.get(id);
+ if(!state.level)throw new Error('Missing fixed campaign level '+id+' in js/levels.js.');
  state.tutorial=id===21&&!tutorial21Seen?{active:true,step:0}:null;
  state.seed=state.level.seed||0;
  state.phase='play';state.phaseAt=performance.now();state.levelPulseStartedAt=performance.now();state.won=false;refresh();
