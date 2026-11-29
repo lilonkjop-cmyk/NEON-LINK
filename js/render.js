@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 const C=NL_CONFIG.colors;
-let canvas,ctx,bg=null,bgWorld=-1,layout=null,layoutKey='';const rings=[];const iconSheet=new Image();iconSheet.src=new URL('../neon_icons.svg',document.currentScript.src).href;const tileSheet=new Image();tileSheet.src=new URL('../neon_tiles.svg',document.currentScript.src).href;
+let canvas,ctx,bg=null,bgWorld=-1,layout=null,layoutKey='';const rings=[];const iconSheet=new Image();iconSheet.src=new URL('../neon_icons.svg',document.currentScript.src).href;const tileSheet=new Image();tileSheet.src=new URL('../neon_tiles.svg',document.currentScript.src).href;const overlayArt={antivirus:new Image(),hacker:new Image(),hackerOff:new Image(),virus:new Image(),virusOff:new Image()};overlayArt.antivirus.src=new URL('../generators/antivirus_transparent.png',document.currentScript.src).href;overlayArt.hacker.src=new URL('../generators/hacker_final_transparent.png',document.currentScript.src).href;overlayArt.hackerOff.src=new URL('../generators/hacker_off_transparent.png',document.currentScript.src).href;overlayArt.virus.src=new URL('../generators/virus_alive_transparent.png',document.currentScript.src).href;overlayArt.virusOff.src=new URL('../generators/virus_dead_transparent.png',document.currentScript.src).href;
 function resize(){const d=Math.min(window.devicePixelRatio||1,NL_CONFIG.DPR_MAX),w=innerWidth,h=innerHeight;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);layout=null;layoutKey='';bg=null;bgWorld=-1;}
 function makeLayout(level){const w=innerWidth,h=innerHeight,compact=w>h&&h<700,margin=compact?8:36,top=compact?36:74,bottom=compact?2:36,maxTile=compact?160:118;const tile=Math.max(22,Math.min((w-margin*2)/level.cols,(h-top-bottom)/level.rows,maxTile));const gw=tile*level.cols,gh=tile*level.rows;return {w,h,tile,x:(w-gw)/2,y:top+(h-top-bottom-gh)/2,compact};}
 function background(level,l){const world=level.world||0;if(bg&&bg.width===l.w&&bg.height===l.h&&bgWorld===world)return bg;const b=document.createElement('canvas');b.width=Math.ceil(l.w);b.height=Math.ceil(l.h);const g=b.getContext('2d'),p=NL_CONFIG.palette[world%NL_CONFIG.palette.length];g.fillStyle=p.bg;g.fillRect(0,0,b.width,b.height);g.strokeStyle=p.line;g.lineWidth=1;
@@ -113,23 +113,37 @@ function drawVirusOverlay(size){
  ctx.globalAlpha=.65;ctx.fillStyle='#ffe1d8';ctx.beginPath();ctx.ellipse(-size*.045,-size*.065,size*.035,size*.018,-.5,0,Math.PI*2);ctx.fill();
  ctx.restore();
 }
-function drawOverlay(t,l){
+function drawOverlay(t,l,state){
  const overlay=t.over||t.overlay,overlayType=typeof overlay==='string'?overlay:overlay&&overlay.type;
  const c=center(t,l),s=l.tile;
+ let art=null;
+ if(overlayType==='antivirus')art=overlayArt.antivirus;
+ else if(overlayType==='hacker'){
+  const disabled=!!(state&&state.sim&&state.sim.passedHackers&&state.sim.passedHackers.some(q=>q.x===t.x&&q.y===t.y));
+  art=disabled?overlayArt.hackerOff:overlayArt.hacker;
+ }else if(overlayType==='virus'){
+  const neutralized=!!(state&&state.sim&&state.sim.traces&&state.sim.traces.some(q=>q.x===t.x&&q.y===t.y&&!q.infected));
+  art=neutralized?overlayArt.virusOff:overlayArt.virus;
+ }
+ if(art&&art.complete&&art.naturalWidth>0){
+  ctx.save();
+  const d=s*.86;
+  ctx.shadowColor=overlayType==='antivirus'?'#48ff9a':overlayType==='hacker'?(art===overlayArt.hacker?'#ff315b':'#43aaff'):(art===overlayArt.virus?'#ff315b':'#43aaff');
+  ctx.shadowBlur=s*.055;
+  ctx.drawImage(art,c.x-d/2,c.y-d/2,d,d);
+  ctx.restore();
+  return;
+ }
+ // Keep the original vector artwork as a safe fallback while PNG assets load or if a file is unavailable.
  ctx.save();
  ctx.translate(c.x,c.y);
- // Dark glass medallion separates the collectible/hacker symbol from the cable below.
  ctx.fillStyle='rgba(3,10,23,.96)';
  ctx.beginPath();ctx.arc(0,0,s*.285,0,Math.PI*2);ctx.fill();
  ctx.strokeStyle='rgba(74,163,240,.5)';ctx.lineWidth=Math.max(1,s*.012);
  ctx.beginPath();ctx.arc(0,0,s*.285,0,Math.PI*2);ctx.stroke();
- if(overlayType==='virus'){
-  // A red spiked virus orb, intentionally distinct from the magenta Hacker symbol.
-  drawVirusOverlay(s);
- }else if(overlayType==='antivirus'){
-  drawAntivirusOverlay(s);
- }else if(overlayType==='key'){
-  // Gold key: unmistakable round bow, long shaft and two teeth.
+ if(overlayType==='virus'){drawVirusOverlay(s);}
+ else if(overlayType==='antivirus'){drawAntivirusOverlay(s);}
+ else if(overlayType==='key'){
   const gold='#ffb02e',shine='#fff1cf';
   ctx.lineCap='round';ctx.lineJoin='round';
   ctx.strokeStyle=gold;ctx.globalAlpha=.16;ctx.lineWidth=s*.105;
@@ -141,7 +155,6 @@ function drawOverlay(t,l){
   ctx.strokeStyle=shine;ctx.globalAlpha=.9;ctx.lineWidth=Math.max(1,s*.011);
   ctx.beginPath();ctx.arc(-s*.075,-s*.035,s*.105,0,Math.PI*2);ctx.moveTo(s*.025,-s*.035);ctx.lineTo(s*.19,-s*.035);ctx.lineTo(s*.19,s*.055);ctx.moveTo(s*.125,-s*.035);ctx.lineTo(s*.125,s*.035);ctx.stroke();
  }else{
-  // Hacker: a magenta hexagonal cyber-mask with a clear code/intrusion mark.
   const red='#ff2d6f',pale='#ffd9e6';
   ctx.lineJoin='round';ctx.lineCap='round';
   ctx.beginPath();for(let i=0;i<6;i++){const a=-Math.PI/2+i*Math.PI/3,x=Math.cos(a)*s*.19,y=Math.sin(a)*s*.19;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.closePath();
@@ -149,7 +162,6 @@ function drawOverlay(t,l){
   ctx.strokeStyle=red;ctx.globalAlpha=.15;ctx.lineWidth=s*.095;ctx.stroke();
   ctx.globalAlpha=.3;ctx.lineWidth=s*.055;ctx.stroke();
   ctx.globalAlpha=1;ctx.lineWidth=Math.max(2,s*.027);ctx.stroke();
-  // Terminal brackets and a central attack bolt make it read as a hacker, not a face.
   ctx.beginPath();ctx.moveTo(-s*.105,-s*.065);ctx.lineTo(-s*.155,0);ctx.lineTo(-s*.105,s*.065);
   ctx.moveTo(s*.105,-s*.065);ctx.lineTo(s*.155,0);ctx.lineTo(s*.105,s*.065);
   ctx.moveTo(s*.025,-s*.105);ctx.lineTo(-s*.025,-s*.005);ctx.lineTo(s*.025,-s*.005);ctx.lineTo(-s*.025,s*.105);
@@ -291,7 +303,7 @@ function render(state,now){if(!canvas)return;const level=state.level,l=ensureLay
   if(t.t==='portal')drawPortal(t,l,now,state,level);
   const overlay=t.over||t.overlay,overlayType=typeof overlay==='string'?overlay:overlay&&overlay.type;
   if(t.t==='gate')drawSwitchGate(t,l,now,state);
-  if(overlayType==='key'||overlayType==='hacker'||overlayType==='virus'||overlayType==='antivirus')drawOverlay(t,l);
+  if(overlayType==='key'||overlayType==='hacker'||overlayType==='virus'||overlayType==='antivirus')drawOverlay(t,l,state);
   if(state.debug&&(t.t==='straight'||t.t==='corner'||t.t==='tee'||t.t==='stub'))drawDebugSol(t,l);
   drawCellNumber(t,l,level.cols);
  }
