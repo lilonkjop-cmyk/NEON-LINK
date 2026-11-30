@@ -520,7 +520,7 @@ function drawPulses(state,l,now){
  const tiles=new Map(state.level.tiles.map(t=>[t.x+','+t.y,t]));
  const elapsed=Math.max(0,(now-(state.levelPulseStartedAt||now))/1000);
  const speed=state.phase==='win'?Math.max(1, (sim.maxDistance||1)/.85):1.15;
- const spacing=2.25,travel=elapsed*speed;
+ const spacing=2.25,travel=elapsed*speed,keyColors=['#ffc45b','#55dfff','#c58cff','#ff789d','#8dff8a'];
  for(const tr of sim.traces){
   const tile=tiles.get(tr.x+','+tr.y);if(!tile||tile.t==='switch'||tile.t==='target')continue;
   const length=Math.max(.001,tr.length||0);
@@ -529,12 +529,26 @@ function drawPulses(state,l,now){
   const p=pos/length;
   const from=tr.from<0?{x:0,y:0}:dirPoint(tr.from,l.tile*.5);
   const to=tr.to<0?{x:0,y:0}:dirPoint(tr.to,l.tile*.5);
-  const point=tracePoint(tile,from,to,p,l.tile*.5);
-  const c=center(tile,l);
+  const point=tracePoint(tile,from,to,p,l.tile*.5),x=center(tile,l).x+point.x,y=center(tile,l).y+point.y;
+  const infected=!!tr.infected,keys=(tr.keys||0)>>>0,core=infected?'#ff405f':'#19d3ff';
   ctx.save();
-  ctx.fillStyle='#19d3ff';ctx.globalAlpha=.18;ctx.beginPath();ctx.arc(c.x+point.x,c.y+point.y,9,0,Math.PI*2);ctx.fill();
-  ctx.globalAlpha=.42;ctx.beginPath();ctx.arc(c.x+point.x,c.y+point.y,6,0,Math.PI*2);ctx.fill();
-  ctx.globalAlpha=1;ctx.fillStyle='#eaffff';ctx.beginPath();ctx.arc(c.x+point.x,c.y+point.y,3.4,0,Math.PI*2);ctx.fill();
+  // Signal state is carried by the core; key ownership is shown independently by tiny orbit markers.
+  ctx.fillStyle=core;ctx.globalAlpha=.18;ctx.beginPath();ctx.arc(x,y,9,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=.42;ctx.beginPath();ctx.arc(x,y,6,0,Math.PI*2);ctx.fill();
+  if(keys){
+   const count=Math.min(5,keyColors.length),active=[];
+   for(let bit=0;bit<count;bit++)if(keys&(1<<bit))active.push(bit);
+   if(active.length){
+    ctx.globalAlpha=.95;ctx.strokeStyle='#ffd16a';ctx.lineWidth=1.35;
+    ctx.beginPath();ctx.arc(x,y,7.4,0,Math.PI*2);ctx.stroke();
+    for(let i=0;i<active.length;i++){
+     const a=-Math.PI/2+i*Math.PI*2/active.length;
+     ctx.fillStyle=keyColors[active[i]];ctx.beginPath();ctx.arc(x+Math.cos(a)*7.4,y+Math.sin(a)*7.4,2.15,0,Math.PI*2);ctx.fill();
+    }
+   }
+  }
+  ctx.globalAlpha=1;ctx.fillStyle=infected?'#fff0f2':'#eaffff';
+  ctx.beginPath();ctx.arc(x,y,3.4,0,Math.PI*2);ctx.fill();
   ctx.restore();
  }
 }
