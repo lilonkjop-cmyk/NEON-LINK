@@ -120,6 +120,43 @@ function drawVirusOverlay(size){
  ctx.globalAlpha=.65;ctx.fillStyle='#ffe1d8';ctx.beginPath();ctx.ellipse(-size*.045,-size*.065,size*.035,size*.018,-.5,0,Math.PI*2);ctx.fill();
  ctx.restore();
 }
+const overlaySprites=new Map(),overlayGlows=new Map();
+// PERF: shadowBlur is very expensive when applied to drawImage every frame. The neon halo of
+// virus/hacker/antivirus is baked ONCE per (type,state,size,dpr) into a cached canvas and then blitted.
+function overlaySprite(type,disabled,art,s,d){
+ const dpr=(ctx.getTransform&&ctx.getTransform().a)||1,key=type+(disabled?'-off|':'|')+Math.round(s)+'|'+dpr;
+ let e=overlaySprites.get(key);if(e)return e;
+ if(overlaySprites.size>24)overlaySprites.clear();
+ const glow=type==='antivirus'?'#35ff83':type==='hacker'?(disabled?'#278dff':'#ff315b'):(disabled?'#43aaff':'#ff315b');
+ const halo=type==='virus'?.46:type==='hacker'?.38:.42;
+ const half=Math.ceil(d*.58+s*halo*1.1);
+ const cv=document.createElement('canvas');cv.width=cv.height=Math.ceil(half*2*dpr);
+ const g=cv.getContext('2d');g.scale(dpr,dpr);g.translate(half,half);g.shadowColor=glow;
+ g.globalAlpha=.82;g.shadowBlur=s*halo;g.drawImage(art,-d*.58,-d*.58,d*1.16,d*1.16);
+ g.globalAlpha=.72;g.shadowBlur=s*halo*.62;g.drawImage(art,-d*.55,-d*.55,d*1.10,d*1.10);
+ if(type==='antivirus'){
+  g.globalAlpha=1;g.shadowBlur=d*.24;g.fillStyle='#35ff83';
+  const arm=d*.245,th=d*.105;
+  g.beginPath();
+  g.moveTo(-th/2,-arm/2);g.lineTo(th/2,-arm/2);g.lineTo(th/2,-th/2);g.lineTo(arm/2,-th/2);
+  g.lineTo(arm/2,th/2);g.lineTo(th/2,th/2);g.lineTo(th/2,arm/2);g.lineTo(-th/2,arm/2);
+  g.lineTo(-th/2,th/2);g.lineTo(-arm/2,th/2);g.lineTo(-arm/2,-th/2);g.lineTo(-th/2,-th/2);
+  g.closePath();g.fill();
+ }
+ e={cv,half};overlaySprites.set(key,e);return e;
+}
+// Soft red glow disc for the living virus pulse (replaces per-frame shadowBlur + 'screen' compositing).
+function overlayGlow(d,color){
+ const dpr=(ctx.getTransform&&ctx.getTransform().a)||1,key=color+'|'+Math.round(d)+'|'+dpr;
+ let e=overlayGlows.get(key);if(e)return e;
+ if(overlayGlows.size>24)overlayGlows.clear();
+ const r=d*.37*1.35,half=Math.ceil(r);
+ const cv=document.createElement('canvas');cv.width=cv.height=Math.ceil(half*2*dpr);
+ const g=cv.getContext('2d');g.scale(dpr,dpr);g.translate(half,half);
+ const gr=g.createRadialGradient(0,0,0,0,0,r);gr.addColorStop(0,color);gr.addColorStop(.55,color.replace('1)','.45)'));gr.addColorStop(1,color.replace('1)','0)'));
+ g.fillStyle=gr;g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.fill();
+ e={cv,half};overlayGlows.set(key,e);return e;
+}
 function drawOverlay(t,l,state,now){
  const overlay=t.over||t.overlay,overlayType=typeof overlay==='string'?overlay:overlay&&overlay.type;
  const c=center(t,l),s=l.tile;
@@ -132,21 +169,13 @@ function drawOverlay(t,l,state,now){
   const neutralized=!!(state&&state.sim&&state.sim.traces&&state.sim.traces.some(q=>q.x===t.x&&q.y===t.y&&!q.infected));
   art=neutralized?overlayArt.virusOff:overlayArt.virus;
  }
- if(art&&art.width>0){
-  ctx.save();
+if(art&&art.width>0){
   const d=s*((overlayType==='hacker'||overlayType==='antivirus')?.9:.86);
   const disabled=overlayType==='hacker'?art===overlayArt.hackerOff:overlayType==='virus'?art===overlayArt.virusOff:false;
-  const glow=overlayType==='antivirus'?'#35ff83':overlayType==='hacker'?(disabled?'#278dff':'#ff315b'):(disabled?'#43aaff':'#ff315b');
-  ctx.shadowColor=glow;
-  // Strong multi-pass neon halo: the source PNGs have soft/low-opacity edges,
-  // so one faint shadow pass made the overlays almost disappear.
-  const halo=overlayType==='virus'?.46:overlayType==='hacker'?.38:.42;
-  ctx.globalAlpha=.82;ctx.shadowBlur=s*halo;
-  ctx.drawImage(art,c.x-d*.58,c.y-d*.58,d*1.16,d*1.16);
-  ctx.globalAlpha=.72;ctx.shadowBlur=s*halo*.62;
-  ctx.drawImage(art,c.x-d*.55,c.y-d*.55,d*1.10,d*1.10);
-  ctx.globalAlpha=1;ctx.shadowBlur=overlayType==='virus'?s*.30:overlayType==='hacker'?s*.26:s*.28;
-  // A slightly enlarged underlay thickens the original artwork without recoloring it.
+  const sp=overlaySprite(overlayType,disabled,art,s,d);
+  ctx.save();
+  ctx.shadowBlur=0;ctx.shadowColor='transparent';
+  ctx.drawImage(sp.cv,c.x-sp.half,c.y-sp.half,sp.half*2,sp.half*2);
   if(overlayType==='hacker'){
    // Lightweight digital accents: simple strokes only, no blur or compositing.
    ctx.save();
@@ -180,51 +209,39 @@ function drawOverlay(t,l,state,now){
     ctx.beginPath();ctx.arc(c.x,c.y,d*.43,0,Math.PI*2);ctx.stroke();
     ctx.setLineDash([]);ctx.restore();
    }else{
-   // Slow breathing neon pulse; occasional rectangular digital signal corruption.
-   const pulse=.5+.5*Math.sin((now||0)/1150);
-   ctx.save();ctx.globalCompositeOperation='screen';
-   ctx.globalAlpha=.12+.16*pulse;ctx.fillStyle=disabled?'#4caaff':'#ff234f';
-   ctx.shadowColor=disabled?'#43aaff':'#ff174b';ctx.shadowBlur=d*.24;
-   ctx.beginPath();ctx.arc(c.x,c.y,d*.37,0,Math.PI*2);ctx.fill();
-   const tick=Math.floor((now||0)/170),phase=((now||0)%1700)/1700;
-   for(let k=0;k<4;k++){
-    const seed=(tick*17+k*29+Math.floor(t.x*7+t.y*13))%97;
-    if(seed%3===0)continue;
-    const bx=c.x-d*.48+((seed*37)%83)/83*d*.96;
-    const by=c.y-d*.43+((seed*19)%79)/79*d*.86;
-    const bw=d*(.10+((seed*11)%17)/100),bh=d*(.018+((seed*7)%5)/180);
-    ctx.globalAlpha=(.18+.38*(.5+.5*Math.sin((now||0)/230+k*2)))*(phase<.26?1:.42);
-    ctx.fillStyle=(k%2===0?'#ff365f':'#ff9aaa');
-    ctx.fillRect(bx,by,bw,bh);
-    if(k===1){ctx.globalAlpha*=.7;ctx.fillRect(bx-d*.035,by+bh+d*.012,bw*.72,bh*.7);}
-   }
-   // Rare, slow eye blink: a brief red neon flare about once every 7 seconds.
-   const blinkPhase=((now||0)%7200)/7200;
-   const blink=blinkPhase>.91&&blinkPhase<.955?Math.sin(Math.PI*(blinkPhase-.91)/.045):0;
-   if(blink>0){
-    ctx.globalAlpha=.65*blink;ctx.fillStyle='#fff0f3';
-    ctx.shadowColor='#ff174b';ctx.shadowBlur=d*.22;
-    for(const ex of [-1,1]){
-     ctx.beginPath();ctx.ellipse(c.x+ex*d*.105,c.y-d*.055,d*.038,d*.019,ex*-.12,0,Math.PI*2);ctx.fill();
+    // Slow breathing neon pulse (cached glow sprite) + occasional rectangular signal corruption (plain fillRect).
+    const pulse=.5+.5*Math.sin((now||0)/1150);
+    ctx.save();
+    const gl=overlayGlow(d,'rgba(255,35,79,1)');
+    ctx.globalAlpha=.30+.34*pulse;
+    ctx.drawImage(gl.cv,c.x-gl.half,c.y-gl.half,gl.half*2,gl.half*2);
+    const tick=Math.floor((now||0)/170),phase=((now||0)%1700)/1700;
+    for(let k=0;k<4;k++){
+     const seed=(tick*17+k*29+Math.floor(t.x*7+t.y*13))%97;
+     if(seed%3===0)continue;
+     const bx=c.x-d*.48+((seed*37)%83)/83*d*.96;
+     const by=c.y-d*.43+((seed*19)%79)/79*d*.86;
+     const bw=d*(.10+((seed*11)%17)/100),bh=d*(.018+((seed*7)%5)/180);
+     ctx.globalAlpha=(.18+.38*(.5+.5*Math.sin((now||0)/230+k*2)))*(phase<.26?1:.42);
+     ctx.fillStyle=(k%2===0?'#ff365f':'#ff9aaa');
+     ctx.fillRect(bx,by,bw,bh);
+     if(k===1){ctx.globalAlpha*=.7;ctx.fillRect(bx-d*.035,by+bh+d*.012,bw*.72,bh*.7);}
     }
+    // Rare, slow eye blink: a brief neon flare about once every 7 seconds (no shadowBlur).
+    const blinkPhase=((now||0)%7200)/7200;
+    const blink=blinkPhase>.91&&blinkPhase<.955?Math.sin(Math.PI*(blinkPhase-.91)/.045):0;
+    if(blink>0){
+     for(const ex of [-1,1]){
+      ctx.fillStyle='#ff174b';ctx.globalAlpha=.30*blink;
+      ctx.beginPath();ctx.ellipse(c.x+ex*d*.105,c.y-d*.055,d*.06,d*.034,ex*-.12,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#fff0f3';ctx.globalAlpha=.65*blink;
+      ctx.beginPath();ctx.ellipse(c.x+ex*d*.105,c.y-d*.055,d*.038,d*.019,ex*-.12,0,Math.PI*2);ctx.fill();
+     }
+    }
+    // Fine horizontal scan fragment gives the red aura a corrupted-screen feel.
+    ctx.globalAlpha=.16+.10*pulse;ctx.fillStyle='#ff4568';ctx.fillRect(c.x-d*.42,c.y+d*.29,d*.84,Math.max(1,d*.009));
+    ctx.restore();
    }
-   // Fine horizontal scan fragments give the red aura a corrupted-screen feel.
-   ctx.globalAlpha=.16+.10*pulse;ctx.fillStyle='#ff4568';ctx.fillRect(c.x-d*.42,c.y+d*.29,d*.84,Math.max(1,d*.009));
-   ctx.restore();
-   }
-  }
-  if(overlayType==='antivirus'){
-   // Fill the complete plus-shaped cross area, not just a thin green stroke.
-   ctx.shadowColor='#35ff83';ctx.shadowBlur=d*.24;ctx.fillStyle='#35ff83';
-   const arm=d*.245,thick=d*.105;
-   ctx.beginPath();
-   ctx.moveTo(c.x-thick/2,c.y-arm/2);ctx.lineTo(c.x+thick/2,c.y-arm/2);
-   ctx.lineTo(c.x+thick/2,c.y-thick/2);ctx.lineTo(c.x+arm/2,c.y-thick/2);
-   ctx.lineTo(c.x+arm/2,c.y+thick/2);ctx.lineTo(c.x+thick/2,c.y+thick/2);
-   ctx.lineTo(c.x+thick/2,c.y+arm/2);ctx.lineTo(c.x-thick/2,c.y+arm/2);
-   ctx.lineTo(c.x-thick/2,c.y+thick/2);ctx.lineTo(c.x-arm/2,c.y+thick/2);
-   ctx.lineTo(c.x-arm/2,c.y-thick/2);ctx.lineTo(c.x-thick/2,c.y-thick/2);
-   ctx.closePath();ctx.fill();
   }
   ctx.restore();
   return;
