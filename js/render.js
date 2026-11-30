@@ -365,35 +365,50 @@ function targetGlitching(state,t){
  return Array.isArray(state.sim.rejectedTargets)&&state.sim.rejectedTargets.some(r=>r.x===t.x&&r.y===t.y);
 }
 function drawRouterGlitch(x,y,size,now){
- // Infection travels along the Router's own casing instead of flashing a separate badge.
- const pulse=.72+.28*Math.sin(now/430);
- const left=x+size*.105,top=y+size*.485,w=size*.79,h=size*.235,r=size*.055;
- ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
+ // Exact Router silhouette from neon_icons.svg (#rt), mapped to the 280x280 target-icon crop.
+ const k=size/280,pulse=.76+.24*Math.sin(now/420);
+ ctx.save();ctx.translate(x,y);ctx.scale(k,k);
+ ctx.lineCap='round';ctx.lineJoin='round';
 
- // A restrained red seam follows the physical front panel of the Router.
- ctx.globalAlpha=.38+.2*pulse;ctx.strokeStyle='#ff244f';ctx.lineWidth=Math.max(1.5,size*.018);
- ctx.beginPath();ctx.roundRect(left,top,w,h,r);ctx.stroke();
+ // Draw the original casing path: antenna stems and rounded front housing.
+ const casing=()=>{
+  ctx.beginPath();
+  ctx.moveTo(72,148);ctx.lineTo(68,76);
+  ctx.moveTo(208,148);ctx.lineTo(212,76);
+  ctx.roundRect(56,148,168,64,16);
+ };
 
- // A short travelling fault current runs around the casing edge.
- ctx.globalAlpha=.9;ctx.strokeStyle='#ff315b';ctx.lineWidth=Math.max(2,size*.027);
- ctx.shadowColor='#ff174b';ctx.shadowBlur=Math.min(7,size*.075);
- ctx.setLineDash([size*.075,size*.105]);ctx.lineDashOffset=-(now/34)%(size*.18);
- ctx.beginPath();ctx.roundRect(left,top,w,h,r);ctx.stroke();
- ctx.setLineDash([]);ctx.shadowBlur=0;
+ // Soft red underglow, followed by a precise neon trace on the Router itself.
+ ctx.globalAlpha=.24+.12*pulse;ctx.strokeStyle='#ff174b';ctx.lineWidth=11;
+ ctx.shadowColor='#ff174b';ctx.shadowBlur=13;
+ casing();ctx.stroke();
+ ctx.globalAlpha=.9;ctx.lineWidth=3.2;ctx.shadowBlur=4;
+ casing();ctx.strokeStyle='#ff315b';ctx.stroke();
+ ctx.globalAlpha=.88;ctx.lineWidth=1.15;ctx.shadowBlur=0;
+ casing();ctx.strokeStyle='#ffe0e8';ctx.stroke();
 
- // The three status LEDs stutter in sequence, as if the Router is shorting.
- const ledY=y+size*.605,ledXs=[x+size*.31,x+size*.445,x+size*.58],active=Math.floor(now/230)%3;
- for(let i=0;i<3;i++){
-  ctx.globalAlpha=i===active?.95:.28;ctx.fillStyle='#ff315b';
-  ctx.shadowColor='#ff174b';ctx.shadowBlur=i===active?Math.min(6,size*.065):0;
-  ctx.beginPath();ctx.arc(ledXs[i],ledY,Math.max(1.6,size*.022),0,Math.PI*2);ctx.fill();
+ // Travelling electrical current follows the same casing path, not a surrounding circle.
+ ctx.globalAlpha=.96;ctx.strokeStyle='#ff8298';ctx.lineWidth=2.8;
+ ctx.shadowColor='#ff174b';ctx.shadowBlur=7;
+ ctx.setLineDash([13,19]);ctx.lineDashOffset=-(now/32)%32;
+ casing();ctx.stroke();ctx.setLineDash([]);ctx.shadowBlur=0;
+
+ // Two router status bars on the front panel flicker in sequence.
+ const active=Math.floor(now/260)%2;
+ for(let i=0;i<2;i++){
+  const bx=164+i*28,by=176;
+  ctx.globalAlpha=i===active?.98:.3;
+  ctx.fillStyle='#ff315b';ctx.shadowColor='#ff174b';
+  ctx.shadowBlur=i===active?6:0;
+  ctx.beginPath();ctx.roundRect(bx,by,20,8,3);ctx.fill();
  }
  ctx.shadowBlur=0;
 
- // Brief red interference flickers across the Wi-Fi arcs, without hiding them.
- if(Math.floor(now/170)%5===0){
-  ctx.globalAlpha=.72;ctx.strokeStyle='#ff4a69';ctx.lineWidth=Math.max(1,size*.012);
-  ctx.beginPath();ctx.moveTo(x+size*.39,y+size*.285);ctx.lineTo(x+size*.47,y+size*.305);ctx.stroke();
+ // Small interference spark at the antenna tips, pulsing independently.
+ const tipAlpha=.35+.65*(.5+.5*Math.sin(now/150));
+ ctx.globalAlpha=tipAlpha;ctx.fillStyle='#ff4969';
+ for(const tx of [72,208]){
+  ctx.beginPath();ctx.arc(tx,76,2.8,0,Math.PI*2);ctx.fill();
  }
  ctx.restore();
 }
