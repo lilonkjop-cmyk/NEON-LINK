@@ -371,7 +371,7 @@ function routerInputConnected(t,side,tilesByCoord){
 }
 function drawRouterInputArrow(t,l,now,tilesByCoord){
  // Only the user-confirmed solved-route input side(s) are shown.
- const sides=Array.isArray(t.hintInputs)?t.hintInputs:[];
+ const sides=Array.isArray(t.hintInputs)?t.hintInputs:NL_SIM.openings(t);
  if(!sides.length)return;
  const c=center(t,l),s=l.tile;
  const pulse=.78+.22*Math.sin(now/190);
