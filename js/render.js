@@ -361,41 +361,41 @@ function drawEndpointIcon(t,x,y,size,won){
   const c=center(t,{x,y,tile:size});drawNode(t,{x,y,tile:size},won);
  }
 }
-function routerInputConnected(t,tilesByCoord){
- const side=NL_SIM.openings(t)[0];
- if(side===undefined)return true;
+function routerInputConnected(t,side,tilesByCoord){
  const nx=t.x+NL_SIM.DX[side],ny=t.y+NL_SIM.DY[side];
  const neighbor=tilesByCoord.get(nx+','+ny);
  if(!neighbor)return false;
- // A closed Gate still has a visible cable: test its physical cable shape,
- // not its current signal-blocking state.
+ // A closed Gate still has a physical cable. Its signal state must not hide the arrow.
  const physical=neighbor.t==='gate'?{...neighbor,open:true}:neighbor;
  return NL_SIM.openings(physical).includes((side+2)%4);
 }
 function drawRouterInputArrow(t,l,now,tilesByCoord){
- if(routerInputConnected(t,tilesByCoord))return;
- const side=NL_SIM.openings(t)[0];
- if(side===undefined)return;
+ // A Router may accept signal from several sides. Draw and evaluate every port independently.
+ const sides=NL_SIM.openings(t);
+ if(!sides.length)return;
  const c=center(t,l),s=l.tile;
  const pulse=.78+.22*Math.sin(now/190);
- ctx.save();
- ctx.translate(c.x,c.y);
- ctx.rotate(side*Math.PI/2);
- ctx.globalAlpha=pulse;
- ctx.lineCap='round';ctx.lineJoin='round';
- // Animated dashed stem, positioned just inside the Router's input edge.
- const dash=Math.max(3,s*.055),gap=Math.max(2.5,s*.04);
- ctx.setLineDash([dash,gap]);
- ctx.lineDashOffset=-(now/95)%(dash+gap);
- ctx.strokeStyle='#55ff9a';ctx.lineWidth=Math.max(3,s*.055);
- ctx.shadowColor='#28ff85';ctx.shadowBlur=s*.17;
- ctx.beginPath();ctx.moveTo(0,-s*.44);ctx.lineTo(0,-s*.235);ctx.stroke();
- ctx.setLineDash([]);
- // A bolder inward arrow makes the required Router input side unmistakable.
- ctx.beginPath();ctx.moveTo(-s*.115,-s*.325);ctx.lineTo(0,-s*.205);ctx.lineTo(s*.115,-s*.325);ctx.stroke();
- ctx.shadowBlur=0;ctx.strokeStyle='#eafff1';ctx.lineWidth=Math.max(1.5,s*.016);
- ctx.beginPath();ctx.moveTo(-s*.06,-s*.31);ctx.lineTo(0,-s*.245);ctx.lineTo(s*.06,-s*.31);ctx.stroke();
- ctx.restore();
+ for(const side of sides){
+  if(routerInputConnected(t,side,tilesByCoord))continue;
+  ctx.save();
+  ctx.translate(c.x,c.y);
+  ctx.rotate(side*Math.PI/2);
+  ctx.globalAlpha=pulse;
+  ctx.lineCap='round';ctx.lineJoin='round';
+  // Animated dashed stem, positioned just inside this Router input edge.
+  const dash=Math.max(3,s*.055),gap=Math.max(2.5,s*.04);
+  ctx.setLineDash([dash,gap]);
+  ctx.lineDashOffset=-(now/95)%(dash+gap);
+  ctx.strokeStyle='#55ff9a';ctx.lineWidth=Math.max(3,s*.055);
+  ctx.shadowColor='#28ff85';ctx.shadowBlur=s*.17;
+  ctx.beginPath();ctx.moveTo(0,-s*.44);ctx.lineTo(0,-s*.235);ctx.stroke();
+  ctx.setLineDash([]);
+  // Inward arrowhead points from the accepted side toward the Router centre.
+  ctx.beginPath();ctx.moveTo(-s*.115,-s*.325);ctx.lineTo(0,-s*.205);ctx.lineTo(s*.115,-s*.325);ctx.stroke();
+  ctx.shadowBlur=0;ctx.strokeStyle='#eafff1';ctx.lineWidth=Math.max(1.5,s*.016);
+  ctx.beginPath();ctx.moveTo(-s*.06,-s*.31);ctx.lineTo(0,-s*.245);ctx.lineTo(s*.06,-s*.31);ctx.stroke();
+  ctx.restore();
+ }
 }
 function targetGlitching(state,t){
  if(!state.sim)return false;
