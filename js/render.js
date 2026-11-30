@@ -151,67 +151,37 @@ function drawOverlay(t,l,state,now){
   }
   ctx.drawImage(art,c.x-d/2,c.y-d/2,d,d);
   if(overlayType==='hacker'){
-   // A controlled stream of digital activity: red while active, calm blue after shutdown.
-   const pulse=.5+.5*Math.sin((now||0)/(disabled?1900:1050));
-   const color=disabled?'#278dff':'#ff315b';
-   ctx.save();ctx.globalCompositeOperation='screen';
-   // Soft halo around the computer, stronger while the hacker is active.
-   ctx.globalAlpha=disabled?.10:.13+.12*pulse;ctx.fillStyle=color;
-   ctx.shadowColor=color;ctx.shadowBlur=d*.25;
-   ctx.beginPath();ctx.arc(c.x,c.y,d*.39,0,Math.PI*2);ctx.fill();
-   // Short circuit-like traces travel around the perimeter, never across the artwork.
-   const count=disabled?2:5,phase=(now||0)/(disabled?2600:850);
-   ctx.lineCap='round';ctx.lineWidth=Math.max(1,d*.012);
-   for(let k=0;k<count;k++){
-    const a=phase+k*Math.PI*2/count,rx=d*.43,ry=d*.39;
-    const x1=c.x+Math.cos(a)*rx,y1=c.y+Math.sin(a)*ry;
-    const x2=c.x+Math.cos(a+.19)*rx,y2=c.y+Math.sin(a+.19)*ry;
-    ctx.globalAlpha=disabled?.22:.35+.25*(.5+.5*Math.sin(phase*2+k));
-    ctx.strokeStyle=color;ctx.shadowBlur=d*.12;
-    ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
-    if(!disabled&&k%2===0){
-     ctx.globalAlpha=.5;ctx.fillStyle='#ffdce5';
-     ctx.fillRect(x1-d*.012,y1-d*.012,d*.024,d*.024);
-    }
-   }
-   // A subtle horizontal scan passes over the screen/case.
-   const scan=((now||0)%(disabled?4200:2300))/(disabled?4200:2300);
-   ctx.globalAlpha=disabled?.10:.20;
-   ctx.fillStyle=disabled?'#8acaff':'#ff7890';
-   ctx.fillRect(c.x-d*.29,c.y-d*.20+scan*d*.40,d*.58,Math.max(1,d*.012));
+   // Lightweight digital accents: simple strokes only, no blur or compositing.
+   ctx.save();
    if(!disabled){
-    // Brief code-like fragments flicker beside the device.
-    const beat=Math.floor((now||0)/390);
+    const phase=(now||0)/1100;
+    ctx.lineWidth=Math.max(1,d*.012);ctx.lineCap='round';
     for(let k=0;k<3;k++){
-     const seed=(beat*13+k*31+t.x*7+t.y*11)%53;
-     const px=c.x-d*.43+((seed*17)%19)/19*d*.12;
-     const py=c.y-d*.28+((seed*23)%29)/29*d*.56;
-     ctx.globalAlpha=.25+.35*(.5+.5*Math.sin((now||0)/150+k*2));
-     ctx.fillStyle=k===1?'#ffdce5':'#ff5477';
-     ctx.fillRect(px,py,d*(.035+(seed%4)*.009),Math.max(1,d*.012));
+     const a=phase+k*Math.PI*2/3;
+     const x1=c.x+Math.cos(a)*d*.43,y1=c.y+Math.sin(a)*d*.40;
+     const x2=c.x+Math.cos(a+.16)*d*.43,y2=c.y+Math.sin(a+.16)*d*.40;
+     ctx.globalAlpha=.35+.2*(.5+.5*Math.sin(phase*2+k));
+     ctx.strokeStyle='#ff5477';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
     }
+    const scan=((now||0)%2600)/2600;
+    ctx.globalAlpha=.18;ctx.fillStyle='#ff7890';
+    ctx.fillRect(c.x-d*.27,c.y-d*.18+scan*d*.36,d*.54,Math.max(1,d*.01));
+   }else{
+    const pulse=.5+.5*Math.sin((now||0)/1900);
+    ctx.globalAlpha=.12+.08*pulse;ctx.strokeStyle='#55aaff';
+    ctx.lineWidth=Math.max(1,d*.012);ctx.beginPath();ctx.arc(c.x,c.y,d*.42,0,Math.PI*2);ctx.stroke();
    }
    ctx.restore();
   }
   if(overlayType==='virus'){
    if(disabled){
-    // Neutralized virus: its chaotic red corruption is replaced by a contained blue field.
+    // Calm containment ring, drawn with simple strokes only.
     const pulse=.5+.5*Math.sin((now||0)/1750);
-    ctx.save();ctx.globalCompositeOperation='screen';
-    ctx.globalAlpha=.12+.10*pulse;ctx.fillStyle='#43aaff';
-    ctx.shadowColor='#43aaff';ctx.shadowBlur=d*.25;
-    ctx.beginPath();ctx.arc(c.x,c.y,d*.37,0,Math.PI*2);ctx.fill();
-    // A clean, slowly rotating containment ring and a few calm blue sparks.
-    ctx.globalAlpha=.38;ctx.strokeStyle='#73caff';ctx.lineWidth=Math.max(1,d*.012);
-    ctx.setLineDash([d*.045,d*.055]);ctx.lineDashOffset=-(now||0)/95;
-    ctx.beginPath();ctx.arc(c.x,c.y,d*.43,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
-    for(let k=0;k<4;k++){
-     const a=(now||0)/2100+k*Math.PI/2;
-     const px=c.x+Math.cos(a)*d*.32,py=c.y+Math.sin(a)*d*.32;
-     ctx.globalAlpha=.25+.25*(.5+.5*Math.sin((now||0)/600+k));
-     ctx.fillStyle='#b8eaff';ctx.beginPath();ctx.arc(px,py,d*.018,0,Math.PI*2);ctx.fill();
-    }
-    ctx.restore();
+    ctx.save();ctx.globalAlpha=.22+.10*pulse;ctx.strokeStyle='#65bdff';
+    ctx.lineWidth=Math.max(1,d*.012);ctx.setLineDash([d*.045,d*.055]);
+    ctx.lineDashOffset=-(now||0)/150;
+    ctx.beginPath();ctx.arc(c.x,c.y,d*.43,0,Math.PI*2);ctx.stroke();
+    ctx.setLineDash([]);ctx.restore();
    }else{
    // Slow breathing neon pulse; occasional rectangular digital signal corruption.
    const pulse=.5+.5*Math.sin((now||0)/1150);
