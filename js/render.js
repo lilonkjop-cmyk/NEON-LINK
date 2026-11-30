@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 const C=NL_CONFIG.colors,renderScriptUrl=document.currentScript.src;
-let canvas,ctx,bg=null,bgWorld=-1,layout=null,layoutKey='';const rings=[];const iconSheet=new Image();iconSheet.src=new URL('../neon_icons.svg',document.currentScript.src).href;const tileSheet=new Image();tileSheet.src=new URL('../neon_tiles.svg',document.currentScript.src).href;const overlayArt={antivirus:null,hacker:null,hackerOff:null,virus:null,virusOff:null};let overlayLoadQueue=Promise.resolve();function loadOverlaySprite(key,path){overlayLoadQueue=overlayLoadQueue.then(()=>new Promise(resolve=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=512;c.height=512;const g=c.getContext('2d');g.drawImage(img,0,0,512,512);if(key==='hacker'){const frame=g.getImageData(0,0,512,512),px=frame.data;for(let y=0;y<512;y++){for(let x=0;x<512;x++){if(x>=145&&x<=395&&y>=292&&y<=480)continue;const i=(y*512+x)*4;if(px[i+3]===0)continue;const v=Math.max(px[i],px[i+1],px[i+2]);px[i]=Math.round(v*.08);px[i+1]=Math.round(v*.38);px[i+2]=v;}}g.putImageData(frame,0,0);}overlayArt[key]=c;img.onload=img.onerror=null;img.src='data:,';resolve();};img.onerror=()=>{img.onload=img.onerror=null;resolve();};img.src=new URL(path,renderScriptUrl).href;}));}loadOverlaySprite('antivirus','../generators/antivirus_transparent.png');loadOverlaySprite('hacker','../generators/hacker_final_transparent.png');loadOverlaySprite('hackerOff','../generators/hacker_off_transparent.png');loadOverlaySprite('virusOff','../generators/virus_dead_transparent.png');loadOverlaySprite('virus','../generators/virus_alive_transparent.png');
+let canvas,ctx,bg=null,bgWorld=-1,layout=null,layoutKey='';const rings=[];const iconSheet=new Image();iconSheet.src=new URL('../neon_icons.svg',document.currentScript.src).href;const tileSheet=new Image();tileSheet.src=new URL('../neon_tiles.svg',document.currentScript.src).href;const overlayArt={antivirus:null,hacker:null,hackerOff:null,virus:null,virusOff:null};let overlayLoadQueue=Promise.resolve();function loadOverlaySprite(key,path){overlayLoadQueue=overlayLoadQueue.then(()=>new Promise(resolve=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=512;c.height=512;const g=c.getContext('2d');g.drawImage(img,0,0,512,512);overlayArt[key]=c;img.onload=img.onerror=null;img.src='data:,';resolve();};img.onerror=()=>{img.onload=img.onerror=null;resolve();};img.src=new URL(path,renderScriptUrl).href;}));}loadOverlaySprite('antivirus','../generators/antivirus_transparent.png');loadOverlaySprite('hacker','../generators/hacker_final_transparent.png');loadOverlaySprite('hackerOff','../generators/hacker_off_transparent.png');loadOverlaySprite('virusOff','../generators/virus_dead_transparent.png');loadOverlaySprite('virus','../generators/virus_alive_transparent.png');
 function resize(){const d=Math.min(window.devicePixelRatio||1,NL_CONFIG.DPR_MAX),w=innerWidth,h=innerHeight;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);layout=null;layoutKey='';bg=null;bgWorld=-1;}
 function makeLayout(level){const w=innerWidth,h=innerHeight,compact=w>h&&h<700,margin=compact?8:36,top=compact?36:74,bottom=compact?2:36,maxTile=compact?160:118;const tile=Math.max(22,Math.min((w-margin*2)/level.cols,(h-top-bottom)/level.rows,maxTile));const gw=tile*level.cols,gh=tile*level.rows;return {w,h,tile,x:(w-gw)/2,y:top+(h-top-bottom-gh)/2,compact};}
 function background(level,l){const world=level.world||0;if(bg&&bg.width===l.w&&bg.height===l.h&&bgWorld===world)return bg;const b=document.createElement('canvas');b.width=Math.ceil(l.w);b.height=Math.ceil(l.h);const g=b.getContext('2d'),p=NL_CONFIG.palette[world%NL_CONFIG.palette.length];g.fillStyle=p.bg;g.fillRect(0,0,b.width,b.height);g.strokeStyle=p.line;g.lineWidth=1;
@@ -128,10 +128,24 @@ function drawOverlay(t,l,state){
  if(art&&art.width>0){
   ctx.save();
   const d=s*((overlayType==='hacker'||overlayType==='antivirus')?.9:.86);
-  ctx.shadowColor=overlayType==='antivirus'?'#48ff9a':overlayType==='hacker'?(art===overlayArt.hacker?'#278dff':'#43aaff'):(art===overlayArt.virus?'#ff315b':'#43aaff');
-  ctx.shadowBlur=s*(overlayType==='hacker'?.085:overlayType==='antivirus'?.09:.055);
+  const disabled=overlayType==='hacker'?art===overlayArt.hackerOff:overlayType==='virus'?art===overlayArt.virusOff:false;
+  const glow=overlayType==='antivirus'?'#35ff83':overlayType==='hacker'?(disabled?'#278dff':'#ff315b'):(disabled?'#43aaff':'#ff315b');
+  ctx.shadowColor=glow;
+  ctx.shadowBlur=overlayType==='virus'?s*.17:overlayType==='hacker'?s*.12: s*.11;
+  // A slightly enlarged underlay thickens the original artwork without recoloring it.
+  if(overlayType==='hacker'){
+   ctx.globalAlpha=.72;ctx.drawImage(art,c.x-d*.515,c.y-d*.515,d*1.03,d*1.03);ctx.globalAlpha=1;
+  }else if(overlayType==='virus'){
+   ctx.globalAlpha=.5;ctx.drawImage(art,c.x-d*.51,c.y-d*.51,d*1.02,d*1.02);ctx.globalAlpha=1;
+  }
   ctx.drawImage(art,c.x-d/2,c.y-d/2,d,d);
-  if(overlayType==='antivirus'){ctx.shadowColor='#35ff83';ctx.shadowBlur=d*.09;ctx.fillStyle='#35ff83';ctx.beginPath();ctx.arc(c.x,c.y,d*.023,0,Math.PI*2);ctx.fill();}
+  if(overlayType==='antivirus'){
+   // Repaint the medical cross itself green; keep the shield artwork untouched.
+   ctx.shadowColor='#35ff83';ctx.shadowBlur=d*.13;ctx.fillStyle='#35ff83';
+   const arm=d*.205,thick=d*.068;
+   ctx.beginPath();ctx.roundRect(c.x-thick/2,c.y-arm/2,thick,arm,thick*.22);ctx.fill();
+   ctx.beginPath();ctx.roundRect(c.x-arm/2,c.y-thick/2,arm,thick,thick*.22);ctx.fill();
+  }
   ctx.restore();
   return;
  }
