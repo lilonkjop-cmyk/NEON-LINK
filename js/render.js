@@ -370,32 +370,28 @@ function drawRouterGlitch(x,y,size,now){
  ctx.save();ctx.translate(x,y);ctx.scale(k,k);
  ctx.lineCap='round';ctx.lineJoin='round';
 
- // Falling hacker-style character streams across the FULL Router tile.
- // Individual digits and letters, with bright leading characters and long green trails.
+ // Matrix-style falling hacker code across the FULL Router tile.
+ // Larger glyphs and wider spacing make the digits/letters visibly readable at game scale.
  ctx.save();
  ctx.beginPath();ctx.rect(0,0,280,280);ctx.clip();
- ctx.fillStyle='rgba(0,8,14,.12)';ctx.fillRect(0,0,280,280);
- const matrixChars='01ABCDEFGHIJKLMNOPQRSTUVWXYZ#$%&<>[]{}';
+ ctx.fillStyle='rgba(0,8,14,.10)';ctx.fillRect(0,0,280,280);
+ const matrixChars='010101101001ABCDEFGHIJKLMNOPQRSTUVWXYZ#$%&<>[]{}';
  ctx.textAlign='center';ctx.textBaseline='middle';
- const columns=14,stepX=20,rowH=16;
+ const columns=10,rowH=25;
  for(let col=0;col<columns;col++){
-  const xx=10+col*20;
-  const speed=now/(105+(col%4)*24);
-  const offset=(speed+col*11.7)%310;
-  const length=12+(col%5);
+  const xx=14+col*28;
+  const offset=(now/(82+(col%4)*19)+col*29)%330;
+  const length=12+(col%4);
   for(let row=0;row<length;row++){
-   const yy=((offset+row*rowH)%330)-24;
-   const index=(Math.floor(now/260)+col*13+row*7+Math.floor(now/95))%matrixChars.length;
-   const ch=matrixChars[index];
-   const isHead=row===0;
-   const fade=Math.max(.12,1-row/length);
-   ctx.globalAlpha=isHead?.98:.22+fade*.48;
-   ctx.fillStyle=isHead?'#eafff4':(col%3===0?'#b7ff65':'#36ff91');
-   ctx.font=(isHead?'bold 15px':'13px')+' monospace';
+   const yy=((offset+row*rowH)%355)-30;
+   const index=(Math.floor(now/210)+col*17+row*9+Math.floor(now/78))%matrixChars.length;
+   const ch=matrixChars[index],head=row===0;
+   const fade=Math.max(.16,1-row/length);
+   ctx.globalAlpha=head?1:.38+fade*.42;
+   ctx.fillStyle=head?'#effff6':(col%4===0?'#d6ff55':col%3===0?'#48dfff':'#45ff9a');
+   ctx.font=(head?'bold 25px':'bold 23px')+' monospace';
    ctx.fillText(ch,xx,yy);
   }
-  // A faint vertical trace makes each stream read as continuous falling code.
-  ctx.globalAlpha=.12;ctx.fillStyle='#42ff9b';ctx.fillRect(xx-0.7,0,1.4,280);
  }
  ctx.restore();
 
