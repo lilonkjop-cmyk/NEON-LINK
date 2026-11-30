@@ -144,8 +144,72 @@ function drawOverlay(t,l,state,now){
   ctx.drawImage(art,c.x-d*.54,c.y-d*.54,d*1.08,d*1.08);
   ctx.globalAlpha=1;ctx.shadowBlur=overlayType==='virus'?s*.24:overlayType==='hacker'?s*.18:s*.22;
   // A slightly enlarged underlay thickens the original artwork without recoloring it.
-  // Performance-safe mode: no continuously animated Hacker or Virus overlays.
-  // Original artwork remains visible; the approved red-virus base art is untouched.
+  if(overlayType==='hacker'){
+   // Lightweight digital accents: simple strokes only, no blur or compositing.
+   ctx.save();
+   if(!disabled){
+    const phase=(now||0)/1100;
+    ctx.lineWidth=Math.max(1,d*.012);ctx.lineCap='round';
+    for(let k=0;k<3;k++){
+     const a=phase+k*Math.PI*2/3;
+     const x1=c.x+Math.cos(a)*d*.43,y1=c.y+Math.sin(a)*d*.40;
+     const x2=c.x+Math.cos(a+.16)*d*.43,y2=c.y+Math.sin(a+.16)*d*.40;
+     ctx.globalAlpha=.35+.2*(.5+.5*Math.sin(phase*2+k));
+     ctx.strokeStyle='#ff5477';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+    }
+    const scan=((now||0)%2600)/2600;
+    ctx.globalAlpha=.18;ctx.fillStyle='#ff7890';
+    ctx.fillRect(c.x-d*.27,c.y-d*.18+scan*d*.36,d*.54,Math.max(1,d*.01));
+   }else{
+    const pulse=.5+.5*Math.sin((now||0)/1900);
+    ctx.globalAlpha=.12+.08*pulse;ctx.strokeStyle='#55aaff';
+    ctx.lineWidth=Math.max(1,d*.012);ctx.beginPath();ctx.arc(c.x,c.y,d*.42,0,Math.PI*2);ctx.stroke();
+   }
+   ctx.restore();
+  }
+  if(overlayType==='virus'){
+   if(disabled){
+    // Calm containment ring, drawn with simple strokes only.
+    const pulse=.5+.5*Math.sin((now||0)/1750);
+    ctx.save();ctx.globalAlpha=.22+.10*pulse;ctx.strokeStyle='#65bdff';
+    ctx.lineWidth=Math.max(1,d*.012);ctx.setLineDash([d*.045,d*.055]);
+    ctx.lineDashOffset=-(now||0)/150;
+    ctx.beginPath();ctx.arc(c.x,c.y,d*.43,0,Math.PI*2);ctx.stroke();
+    ctx.setLineDash([]);ctx.restore();
+   }else{
+   // Slow breathing neon pulse; occasional rectangular digital signal corruption.
+   const pulse=.5+.5*Math.sin((now||0)/1150);
+   ctx.save();ctx.globalCompositeOperation='screen';
+   ctx.globalAlpha=.12+.16*pulse;ctx.fillStyle=disabled?'#4caaff':'#ff234f';
+   ctx.shadowColor=disabled?'#43aaff':'#ff174b';ctx.shadowBlur=d*.24;
+   ctx.beginPath();ctx.arc(c.x,c.y,d*.37,0,Math.PI*2);ctx.fill();
+   const tick=Math.floor((now||0)/170),phase=((now||0)%1700)/1700;
+   for(let k=0;k<4;k++){
+    const seed=(tick*17+k*29+Math.floor(t.x*7+t.y*13))%97;
+    if(seed%3===0)continue;
+    const bx=c.x-d*.48+((seed*37)%83)/83*d*.96;
+    const by=c.y-d*.43+((seed*19)%79)/79*d*.86;
+    const bw=d*(.10+((seed*11)%17)/100),bh=d*(.018+((seed*7)%5)/180);
+    ctx.globalAlpha=(.18+.38*(.5+.5*Math.sin((now||0)/230+k*2)))*(phase<.26?1:.42);
+    ctx.fillStyle=(k%2===0?'#ff365f':'#ff9aaa');
+    ctx.fillRect(bx,by,bw,bh);
+    if(k===1){ctx.globalAlpha*=.7;ctx.fillRect(bx-d*.035,by+bh+d*.012,bw*.72,bh*.7);}
+   }
+   // Rare, slow eye blink: a brief red neon flare about once every 7 seconds.
+   const blinkPhase=((now||0)%7200)/7200;
+   const blink=blinkPhase>.91&&blinkPhase<.955?Math.sin(Math.PI*(blinkPhase-.91)/.045):0;
+   if(blink>0){
+    ctx.globalAlpha=.65*blink;ctx.fillStyle='#fff0f3';
+    ctx.shadowColor='#ff174b';ctx.shadowBlur=d*.22;
+    for(const ex of [-1,1]){
+     ctx.beginPath();ctx.ellipse(c.x+ex*d*.105,c.y-d*.055,d*.038,d*.019,ex*-.12,0,Math.PI*2);ctx.fill();
+    }
+   }
+   // Fine horizontal scan fragments give the red aura a corrupted-screen feel.
+   ctx.globalAlpha=.16+.10*pulse;ctx.fillStyle='#ff4568';ctx.fillRect(c.x-d*.42,c.y+d*.29,d*.84,Math.max(1,d*.009));
+   ctx.restore();
+   }
+  }
   if(overlayType==='antivirus'){
    // Fill the complete plus-shaped cross area, not just a thin green stroke.
    ctx.shadowColor='#35ff83';ctx.shadowBlur=d*.24;ctx.fillStyle='#35ff83';
