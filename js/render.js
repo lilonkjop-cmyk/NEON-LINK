@@ -95,7 +95,7 @@ function drawAntivirusOverlay(size){
  // Two overlapping solid rectangles make the whole cross interior opaque.
  ctx.fillRect(-arm/2,-thick/2,arm,thick);
  ctx.fillRect(-thick/2,-arm/2,thick,arm);
- ctx.shadowBlur=0;ctx.globalAlpha=.42;ctx.fillStyle='#d9fff0';
+ ctx.shadowBlur=0;ctx.globalAlpha=0;ctx.fillStyle='#d9fff0';
  ctx.fillRect(-arm*.34,-thick*.12,arm*.68,Math.max(1,thick*.18));
  ctx.restore();
 }
@@ -138,7 +138,7 @@ function overlaySprite(type,disabled,art,s,d){
   g.fillRect(-arm/2,-th/2,arm,th);
   g.fillRect(-th/2,-arm/2,th,arm);
   // A subtle mint highlight keeps the symbol crisp without changing its silhouette.
-  g.shadowBlur=0;g.globalAlpha=.42;g.fillStyle='#d9fff0';
+  g.shadowBlur=0;g.globalAlpha=0;g.fillStyle='#d9fff0';
   g.fillRect(-arm*.34,-th*.12,arm*.68,Math.max(1,th*.18));
  }
  e={cv,half};overlaySprites.set(key,e);return e;
@@ -190,7 +190,7 @@ if(art&&art.width>0){
      const dist=Math.sqrt(nx*nx+ny*ny);
      const dome=Math.max(0,1-dist*.72);
      if(dome<=0)continue;
-     ctx.globalAlpha=(.055+.025*breathe)*dome;
+     ctx.globalAlpha=(.075+.025*breathe)*dome;
      ctx.fillStyle='#35ffad';
      ctx.strokeStyle='#69ffd0';
      ctx.lineWidth=Math.max(.7,s*.004);
@@ -200,11 +200,11 @@ if(art&&art.width>0){
       const px=hx+Math.cos(a)*hexR,py=hy+Math.sin(a)*hexR;
       if(k===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
      }
-     ctx.closePath();ctx.fill();ctx.globalAlpha*=1.7;ctx.stroke();
+     ctx.closePath();ctx.fill();ctx.globalAlpha*=1.9;ctx.stroke();
     }
    }
    // Gentle curved upper/lower edges suggest a transparent protective dome.
-   ctx.globalAlpha=.12+.035*breathe;ctx.strokeStyle='#55ffc0';
+   ctx.globalAlpha=.15+.04*breathe;ctx.strokeStyle='#55ffc0';
    ctx.lineWidth=Math.max(1,s*.008);
    ctx.beginPath();ctx.ellipse(c.x,c.y+s*.06,s*.47,s*.40,0,Math.PI,Math.PI*2);ctx.stroke();
    ctx.beginPath();ctx.ellipse(c.x,c.y-s*.06,s*.47,s*.40,0,0,Math.PI);ctx.stroke();
