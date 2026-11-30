@@ -137,6 +137,11 @@ function overlaySprite(type,disabled,art,s,d){
   const arm=d*.255,th=d*.112;
   g.fillRect(-arm/2,-th/2,arm,th);
   g.fillRect(-th/2,-arm/2,th,arm);
+  // The source PNG has a dark diamond-shaped gap at the exact centre.
+  // Seal that gap with a small matching neon diamond so the cross reads as one solid symbol.
+  g.beginPath();
+  g.moveTo(0,-d*.052);g.lineTo(d*.052,0);g.lineTo(0,d*.052);g.lineTo(-d*.052,0);
+  g.closePath();g.fill();
   // A subtle mint highlight keeps the symbol crisp without changing its silhouette.
   g.shadowBlur=0;g.globalAlpha=0;g.fillStyle='#d9fff0';
   g.fillRect(-arm*.34,-th*.12,arm*.68,Math.max(1,th*.18));
