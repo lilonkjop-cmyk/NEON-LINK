@@ -365,7 +365,7 @@ function targetGlitching(state,t){
  return Array.isArray(state.sim.rejectedTargets)&&state.sim.rejectedTargets.some(r=>r.x===t.x&&r.y===t.y);
 }
 function drawRouterGlitch(x,y,size,now){
- // Router infection: exact casing outline plus multicolour neon interference.
+ // Router infection: exact casing outline plus unmistakable antenna beacons.
  const k=size/280,phase=now%1280,pulse=.72+.28*Math.sin(now/370);
  ctx.save();ctx.translate(x,y);ctx.scale(k,k);
  ctx.lineCap='round';ctx.lineJoin='round';
@@ -385,7 +385,7 @@ function drawRouterGlitch(x,y,size,now){
  ctx.globalAlpha=.9;ctx.lineWidth=1;ctx.shadowBlur=0;
  ctx.strokeStyle='#fff4a8';casing();ctx.stroke();
 
- // Two differently coloured travelling currents create a visible electrical infection.
+ // Two bright travelling currents around the casing.
  ctx.globalAlpha=.98;ctx.lineWidth=3;ctx.shadowBlur=7;
  ctx.setLineDash([9,17]);ctx.lineDashOffset=-(now/24)%26;
  ctx.strokeStyle='#ffe34e';ctx.shadowColor='#ffe34e';casing();ctx.stroke();
@@ -393,26 +393,33 @@ function drawRouterGlitch(x,y,size,now){
  ctx.strokeStyle='#37f5bd';ctx.shadowColor='#37f5bd';casing();ctx.stroke();
  ctx.setLineDash([]);ctx.shadowBlur=0;
 
- // Three front-panel LEDs cycle green, yellow and blue, rather than all flashing red.
+ // Large, unmistakable front-panel LEDs.
  const leds=[{x:88,c:'#43ff9a'},{x:108,c:'#ffe34e'},{x:128,c:'#48bfff'}];
  const active=Math.floor(now/210)%3;
  for(let i=0;i<leds.length;i++){
   const led=leds[i],on=i===active || (i===(active+2)%3 && Math.floor(now/630)%2===0);
-  ctx.globalAlpha=on?1:.16;ctx.fillStyle=led.c;ctx.shadowColor=led.c;ctx.shadowBlur=on?9:0;
-  ctx.beginPath();ctx.arc(led.x,184,3.8,0,Math.PI*2);ctx.fill();
-  if(on){ctx.globalAlpha=.55;ctx.beginPath();ctx.arc(led.x,184,6.5,0,Math.PI*2);ctx.strokeStyle=led.c;ctx.lineWidth=1;ctx.stroke();}
+  ctx.globalAlpha=on?1:.24;ctx.fillStyle=led.c;ctx.shadowColor=led.c;ctx.shadowBlur=on?15:2;
+  ctx.beginPath();ctx.arc(led.x,184,on?6.2:4.8,0,Math.PI*2);ctx.fill();
+  if(on){
+   ctx.globalAlpha=.8;ctx.lineWidth=2;ctx.beginPath();ctx.arc(led.x,184,10,0,Math.PI*2);ctx.strokeStyle=led.c;ctx.stroke();
+   ctx.globalAlpha=.32;ctx.beginPath();ctx.arc(led.x,184,15,0,Math.PI*2);ctx.stroke();
+  }
  }
 
- // Small signal rings escape from each antenna tip, alternating green and yellow.
+ // Big pulsing warning beacons at BOTH antenna tips. Rings expand well beyond the tips.
  const antennaSignals=(tx,offset)=>{
-  const t=(now/390+offset)%1;
-  const color=Math.floor(now/390+offset)%2===0?'#45ff9b':'#ffe34e';
-  ctx.globalAlpha=.95;ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=7;
-  ctx.beginPath();ctx.arc(tx,76,2.8,0,Math.PI*2);ctx.fill();
+  const cycle=now/620+offset,t=((cycle%1)+1)%1;
+  const color=Math.floor(cycle)%2===0?'#45ff9b':'#ffe34e';
+  const beat=.5+.5*Math.sin(now/115+offset*Math.PI*2);
+  ctx.globalAlpha=1;ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=18;
+  ctx.beginPath();ctx.arc(tx,76,5.5+beat*2.5,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=.9;ctx.fillStyle='#f4fff9';ctx.shadowBlur=9;
+  ctx.beginPath();ctx.arc(tx,76,2.8+beat,0,Math.PI*2);ctx.fill();
   for(let n=0;n<2;n++){
-   const q=(t+n*.5)%1;
-   ctx.globalAlpha=(1-q)*.72;ctx.lineWidth=1.6;
-   ctx.beginPath();ctx.arc(tx,76,4+q*13,0,Math.PI*2);ctx.strokeStyle=color;ctx.stroke();
+   const q=(t+n*.5)%1,radius=9+q*27;
+   ctx.globalAlpha=(1-q)*.9;ctx.lineWidth=2.4-q*.65;
+   ctx.strokeStyle=color;ctx.shadowColor=color;ctx.shadowBlur=12;
+   ctx.beginPath();ctx.arc(tx,76,radius,0,Math.PI*2);ctx.stroke();
   }
  };
  antennaSignals(72,0);antennaSignals(208,.5);
