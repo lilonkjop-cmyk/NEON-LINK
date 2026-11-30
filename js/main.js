@@ -12,6 +12,8 @@ function loadLevel(id){
  state.guide=id===16?{kind:'steps',steps:[14,14,10,11,16,3,3,3],index:0,text:'PORTALS send signals across the board. Follow the arrows: one receives, the other sends. Portals can be facing the wrong way — rotate them.'}
   :id===21?{kind:'timed',started:performance.now(),duration:10000,text:'KEY unlocks the matching lock. HACKER blocks the signal — get the key first. You can still rotate the wire under the hacker. Connect BOTH routers.'}
   :id===31?{kind:'steps',steps:[3,11,21,21,21,30,30,38,38,38,46,46,46,47],index:0,text:'VIRUS lets the signal through, but infects routers. Watch the infection spread, then find a path around the virus.'}
+  :id===32?{kind:'timed',started:performance.now(),duration:10000,text:'ANTIVIRUS protects the network. Route the signal through it to keep the connection going.'}
+  :id===36?{kind:'timed',started:performance.now(),duration:10000,text:'Connect the signal to the LEVER to open the GATE.'}
   :null;
  state.phase='play';state.phaseAt=performance.now();state.levelPulseStartedAt=performance.now();state.won=false;refresh();
 }
