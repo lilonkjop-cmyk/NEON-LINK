@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 const C=NL_CONFIG.colors,renderScriptUrl=document.currentScript.src;
-let canvas,ctx,bg=null,bgWorld=-1,layout=null,layoutKey='';const rings=[];const iconSheet=new Image();iconSheet.src=new URL('../neon_icons.svg',document.currentScript.src).href;const tileSheet=new Image();tileSheet.src=new URL('../neon_tiles.svg',document.currentScript.src).href;const overlayArt={antivirus:null,hacker:null,hackerOff:null,virus:null,virusOff:null};let overlayLoadQueue=Promise.resolve();function loadOverlaySprite(key,path){overlayLoadQueue=overlayLoadQueue.then(()=>new Promise(resolve=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=512;c.height=512;c.getContext('2d').drawImage(img,0,0,512,512);overlayArt[key]=c;img.onload=img.onerror=null;img.src='data:,';resolve();};img.onerror=()=>{img.onload=img.onerror=null;resolve();};img.src=new URL(path,renderScriptUrl).href;}));}loadOverlaySprite('antivirus','../generators/antivirus_transparent.png');loadOverlaySprite('hacker','../generators/hacker_final_transparent.png');loadOverlaySprite('hackerOff','../generators/hacker_off_transparent.png');loadOverlaySprite('virusOff','../generators/virus_dead_transparent.png');loadOverlaySprite('virus','../generators/virus_alive_transparent.png');
+let canvas,ctx,bg=null,bgWorld=-1,layout=null,layoutKey='';const rings=[];const iconSheet=new Image();iconSheet.src=new URL('../neon_icons.svg',document.currentScript.src).href;const tileSheet=new Image();tileSheet.src=new URL('../neon_tiles.svg',document.currentScript.src).href;const overlayArt={antivirus:null,hacker:null,hackerOff:null,virus:null,virusOff:null};let overlayLoadQueue=Promise.resolve();function loadOverlaySprite(key,path){overlayLoadQueue=overlayLoadQueue.then(()=>new Promise(resolve=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=512;c.height=512;const g=c.getContext('2d');g.drawImage(img,0,0,512,512);if(key==='hacker'){const frame=g.getImageData(0,0,512,512),px=frame.data;for(let y=0;y<512;y++){for(let x=0;x<512;x++){if(x>=145&&x<=395&&y>=292&&y<=480)continue;const i=(y*512+x)*4;if(px[i+3]===0)continue;const v=Math.max(px[i],px[i+1],px[i+2]);px[i]=Math.round(v*.08);px[i+1]=Math.round(v*.38);px[i+2]=v;}}g.putImageData(frame,0,0);}overlayArt[key]=c;img.onload=img.onerror=null;img.src='data:,';resolve();};img.onerror=()=>{img.onload=img.onerror=null;resolve();};img.src=new URL(path,renderScriptUrl).href;}));}loadOverlaySprite('antivirus','../generators/antivirus_transparent.png');loadOverlaySprite('hacker','../generators/hacker_final_transparent.png');loadOverlaySprite('hackerOff','../generators/hacker_off_transparent.png');loadOverlaySprite('virusOff','../generators/virus_dead_transparent.png');loadOverlaySprite('virus','../generators/virus_alive_transparent.png');
 function resize(){const d=Math.min(window.devicePixelRatio||1,NL_CONFIG.DPR_MAX),w=innerWidth,h=innerHeight;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);layout=null;layoutKey='';bg=null;bgWorld=-1;}
 function makeLayout(level){const w=innerWidth,h=innerHeight,compact=w>h&&h<700,margin=compact?8:36,top=compact?36:74,bottom=compact?2:36,maxTile=compact?160:118;const tile=Math.max(22,Math.min((w-margin*2)/level.cols,(h-top-bottom)/level.rows,maxTile));const gw=tile*level.cols,gh=tile*level.rows;return {w,h,tile,x:(w-gw)/2,y:top+(h-top-bottom-gh)/2,compact};}
 function background(level,l){const world=level.world||0;if(bg&&bg.width===l.w&&bg.height===l.h&&bgWorld===world)return bg;const b=document.createElement('canvas');b.width=Math.ceil(l.w);b.height=Math.ceil(l.h);const g=b.getContext('2d'),p=NL_CONFIG.palette[world%NL_CONFIG.palette.length];g.fillStyle=p.bg;g.fillRect(0,0,b.width,b.height);g.strokeStyle=p.line;g.lineWidth=1;
@@ -36,7 +36,7 @@ function drawPortal(t,l,now,state,level){
  ctx.globalAlpha=active?.8:.95;ctx.beginPath();ctx.arc(0,0,s*(.29+(active?pulse*.025:0)),start,end);ctx.stroke();
  ctx.globalAlpha=.35;ctx.lineWidth=Math.max(1.5,s*.018);ctx.beginPath();ctx.arc(0,0,s*.19,0,Math.PI*2);ctx.stroke();
  ctx.globalAlpha=active?.65:.3;ctx.fillStyle=color;ctx.beginPath();ctx.arc(0,0,s*.075,0,Math.PI*2);ctx.fill();
- ctx.globalAlpha=1;ctx.fillStyle='#dffaff';ctx.font='bold '+Math.max(9,Math.round(s*.16))+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(['Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ'][pairIndex%5],0,1);
+ ctx.globalAlpha=1;ctx.save();ctx.rotate(d*Math.PI/2);ctx.strokeStyle='#eaffff';ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=Math.max(2.5,s*.052);ctx.shadowColor=color;ctx.shadowBlur=s*.10;ctx.beginPath();if(t.portalRole==='in'){ctx.moveTo(0,-s*.18);ctx.lineTo(0,-s*.018);ctx.moveTo(-s*.075,-s*.085);ctx.lineTo(0,-s*.018);ctx.lineTo(s*.075,-s*.085);}else if(t.portalRole==='out'){ctx.moveTo(0,-s*.018);ctx.lineTo(0,-s*.18);ctx.moveTo(-s*.075,-s*.11);ctx.lineTo(0,-s*.18);ctx.lineTo(s*.075,-s*.11);}else{ctx.moveTo(0,-s*.15);ctx.lineTo(0,s*.15);ctx.moveTo(-s*.07,-s*.08);ctx.lineTo(0,-s*.15);ctx.lineTo(s*.07,-s*.08);ctx.moveTo(-s*.07,s*.08);ctx.lineTo(0,s*.15);ctx.lineTo(s*.07,s*.08);}ctx.stroke();ctx.restore();
  ctx.restore();
 }
 function switchIsActive(t,state){
@@ -127,10 +127,11 @@ function drawOverlay(t,l,state){
  }
  if(art&&art.width>0){
   ctx.save();
-  const d=s*.86;
-  ctx.shadowColor=overlayType==='antivirus'?'#48ff9a':overlayType==='hacker'?(art===overlayArt.hacker?'#ff315b':'#43aaff'):(art===overlayArt.virus?'#ff315b':'#43aaff');
-  ctx.shadowBlur=s*.055;
+  const d=s*(overlayType==='hacker'?.9:.86);
+  ctx.shadowColor=overlayType==='antivirus'?'#48ff9a':overlayType==='hacker'?(art===overlayArt.hacker?'#278dff':'#43aaff'):(art===overlayArt.virus?'#ff315b':'#43aaff');
+  ctx.shadowBlur=s*(overlayType==='hacker'?.085:.055);
   ctx.drawImage(art,c.x-d/2,c.y-d/2,d,d);
+  if(overlayType==='antivirus'){ctx.shadowColor='#35ff83';ctx.shadowBlur=d*.09;ctx.fillStyle='#35ff83';ctx.beginPath();ctx.arc(c.x,c.y,d*.023,0,Math.PI*2);ctx.fill();}
   ctx.restore();
   return;
  }
@@ -210,17 +211,17 @@ function drawRouterInputArrow(t,l,now,tilesByCoord){
  ctx.globalAlpha=pulse;
  ctx.lineCap='round';ctx.lineJoin='round';
  // Animated dashed stem, positioned just inside the Router's input edge.
- const dash=Math.max(2,s*.045),gap=Math.max(2,s*.035);
+ const dash=Math.max(3,s*.055),gap=Math.max(2.5,s*.04);
  ctx.setLineDash([dash,gap]);
  ctx.lineDashOffset=-(now/95)%(dash+gap);
- ctx.strokeStyle='#55ff9a';ctx.lineWidth=Math.max(2,s*.035);
- ctx.shadowColor='#28ff85';ctx.shadowBlur=s*.13;
- ctx.beginPath();ctx.moveTo(0,-s*.43);ctx.lineTo(0,-s*.245);ctx.stroke();
+ ctx.strokeStyle='#55ff9a';ctx.lineWidth=Math.max(3,s*.055);
+ ctx.shadowColor='#28ff85';ctx.shadowBlur=s*.17;
+ ctx.beginPath();ctx.moveTo(0,-s*.44);ctx.lineTo(0,-s*.235);ctx.stroke();
  ctx.setLineDash([]);
- // Arrowhead points inward, toward the center of the Router.
- ctx.beginPath();ctx.moveTo(-s*.085,-s*.32);ctx.lineTo(0,-s*.225);ctx.lineTo(s*.085,-s*.32);ctx.stroke();
- ctx.shadowBlur=0;ctx.strokeStyle='#eafff1';ctx.lineWidth=Math.max(1,s*.012);
- ctx.beginPath();ctx.moveTo(-s*.045,-s*.305);ctx.lineTo(0,-s*.255);ctx.lineTo(s*.045,-s*.305);ctx.stroke();
+ // A bolder inward arrow makes the required Router input side unmistakable.
+ ctx.beginPath();ctx.moveTo(-s*.115,-s*.325);ctx.lineTo(0,-s*.205);ctx.lineTo(s*.115,-s*.325);ctx.stroke();
+ ctx.shadowBlur=0;ctx.strokeStyle='#eafff1';ctx.lineWidth=Math.max(1.5,s*.016);
+ ctx.beginPath();ctx.moveTo(-s*.06,-s*.31);ctx.lineTo(0,-s*.245);ctx.lineTo(s*.06,-s*.31);ctx.stroke();
  ctx.restore();
 }
 function targetGlitching(state,t){
