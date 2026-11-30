@@ -164,12 +164,23 @@ function drawOverlay(t,l,state,now){
     const bx=c.x-d*.48+((seed*37)%83)/83*d*.96;
     const by=c.y-d*.43+((seed*19)%79)/79*d*.86;
     const bw=d*(.10+((seed*11)%17)/100),bh=d*(.018+((seed*7)%5)/180);
-    ctx.globalAlpha=(.12+.28*(.5+.5*Math.sin((now||0)/230+k*2)))*(phase<.22?1:.35);
+    ctx.globalAlpha=(.18+.38*(.5+.5*Math.sin((now||0)/230+k*2)))*(phase<.26?1:.42);
+    ctx.fillStyle=(k%2===0?'#ff365f':'#ff9aaa');
     ctx.fillRect(bx,by,bw,bh);
-    if(k===1){ctx.globalAlpha*=.55;ctx.fillRect(bx-d*.035,by+bh+d*.012,bw*.72,bh*.7);}
+    if(k===1){ctx.globalAlpha*=.7;ctx.fillRect(bx-d*.035,by+bh+d*.012,bw*.72,bh*.7);}
+   }
+   // Rare, slow eye blink: a brief red neon flare about once every 7 seconds.
+   const blinkPhase=((now||0)%7200)/7200;
+   const blink=blinkPhase>.91&&blinkPhase<.955?Math.sin(Math.PI*(blinkPhase-.91)/.045):0;
+   if(blink>0){
+    ctx.globalAlpha=.65*blink;ctx.fillStyle='#fff0f3';
+    ctx.shadowColor='#ff174b';ctx.shadowBlur=d*.22;
+    for(const ex of [-1,1]){
+     ctx.beginPath();ctx.ellipse(c.x+ex*d*.105,c.y-d*.055,d*.038,d*.019,ex*-.12,0,Math.PI*2);ctx.fill();
+    }
    }
    // Fine horizontal scan fragments give the red aura a corrupted-screen feel.
-   ctx.globalAlpha=.13+.08*pulse;ctx.fillRect(c.x-d*.42,c.y+d*.29,d*.84,Math.max(1,d*.009));
+   ctx.globalAlpha=.16+.10*pulse;ctx.fillStyle='#ff4568';ctx.fillRect(c.x-d*.42,c.y+d*.29,d*.84,Math.max(1,d*.009));
    ctx.restore();
   }
   if(overlayType==='antivirus'){
