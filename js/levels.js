@@ -83,6 +83,30 @@ const handcraftedLevels=[
  makeLevel(7,5,3,[[0,0],[1,0],[2,0],[2,1],[3,1],[3,2],[4,2]],4),
  makeTeeLevel8(),makeStubLevel9(),makeFinalLevel10()
 ];
+// Direction hints confirmed by the user. Cell numbers are 1-based, row-major.
+const routerInputCells={1:[4],2:[4],3:[9],4:[11],5:[8],6:[10],7:[14],8:[9],9:[9],10:[15]};
+for(const level of handcraftedLevels){
+ const targets=level.tiles.filter(t=>t.t==='target'),wanted=routerInputCells[level.id]||[];
+ targets.forEach((target,index)=>{
+  const inputCell=wanted[index];if(!Number.isInteger(inputCell))return;
+  const neighbor=level.tiles.find(t=>t.y*level.cols+t.x+1===inputCell);
+  if(!neighbor)throw new Error('Router input cell missing: level '+level.id+' cell '+inputCell);
+  const dx=neighbor.x-target.x,dy=neighbor.y-target.y;
+  const side=dx===0&&dy===-1?0:dx===1&&dy===0?1:dx===0&&dy===1?2:dx===-1&&dy===0?3:-1;
+  if(side<0)throw new Error('Router input cell is not adjacent: level '+level.id+' cell '+inputCell);
+  target.hintInputs=[side];
+ });
+}
+// Explicit one-way portal roles confirmed during the level-by-level review.
+const portalRoles={16:{7:'in',3:'out'},17:{25:'in',30:'out'},18:{23:'in',20:'out'},19:{10:'in',18:'out'},20:{11:'in',6:'out'},24:{28:'in',11:'out'},25:{9:'in',26:'out'},30:{9:'in',26:'out'},34:{32:'in',29:'in',37:'out',52:'out'},35:{36:'in',18:'in',38:'out',12:'out'},36:{36:'in',27:'in',24:'out',20:'out'},37:{38:'in',27:'out'},38:{39:'in',6:'out'}};
+for(const level of levels){
+ const roles=portalRoles[level.id];if(!roles)continue;
+ for(const tile of level.tiles){
+  if(tile.t!=='portal')continue;
+  const cell=tile.y*level.cols+tile.x+1;
+  if(roles[cell])tile.portalRole=roles[cell];
+ }
+}
 const byId=new Map(levels.map(level=>[level.id,level]));
 for(const level of handcraftedLevels)byId.set(level.id,level);
 const allLevels=Array.from(byId.values()).sort((a,b)=>a.id-b.id);
