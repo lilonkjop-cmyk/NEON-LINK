@@ -404,6 +404,32 @@ function drawRouterGlitch(x,y,size,now){
  ctx.globalAlpha=.9;ctx.lineWidth=1;ctx.shadowBlur=0;
  ctx.strokeStyle='#fff4a8';casing();ctx.stroke();
 
+ // Lightweight falling terminal code, clipped strictly to the router's front window.
+ // Fixed strings + seven small text draws; no particles, random values or per-frame blur.
+ ctx.save();
+ ctx.beginPath();ctx.roundRect(60,152,160,56,10);ctx.clip();
+ ctx.fillStyle='rgba(0,12,10,.58)';ctx.fillRect(60,152,160,56);
+ ctx.globalAlpha=.16;ctx.fillStyle='#55ff9b';ctx.font='bold 18px monospace';
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('ROUTER',140,180);
+ const codeRows=[
+  '01 1010 > LINK_OK',
+  'RX: 7F 2A 9C 01',
+  '0101 ROUTE_SYNC',
+  'PING 192.168.0.1',
+  '0A FF 31 C8 > TX',
+  'SYS://NODE_ACTIVE',
+  '10110010 01101001'
+ ];
+ ctx.font='8px monospace';ctx.textAlign='left';ctx.textBaseline='middle';
+ const scroll=(now/105)%10.5;
+ for(let i=0;i<7;i++){
+  const yy=151+i*10.5+scroll;
+  ctx.globalAlpha=.42+(i%3)*.12;
+  ctx.fillStyle=i%2?'#49f5a0':'#a0ff70';
+  ctx.fillText(codeRows[i],65,yy);
+ }
+ ctx.restore();
+
  // Two bright travelling currents around the casing.
  ctx.globalAlpha=.98;ctx.lineWidth=3;ctx.shadowBlur=7;
  ctx.setLineDash([9,17]);ctx.lineDashOffset=-(now/24)%26;
