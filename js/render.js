@@ -173,27 +173,44 @@ if(art&&art.width>0){
   const sp=overlaySprite(overlayType,disabled,art,s,d);
   ctx.save();
   ctx.shadowBlur=0;ctx.shadowColor='transparent';
-  ctx.drawImage(sp.cv,c.x-sp.half,c.y-sp.half,sp.half*2,sp.half*2);
   if(overlayType==='antivirus'){
-   // Calm protective pulse: a breathing shield ring and three orbiting signal nodes.
-   // Only basic Canvas strokes/fills are used per frame; no blur, filters or extra canvases.
-   const phase=(now||0)/1450,pulse=.5+.5*Math.sin(phase*Math.PI*2);
+   // A faint honeycomb energy dome fills this tile behind the antivirus icon.
+   // Hexagons fade toward the tile edges; the soft dome contour is made from simple paths.
    ctx.save();
-   ctx.globalAlpha=.16+.12*pulse;ctx.strokeStyle='#55ffb0';
-   ctx.lineWidth=Math.max(1,d*.012);
-   ctx.beginPath();ctx.arc(c.x,c.y,d*(.455+.012*pulse),0,Math.PI*2);ctx.stroke();
-   ctx.setLineDash([d*.055,d*.045]);ctx.lineDashOffset=-(now||0)/95;
-   ctx.globalAlpha=.32+.12*pulse;ctx.lineWidth=Math.max(1,d*.009);
-   ctx.beginPath();ctx.arc(c.x,c.y,d*.49,0,Math.PI*2);ctx.stroke();
-   ctx.setLineDash([]);
-   for(let k=0;k<3;k++){
-    const a=phase*.72+k*Math.PI*2/3,rr=d*.49;
-    ctx.globalAlpha=.62+.22*Math.sin(phase*2+k);
-    ctx.fillStyle=k===1?'#d9fff0':'#55ffb0';
-    ctx.beginPath();ctx.arc(c.x+Math.cos(a)*rr,c.y+Math.sin(a)*rr,Math.max(1.5,d*.018),0,Math.PI*2);ctx.fill();
+   const tileLeft=c.x-s*.5,tileTop=c.y-s*.5;
+   ctx.beginPath();ctx.rect(tileLeft,tileTop,s,s);ctx.clip();
+   const hexR=s*.105,hexW=hexR*Math.sqrt(3),hexH=hexR*1.5;
+   const cols=Math.ceil(s/hexW)+3,rows=Math.ceil(s/hexH)+3;
+   const breathe=.5+.5*Math.sin((now||0)/1800);
+   for(let row=-1;row<rows;row++){
+    for(let col=-1;col<cols;col++){
+     const hx=tileLeft+col*hexW+(row%2)*hexW*.5+hexW*.5;
+     const hy=tileTop+row*hexH+hexR;
+     const nx=(hx-c.x)/(s*.72),ny=(hy-c.y)/(s*.72);
+     const dist=Math.sqrt(nx*nx+ny*ny);
+     const dome=Math.max(0,1-dist*.72);
+     if(dome<=0)continue;
+     ctx.globalAlpha=(.055+.025*breathe)*dome;
+     ctx.fillStyle='#35ffad';
+     ctx.strokeStyle='#69ffd0';
+     ctx.lineWidth=Math.max(.7,s*.004);
+     ctx.beginPath();
+     for(let k=0;k<6;k++){
+      const a=Math.PI/3*k+Math.PI/6;
+      const px=hx+Math.cos(a)*hexR,py=hy+Math.sin(a)*hexR;
+      if(k===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+     }
+     ctx.closePath();ctx.fill();ctx.globalAlpha*=1.7;ctx.stroke();
+    }
    }
+   // Gentle curved upper/lower edges suggest a transparent protective dome.
+   ctx.globalAlpha=.12+.035*breathe;ctx.strokeStyle='#55ffc0';
+   ctx.lineWidth=Math.max(1,s*.008);
+   ctx.beginPath();ctx.ellipse(c.x,c.y+s*.06,s*.47,s*.40,0,Math.PI,Math.PI*2);ctx.stroke();
+   ctx.beginPath();ctx.ellipse(c.x,c.y-s*.06,s*.47,s*.40,0,0,Math.PI);ctx.stroke();
    ctx.restore();
   }
+  ctx.drawImage(sp.cv,c.x-sp.half,c.y-sp.half,sp.half*2,sp.half*2);
   if(overlayType==='hacker'){
    // Lightweight digital accents: simple strokes only, no blur or compositing.
    ctx.save();
