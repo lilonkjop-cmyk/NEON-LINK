@@ -80,7 +80,7 @@ function drawSwitchGate(t,l,now,state){
  ctx.restore();
 }
 function drawAntivirusOverlay(size){
- // Blue protective shield with a bright medical cross: distinct from the red virus.
+ // Blue protective shield with a fully filled neon-green medical cross.
  ctx.save();
  const s=size;
  ctx.beginPath();
@@ -89,10 +89,17 @@ function drawAntivirusOverlay(size){
  ctx.quadraticCurveTo(-s*.105,s*.155,-s*.14,s*.055);
  ctx.lineTo(-s*.155,-s*.135);ctx.closePath();
  ctx.fillStyle='#073d70';ctx.strokeStyle='#55dfff';ctx.lineWidth=Math.max(2,s*.025);
- ctx.shadowColor='#19cfff';ctx.shadowBlur=s*.09;ctx.fill();ctx.stroke();ctx.shadowBlur=0;
- ctx.fillStyle='#e8ffff';
- ctx.fillRect(-s*.035,-s*.115,s*.07,s*.23);
- ctx.fillRect(-s*.115,-s*.035,s*.23,s*.07);
+ ctx.shadowColor='#19cfff';ctx.shadowBlur=s*.16;ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+ const arm=s*.245,thick=s*.105;
+ ctx.fillStyle='#35ff83';ctx.shadowColor='#35ff83';ctx.shadowBlur=s*.22;
+ ctx.beginPath();
+ ctx.moveTo(-thick/2,-arm/2);ctx.lineTo(thick/2,-arm/2);
+ ctx.lineTo(thick/2,-thick/2);ctx.lineTo(arm/2,-thick/2);
+ ctx.lineTo(arm/2,thick/2);ctx.lineTo(thick/2,thick/2);
+ ctx.lineTo(thick/2,arm/2);ctx.lineTo(-thick/2,arm/2);
+ ctx.lineTo(-thick/2,thick/2);ctx.lineTo(-arm/2,thick/2);
+ ctx.lineTo(-arm/2,-thick/2);ctx.lineTo(-thick/2,-thick/2);
+ ctx.closePath();ctx.fill();
  ctx.restore();
 }
 function drawVirusOverlay(size){
@@ -131,7 +138,11 @@ function drawOverlay(t,l,state){
   const disabled=overlayType==='hacker'?art===overlayArt.hackerOff:overlayType==='virus'?art===overlayArt.virusOff:false;
   const glow=overlayType==='antivirus'?'#35ff83':overlayType==='hacker'?(disabled?'#278dff':'#ff315b'):(disabled?'#43aaff':'#ff315b');
   ctx.shadowColor=glow;
-  ctx.shadowBlur=overlayType==='virus'?s*.17:overlayType==='hacker'?s*.12: s*.11;
+  ctx.shadowBlur=overlayType==='virus'?s*.24:overlayType==='hacker'?s*.18:s*.22;
+  // Layered soft halos give the original artwork a stronger neon presence.
+  ctx.globalAlpha=.22;ctx.shadowBlur=overlayType==='virus'?s*.34:s*.30;
+  ctx.drawImage(art,c.x-d*.54,c.y-d*.54,d*1.08,d*1.08);
+  ctx.globalAlpha=1;ctx.shadowBlur=overlayType==='virus'?s*.24:overlayType==='hacker'?s*.18:s*.22;
   // A slightly enlarged underlay thickens the original artwork without recoloring it.
   if(overlayType==='hacker'){
    ctx.globalAlpha=.72;ctx.drawImage(art,c.x-d*.515,c.y-d*.515,d*1.03,d*1.03);ctx.globalAlpha=1;
@@ -140,11 +151,17 @@ function drawOverlay(t,l,state){
   }
   ctx.drawImage(art,c.x-d/2,c.y-d/2,d,d);
   if(overlayType==='antivirus'){
-   // Repaint the medical cross itself green; keep the shield artwork untouched.
-   ctx.shadowColor='#35ff83';ctx.shadowBlur=d*.13;ctx.fillStyle='#35ff83';
-   const arm=d*.205,thick=d*.068;
-   ctx.beginPath();ctx.roundRect(c.x-thick/2,c.y-arm/2,thick,arm,thick*.22);ctx.fill();
-   ctx.beginPath();ctx.roundRect(c.x-arm/2,c.y-thick/2,arm,thick,thick*.22);ctx.fill();
+   // Fill the complete plus-shaped cross area, not just a thin green stroke.
+   ctx.shadowColor='#35ff83';ctx.shadowBlur=d*.24;ctx.fillStyle='#35ff83';
+   const arm=d*.245,thick=d*.105;
+   ctx.beginPath();
+   ctx.moveTo(c.x-thick/2,c.y-arm/2);ctx.lineTo(c.x+thick/2,c.y-arm/2);
+   ctx.lineTo(c.x+thick/2,c.y-thick/2);ctx.lineTo(c.x+arm/2,c.y-thick/2);
+   ctx.lineTo(c.x+arm/2,c.y+thick/2);ctx.lineTo(c.x+thick/2,c.y+thick/2);
+   ctx.lineTo(c.x+thick/2,c.y+arm/2);ctx.lineTo(c.x-thick/2,c.y+arm/2);
+   ctx.lineTo(c.x-thick/2,c.y+thick/2);ctx.lineTo(c.x-arm/2,c.y+thick/2);
+   ctx.lineTo(c.x-arm/2,c.y-thick/2);ctx.lineTo(c.x-thick/2,c.y-thick/2);
+   ctx.closePath();ctx.fill();
   }
   ctx.restore();
   return;
@@ -193,6 +210,28 @@ function drawEndpointPorts(t,x,y,size){
  ctx.save();ctx.lineCap='round';ctx.strokeStyle=C.wire;ctx.globalAlpha=.95;ctx.lineWidth=Math.max(3,size*.055);
  ctx.beginPath();for(const d of ops){const a=dirPoint(d,inner),b=dirPoint(d,outer);ctx.moveTo(cx+a.x,cy+a.y);ctx.lineTo(cx+b.x,cy+b.y);}ctx.stroke();
  ctx.globalAlpha=.22;ctx.strokeStyle=C.active;ctx.lineWidth=Math.max(7,size*.12);ctx.stroke();ctx.restore();
+}
+function drawWifiSignal(x,y,size,now){
+ // Five green signal arcs light from the centre outward, then gently fade and repeat.
+ const scale=size/140,cx=x+size*.5,cy=y+size*.5;
+ const radii=[14,28,42,56,70],cycle=(now%1700)/1000;
+ ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+ for(let i=0;i<radii.length;i++){
+  const phase=(cycle-i*.145+1.7)%1.7;
+  const wave=phase<.72?Math.sin(Math.PI*phase/.72):0;
+  const alpha=.12+.88*wave;
+  const r=radii[i]*scale,ex=r*.707,ey=r*.58;
+  ctx.globalAlpha=alpha*.20;ctx.strokeStyle='#2dff9a';ctx.lineWidth=10*scale;
+  ctx.shadowColor='#2dff9a';ctx.shadowBlur=13*scale;
+  ctx.beginPath();ctx.moveTo(cx-ex,cy+ey);ctx.quadraticCurveTo(cx,cy-r,cx+ex,cy+ey);ctx.stroke();
+  ctx.globalAlpha=alpha*.55;ctx.lineWidth=5.5*scale;ctx.shadowBlur=8*scale;
+  ctx.beginPath();ctx.moveTo(cx-ex,cy+ey);ctx.quadraticCurveTo(cx,cy-r,cx+ex,cy+ey);ctx.stroke();
+  ctx.globalAlpha=alpha;ctx.lineWidth=2.8*scale;ctx.shadowBlur=4*scale;
+  ctx.strokeStyle='#2dff9a';ctx.beginPath();ctx.moveTo(cx-ex,cy+ey);ctx.quadraticCurveTo(cx,cy-r,cx+ex,cy+ey);ctx.stroke();
+  ctx.globalAlpha=alpha*.9;ctx.strokeStyle='#d9fff0';ctx.lineWidth=1*scale;ctx.shadowBlur=0;
+  ctx.beginPath();ctx.moveTo(cx-ex,cy+ey);ctx.quadraticCurveTo(cx,cy-r,cx+ex,cy+ey);ctx.stroke();
+ }
+ ctx.restore();
 }
 function drawEndpointIcon(t,x,y,size,won){
  if(iconSheet.complete&&iconSheet.naturalWidth){
@@ -304,6 +343,7 @@ function render(state,now){if(!canvas)return;const level=state.level,l=ensureLay
    drawEndpointPorts(t,x,y,l.tile);
    const glitch=t.t==='target'&&targetGlitching(state,t);
     drawEndpointIcon(t,x,y,l.tile,t.t==='target'&&targetActivated(state,t,now));
+    if(t.t==='source')drawWifiSignal(x,y,l.tile,now);
     if(glitch)drawRouterGlitch(x,y,l.tile,now);
     if(t.t==='target')drawRouterInputArrow(t,l,now,tilesByCoord);
    drawEndpointCaption(t,x,y,l.tile,t.t==='target'?NL_SIM.openings(t)[0]:undefined);
