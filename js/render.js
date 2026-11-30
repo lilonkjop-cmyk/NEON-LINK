@@ -370,6 +370,26 @@ function drawRouterGlitch(x,y,size,now){
  ctx.save();ctx.translate(x,y);ctx.scale(k,k);
  ctx.lineCap='round';ctx.lineJoin='round';
 
+ // Falling command-code across the FULL Router tile (behind the Router artwork).
+ // Seven vertical streams, clipped to the 280x280 cell; deliberately cheap Canvas strokes/text.
+ ctx.save();
+ ctx.beginPath();ctx.rect(0,0,280,280);ctx.clip();
+ ctx.fillStyle='rgba(1,9,17,.20)';ctx.fillRect(0,0,280,280);
+ const code=['01','10','A7','F2','RX','04','7C','1B','F0','2A','C3','09'];
+ ctx.font='bold 10px monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+ for(let i=0;i<7;i++){
+  const xx=20+i*40,offset=((now/155+i*17)%310);
+  ctx.globalAlpha=.40;
+  ctx.fillStyle=i%2?'#ffe45c':'#55ffad';
+  for(let row=0;row<7;row++){
+   const yy=((offset+row*38)%330)-25;
+   ctx.fillText(code[(i*3+row+Math.floor(now/620))%code.length],xx,yy);
+  }
+  ctx.globalAlpha=.16;
+  ctx.fillRect(xx-1,0,2,280);
+ }
+ ctx.restore();
+
  // Exact silhouette from SVG #rt, mapped to the router icon crop.
  const casing=()=>{
   ctx.beginPath();
