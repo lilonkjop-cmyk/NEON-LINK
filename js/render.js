@@ -365,69 +365,74 @@ function targetGlitching(state,t){
  return Array.isArray(state.sim.rejectedTargets)&&state.sim.rejectedTargets.some(r=>r.x===t.x&&r.y===t.y);
 }
 function drawRouterGlitch(x,y,size,now){
- // Coordinates are mapped from the actual #rt SVG path inside the 280px router icon crop.
- const k=size/280,pulse=.72+.28*Math.sin(now/390),phase=now%920;
+ // Router infection: exact casing outline plus multicolour neon interference.
+ const k=size/280,phase=now%1280,pulse=.72+.28*Math.sin(now/370);
  ctx.save();ctx.translate(x,y);ctx.scale(k,k);
  ctx.lineCap='round';ctx.lineJoin='round';
 
- // Exact original silhouette: both antenna stems and the rounded router housing.
+ // Exact silhouette from SVG #rt, mapped to the router icon crop.
  const casing=()=>{
   ctx.beginPath();
   ctx.moveTo(84,148);ctx.lineTo(72,76);
   ctx.moveTo(196,148);ctx.lineTo(208,76);
   ctx.roundRect(56,148,168,64,16);
  };
+ // Warm yellow infection trace layered over the original red casing.
+ ctx.globalAlpha=.2+.12*pulse;ctx.strokeStyle='#ffe45c';ctx.lineWidth=12;
+ ctx.shadowColor='#ffe45c';ctx.shadowBlur=13;casing();ctx.stroke();
+ ctx.globalAlpha=.96;ctx.lineWidth=2.8;ctx.shadowBlur=5;
+ ctx.strokeStyle='#ffd83d';casing();ctx.stroke();
+ ctx.globalAlpha=.9;ctx.lineWidth=1;ctx.shadowBlur=0;
+ ctx.strokeStyle='#fff4a8';casing();ctx.stroke();
 
- // A short, irregular burst periodically tears the image sideways (RGB signal split).
- const tearing=phase<95|| (phase>410&&phase<470);
- if(tearing){
-  const dx=phase<95?5:-3;
-  ctx.globalAlpha=.48;ctx.strokeStyle='#36eaff';ctx.lineWidth=3;
-  ctx.translate(dx,0);casing();ctx.stroke();ctx.translate(-dx,0);
-  ctx.globalAlpha=.75;ctx.strokeStyle='#ff315b';ctx.lineWidth=2;
-  casing();ctx.stroke();
+ // Two differently coloured travelling currents create a visible electrical infection.
+ ctx.globalAlpha=.98;ctx.lineWidth=3;ctx.shadowBlur=7;
+ ctx.setLineDash([9,17]);ctx.lineDashOffset=-(now/24)%26;
+ ctx.strokeStyle='#ffe34e';ctx.shadowColor='#ffe34e';casing();ctx.stroke();
+ ctx.lineDashOffset=(now/31)%26;
+ ctx.strokeStyle='#37f5bd';ctx.shadowColor='#37f5bd';casing();ctx.stroke();
+ ctx.setLineDash([]);ctx.shadowBlur=0;
+
+ // Three front-panel LEDs cycle green, yellow and blue, rather than all flashing red.
+ const leds=[{x:88,c:'#43ff9a'},{x:108,c:'#ffe34e'},{x:128,c:'#48bfff'}];
+ const active=Math.floor(now/210)%3;
+ for(let i=0;i<leds.length;i++){
+  const led=leds[i],on=i===active || (i===(active+2)%3 && Math.floor(now/630)%2===0);
+  ctx.globalAlpha=on?1:.16;ctx.fillStyle=led.c;ctx.shadowColor=led.c;ctx.shadowBlur=on?9:0;
+  ctx.beginPath();ctx.arc(led.x,184,3.8,0,Math.PI*2);ctx.fill();
+  if(on){ctx.globalAlpha=.55;ctx.beginPath();ctx.arc(led.x,184,6.5,0,Math.PI*2);ctx.strokeStyle=led.c;ctx.lineWidth=1;ctx.stroke();}
  }
 
- // Pulsing neon edge follows the exact SVG silhouette.
- ctx.globalAlpha=.2+.13*pulse;ctx.strokeStyle='#ff174b';ctx.lineWidth=10;
- ctx.shadowColor='#ff174b';ctx.shadowBlur=11;
- casing();ctx.stroke();
- ctx.globalAlpha=.9;ctx.lineWidth=3.1;ctx.shadowBlur=3;
- ctx.strokeStyle='#ff315b';casing();ctx.stroke();
- ctx.globalAlpha=.82;ctx.lineWidth=1.05;ctx.shadowBlur=0;
- ctx.strokeStyle='#ffe0e8';casing();ctx.stroke();
-
- // Electrical current crawls around the casing, interrupted by deliberate glitch gaps.
- ctx.globalAlpha=.95;ctx.strokeStyle='#ff8298';ctx.lineWidth=2.5;
- ctx.shadowColor='#ff174b';ctx.shadowBlur=5;
- ctx.setLineDash([11,17]);ctx.lineDashOffset=-(now/27)%28;
- casing();ctx.stroke();ctx.setLineDash([]);ctx.shadowBlur=0;
-
- // The three original circular LEDs flash in sequence, with occasional missed pulses.
- const ledActive=Math.floor(now/185)%3,ledXs=[88,108,128],ledY=184;
- for(let i=0;i<3;i++){
-  const on=i===ledActive && !(phase>410&&phase<470);
-  ctx.globalAlpha=on?.98:.22;ctx.fillStyle='#ff315b';
-  ctx.shadowColor='#ff174b';ctx.shadowBlur=on?5:0;
-  ctx.beginPath();ctx.arc(ledXs[i],ledY,3.2,0,Math.PI*2);ctx.fill();
- }
-
- // A few fast horizontal data-tears cross the front panel, not the whole tile.
+ // Small signal rings escape from each antenna tip, alternating green and yellow.
+ const antennaSignals=(tx,offset)=>{
+  const t=(now/390+offset)%1;
+  const color=Math.floor(now/390+offset)%2===0?'#45ff9b':'#ffe34e';
+  ctx.globalAlpha=.95;ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=7;
+  ctx.beginPath();ctx.arc(tx,76,2.8,0,Math.PI*2);ctx.fill();
+  for(let n=0;n<2;n++){
+   const q=(t+n*.5)%1;
+   ctx.globalAlpha=(1-q)*.72;ctx.lineWidth=1.6;
+   ctx.beginPath();ctx.arc(tx,76,4+q*13,0,Math.PI*2);ctx.strokeStyle=color;ctx.stroke();
+  }
+ };
+ antennaSignals(72,0);antennaSignals(208,.5);
  ctx.shadowBlur=0;
- if(phase<110|| (phase>410&&phase<485)){
-  const yy=phase<110?163:197;
-  ctx.globalAlpha=.9;ctx.fillStyle='#ff315b';
-  ctx.fillRect(78,yy,34+(phase%4)*9,2.2);
-  ctx.globalAlpha=.75;ctx.fillStyle='#39eaff';
-  ctx.fillRect(151,yy+5,22,1.6);
+
+ // Distinctive digital tearing: cyan/yellow horizontal slices jump across the router face.
+ if(phase<145 || (phase>510&&phase<620) || (phase>980&&phase<1060)){
+  const yy=phase<145?158:phase<620?190:174;
+  const shift=phase<145?5:phase<620?-4:3;
+  ctx.globalAlpha=.95;ctx.fillStyle='#ffe34e';ctx.fillRect(66+shift,yy,48,2.5);
+  ctx.fillStyle='#39eaff';ctx.fillRect(151-shift,yy+5,57,2);
+  ctx.globalAlpha=.35;ctx.fillStyle='#ff3b72';ctx.fillRect(82-shift,yy-4,108,1.5);
  }
 
- // Brief angular electrical crackle near the router's front edge.
- if(phase<125){
-  ctx.globalAlpha=.95;ctx.strokeStyle='#ffb0c0';ctx.lineWidth=1.8;
-  ctx.shadowColor='#ff174b';ctx.shadowBlur=5;
-  ctx.beginPath();ctx.moveTo(145,153);ctx.lineTo(139,165);ctx.lineTo(147,169);
-  ctx.lineTo(140,181);ctx.stroke();
+ // A jagged neon data spark briefly branches across the casing.
+ if(phase<125 || (phase>720&&phase<820)){
+  ctx.globalAlpha=.95;ctx.lineWidth=2;ctx.strokeStyle='#fff06a';
+  ctx.shadowColor='#ffe34e';ctx.shadowBlur=8;
+  ctx.beginPath();ctx.moveTo(148,151);ctx.lineTo(140,163);ctx.lineTo(149,169);
+  ctx.lineTo(139,181);ctx.stroke();
  }
  ctx.restore();
 }
