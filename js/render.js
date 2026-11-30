@@ -638,7 +638,31 @@ function render(state,now){if(!canvas)return;const level=state.level,l=ensureLay
  if(state.phase==='complete'){ctx.fillStyle='#b7faff';ctx.font='bold 42px Arial';ctx.textAlign='center';ctx.fillText('✓',l.w/2,l.h/2);}
  if(level.id<=3&&state.phase==='play')drawTutorial(level,l,now);
  if(state.phase==='play'&&(level.id===1||level.id===3||level.id===8))drawTutorialHint(level,l);
+ if(state.phase==='play'&&state.guide)drawCampaignGuide(state.guide,level,l,now);
  drawRings(ctx,now);
+}
+function drawCampaignGuide(guide,level,l,now){
+ if(guide.kind==='timed'&&now-guide.started>=guide.duration)return;
+ const font=Math.max(14,Math.min(19,l.tile*.15)),maxW=Math.min(l.w-24,620),pad=12,lineH=font*1.28;
+ ctx.save();ctx.font='bold '+font+'px Arial';
+ const words=guide.text.split(' '),lines=[];let line='';
+ for(const word of words){const test=line?line+' '+word:word;if(line&&ctx.measureText(test).width>maxW-pad*2){lines.push(line);line=word;}else line=test;}
+ if(line)lines.push(line);
+ const w=Math.min(maxW,Math.max(...lines.map(v=>ctx.measureText(v).width))+pad*2),h=lines.length*lineH+pad*2;
+ const y=l.y>h+18?Math.max(6,l.y-h-10):Math.min(l.h-h-6,l.y+l.tile*level.rows+8),x=(l.w-w)/2;
+ ctx.fillStyle='rgba(2,12,25,.96)';ctx.strokeStyle='#49d9ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(x,y,w,h,9);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#e8fbff';ctx.textAlign='center';ctx.textBaseline='middle';lines.forEach((v,i)=>ctx.fillText(v,l.w/2,y+pad+lineH*(i+.5)));
+ if(guide.kind==='timed'&&level.id===21){
+  for(const cell of [5,15]){const idx=cell-1,gx=idx%level.cols,gy=Math.floor(idx/level.cols),px=l.x+(gx+.5)*l.tile,py=l.y+(gy+.5)*l.tile;
+   ctx.globalAlpha=.85;ctx.strokeStyle=cell===5?'#ffd36a':'#ff6388';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(px,py,l.tile*.34,0,Math.PI*2);ctx.stroke();
+   ctx.fillStyle=cell===5?'#ffd36a':'#ff9aae';ctx.font='bold '+Math.max(12,font*.82)+'px Arial';ctx.fillText(cell===5?'KEY':'HACKER',px,py-l.tile*.40);
+  }
+ }else if(guide.kind==='steps'){
+  const cell=guide.steps[guide.index],idx=cell-1,gx=idx%level.cols,gy=Math.floor(idx/level.cols),px=l.x+(gx+.5)*l.tile,py=l.y+(gy+.5)*l.tile,pulse=.5+.5*Math.sin(now/190);
+  ctx.globalAlpha=.55+.4*pulse;ctx.strokeStyle='#fff36b';ctx.lineWidth=3;ctx.beginPath();ctx.arc(px,py,l.tile*(.34+pulse*.05),0,Math.PI*2);ctx.stroke();
+  ctx.fillStyle='#fff36b';ctx.font='bold '+Math.max(13,font*.9)+'px Arial';ctx.fillText('TAP',px,py-l.tile*.42);
+ }
+ ctx.restore();
 }
 function drawDebugHud(state,l){
  ctx.save();ctx.textAlign='right';ctx.textBaseline='top';ctx.font='11px monospace';ctx.fillStyle='#70e8ff';
