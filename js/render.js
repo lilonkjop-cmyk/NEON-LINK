@@ -138,11 +138,14 @@ function drawOverlay(t,l,state,now){
   const disabled=overlayType==='hacker'?art===overlayArt.hackerOff:overlayType==='virus'?art===overlayArt.virusOff:false;
   const glow=overlayType==='antivirus'?'#35ff83':overlayType==='hacker'?(disabled?'#278dff':'#ff315b'):(disabled?'#43aaff':'#ff315b');
   ctx.shadowColor=glow;
-  ctx.shadowBlur=overlayType==='virus'?s*.24:overlayType==='hacker'?s*.18:s*.22;
-  // Layered soft halos give the original artwork a stronger neon presence.
-  ctx.globalAlpha=.22;ctx.shadowBlur=overlayType==='virus'?s*.34:s*.30;
-  ctx.drawImage(art,c.x-d*.54,c.y-d*.54,d*1.08,d*1.08);
-  ctx.globalAlpha=1;ctx.shadowBlur=overlayType==='virus'?s*.24:overlayType==='hacker'?s*.18:s*.22;
+  // Strong multi-pass neon halo: the source PNGs have soft/low-opacity edges,
+  // so one faint shadow pass made the overlays almost disappear.
+  const halo=overlayType==='virus'?.46:overlayType==='hacker'?.38:.42;
+  ctx.globalAlpha=.82;ctx.shadowBlur=s*halo;
+  ctx.drawImage(art,c.x-d*.58,c.y-d*.58,d*1.16,d*1.16);
+  ctx.globalAlpha=.72;ctx.shadowBlur=s*halo*.62;
+  ctx.drawImage(art,c.x-d*.55,c.y-d*.55,d*1.10,d*1.10);
+  ctx.globalAlpha=1;ctx.shadowBlur=overlayType==='virus'?s*.30:overlayType==='hacker'?s*.26:s*.28;
   // A slightly enlarged underlay thickens the original artwork without recoloring it.
   if(overlayType==='hacker'){
    // Lightweight digital accents: simple strokes only, no blur or compositing.
