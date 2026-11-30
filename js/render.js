@@ -377,6 +377,25 @@ function drawRouterGlitch(x,y,size,now){
   ctx.moveTo(196,148);ctx.lineTo(208,76);
   ctx.roundRect(56,148,168,64,16);
  };
+ // Very lightweight falling command-code behind the Router casing.
+ // Six fixed columns, a few short text draws each; no blur, gradients or extra canvases.
+ ctx.save();
+ ctx.beginPath();ctx.roundRect(57,149,166,62,14);ctx.clip();
+ ctx.fillStyle='rgba(1,10,18,.72)';ctx.fillRect(57,149,166,62);
+ ctx.globalAlpha=.13;ctx.fillStyle='#8affb5';ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.font='bold 17px Arial';ctx.fillText('ROUTER',140,181);
+ const streams=['01 10','A7 F2','RX 04','7C 1B','10 01','F0 2A'];
+ ctx.font='bold 8px monospace';ctx.textAlign='left';
+ for(let i=0;i<6;i++){
+  const x=64+i*26,offset=((now/190+i*13)%34);
+  ctx.globalAlpha=.22+(i%2)*.08;ctx.fillStyle=i%2?'#ffe45c':'#55ffad';
+  for(let row=0;row<4;row++){
+   const y=151+((offset+row*13)%58);
+   ctx.fillText(streams[(i+row)%streams.length],x,y);
+  }
+ }
+ ctx.restore();
+
  // Warm yellow infection trace layered over the original red casing.
  ctx.globalAlpha=.2+.12*pulse;ctx.strokeStyle='#ffe45c';ctx.lineWidth=12;
  ctx.shadowColor='#ffe45c';ctx.shadowBlur=13;casing();ctx.stroke();
