@@ -129,18 +129,6 @@ function overlaySprite(type,disabled,art,s,d){
  const half=Math.ceil(d*.58+s*halo*1.1);
  const cv=document.createElement('canvas');cv.width=cv.height=Math.ceil(half*2*dpr);
  const g=cv.getContext('2d');g.scale(dpr,dpr);g.translate(half,half);g.shadowColor=glow;
- if(type==='hacker'){
-  // Opaque cached cyber-shield plate: hides the cable beneath the hacker without
-  // changing the actual tile wiring or requiring any per-frame drawing.
-  const r=d*.535;
-  g.shadowBlur=0;g.globalAlpha=1;
-  g.beginPath();
-  for(let i=0;i<6;i++){const a=-Math.PI/2+i*Math.PI/3,x=Math.cos(a)*r,y=Math.sin(a)*r;if(i===0)g.moveTo(x,y);else g.lineTo(x,y);}
-  g.closePath();g.fillStyle=disabled?'#071b35':'#100d20';g.fill();
-  g.lineWidth=Math.max(1.5,s*.018);g.strokeStyle=disabled?'#318bd0':'#ff365f';g.stroke();
-  g.beginPath();g.arc(0,0,r*.88,0,Math.PI*2);g.lineWidth=Math.max(1,s*.006);g.strokeStyle=disabled?'rgba(85,180,255,.38)':'rgba(255,82,112,.38)';g.stroke();
-  g.beginPath();g.moveTo(-r*.72,0);g.lineTo(r*.72,0);g.moveTo(0,-r*.72);g.lineTo(0,r*.72);g.strokeStyle=disabled?'rgba(85,180,255,.18)':'rgba(255,82,112,.18)';g.stroke();
- }
  g.globalAlpha=.82;g.shadowBlur=s*halo;g.drawImage(art,-d*.58,-d*.58,d*1.16,d*1.16);
  g.globalAlpha=.72;g.shadowBlur=s*halo*.62;g.drawImage(art,-d*.55,-d*.55,d*1.10,d*1.10);
  if(type==='antivirus'){
