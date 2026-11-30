@@ -127,9 +127,9 @@ function drawOverlay(t,l,state){
  }
  if(art&&art.width>0){
   ctx.save();
-  const d=s*(overlayType==='hacker'?.9:.86);
+  const d=s*((overlayType==='hacker'||overlayType==='antivirus')?.9:.86);
   ctx.shadowColor=overlayType==='antivirus'?'#48ff9a':overlayType==='hacker'?(art===overlayArt.hacker?'#278dff':'#43aaff'):(art===overlayArt.virus?'#ff315b':'#43aaff');
-  ctx.shadowBlur=s*(overlayType==='hacker'?.085:.055);
+  ctx.shadowBlur=s*(overlayType==='hacker'?.085:overlayType==='antivirus'?.09:.055);
   ctx.drawImage(art,c.x-d/2,c.y-d/2,d,d);
   if(overlayType==='antivirus'){ctx.shadowColor='#35ff83';ctx.shadowBlur=d*.09;ctx.fillStyle='#35ff83';ctx.beginPath();ctx.arc(c.x,c.y,d*.023,0,Math.PI*2);ctx.fill();}
   ctx.restore();
