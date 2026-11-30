@@ -120,7 +120,7 @@ function drawVirusOverlay(size){
  ctx.globalAlpha=.65;ctx.fillStyle='#ffe1d8';ctx.beginPath();ctx.ellipse(-size*.045,-size*.065,size*.035,size*.018,-.5,0,Math.PI*2);ctx.fill();
  ctx.restore();
 }
-function drawOverlay(t,l,state){
+function drawOverlay(t,l,state,now){
  const overlay=t.over||t.overlay,overlayType=typeof overlay==='string'?overlay:overlay&&overlay.type;
  const c=center(t,l),s=l.tile;
  let art=null;
@@ -150,6 +150,28 @@ function drawOverlay(t,l,state){
    ctx.globalAlpha=.5;ctx.drawImage(art,c.x-d*.51,c.y-d*.51,d*1.02,d*1.02);ctx.globalAlpha=1;
   }
   ctx.drawImage(art,c.x-d/2,c.y-d/2,d,d);
+  if(overlayType==='virus'){
+   // Slow breathing neon pulse; occasional rectangular digital signal corruption.
+   const pulse=.5+.5*Math.sin((now||0)/1150);
+   ctx.save();ctx.globalCompositeOperation='screen';
+   ctx.globalAlpha=.12+.16*pulse;ctx.fillStyle=disabled?'#4caaff':'#ff234f';
+   ctx.shadowColor=disabled?'#43aaff':'#ff174b';ctx.shadowBlur=d*.24;
+   ctx.beginPath();ctx.arc(c.x,c.y,d*.37,0,Math.PI*2);ctx.fill();
+   const tick=Math.floor((now||0)/170),phase=((now||0)%1700)/1700;
+   for(let k=0;k<4;k++){
+    const seed=(tick*17+k*29+Math.floor(t.x*7+t.y*13))%97;
+    if(seed%3===0)continue;
+    const bx=c.x-d*.48+((seed*37)%83)/83*d*.96;
+    const by=c.y-d*.43+((seed*19)%79)/79*d*.86;
+    const bw=d*(.10+((seed*11)%17)/100),bh=d*(.018+((seed*7)%5)/180);
+    ctx.globalAlpha=(.12+.28*(.5+.5*Math.sin((now||0)/230+k*2)))*(phase<.22?1:.35);
+    ctx.fillRect(bx,by,bw,bh);
+    if(k===1){ctx.globalAlpha*=.55;ctx.fillRect(bx-d*.035,by+bh+d*.012,bw*.72,bh*.7);}
+   }
+   // Fine horizontal scan fragments give the red aura a corrupted-screen feel.
+   ctx.globalAlpha=.13+.08*pulse;ctx.fillRect(c.x-d*.42,c.y+d*.29,d*.84,Math.max(1,d*.009));
+   ctx.restore();
+  }
   if(overlayType==='antivirus'){
    // Fill the complete plus-shaped cross area, not just a thin green stroke.
    ctx.shadowColor='#35ff83';ctx.shadowBlur=d*.24;ctx.fillStyle='#35ff83';
@@ -358,7 +380,7 @@ function render(state,now){if(!canvas)return;const level=state.level,l=ensureLay
   if(t.t==='portal')drawPortal(t,l,now,state,level);
   const overlay=t.over||t.overlay,overlayType=typeof overlay==='string'?overlay:overlay&&overlay.type;
   if(t.t==='gate')drawSwitchGate(t,l,now,state);
-  if(overlayType==='key'||overlayType==='hacker'||overlayType==='virus'||overlayType==='antivirus')drawOverlay(t,l,state);
+  if(overlayType==='key'||overlayType==='hacker'||overlayType==='virus'||overlayType==='antivirus')drawOverlay(t,l,state,now);
   if(state.debug&&(t.t==='straight'||t.t==='corner'||t.t==='tee'||t.t==='stub'))drawDebugSol(t,l);
   drawCellNumber(t,l,level.cols);
  }
