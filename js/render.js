@@ -365,17 +365,36 @@ function targetGlitching(state,t){
  return Array.isArray(state.sim.rejectedTargets)&&state.sim.rejectedTargets.some(r=>r.x===t.x&&r.y===t.y);
 }
 function drawRouterGlitch(x,y,size,now){
- // Alternate red/green every 260 ms: a visible electrical fault, not a victory pulse.
- const green=Math.floor(now/260)%2===1,color=green?'#45ff91':'#ff304f';
- const cx=x+size/2,cy=y+size/2,r=size*.39;
- ctx.save();
- ctx.globalAlpha=.42;ctx.fillStyle=color;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();
- ctx.globalAlpha=1;ctx.strokeStyle=color;ctx.lineWidth=Math.max(4,size*.075);
- ctx.shadowColor=color;ctx.shadowBlur=size*.22;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.stroke();
- ctx.shadowBlur=0;ctx.fillStyle=color;ctx.globalAlpha=.95;
- const bar=size*.075,shift=green?size*.045:-size*.045;
- ctx.fillRect(x+size*.16+shift,cy-bar/2,size*.68,bar);
- ctx.fillRect(x+size*.16-shift,cy+bar*.9,size*.68,bar*.55);
+ // Infection travels along the Router's own casing instead of flashing a separate badge.
+ const pulse=.72+.28*Math.sin(now/430);
+ const left=x+size*.105,top=y+size*.485,w=size*.79,h=size*.235,r=size*.055;
+ ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
+
+ // A restrained red seam follows the physical front panel of the Router.
+ ctx.globalAlpha=.38+.2*pulse;ctx.strokeStyle='#ff244f';ctx.lineWidth=Math.max(1.5,size*.018);
+ ctx.beginPath();ctx.roundRect(left,top,w,h,r);ctx.stroke();
+
+ // A short travelling fault current runs around the casing edge.
+ ctx.globalAlpha=.9;ctx.strokeStyle='#ff315b';ctx.lineWidth=Math.max(2,size*.027);
+ ctx.shadowColor='#ff174b';ctx.shadowBlur=Math.min(7,size*.075);
+ ctx.setLineDash([size*.075,size*.105]);ctx.lineDashOffset=-(now/34)%(size*.18);
+ ctx.beginPath();ctx.roundRect(left,top,w,h,r);ctx.stroke();
+ ctx.setLineDash([]);ctx.shadowBlur=0;
+
+ // The three status LEDs stutter in sequence, as if the Router is shorting.
+ const ledY=y+size*.605,ledXs=[x+size*.31,x+size*.445,x+size*.58],active=Math.floor(now/230)%3;
+ for(let i=0;i<3;i++){
+  ctx.globalAlpha=i===active?.95:.28;ctx.fillStyle='#ff315b';
+  ctx.shadowColor='#ff174b';ctx.shadowBlur=i===active?Math.min(6,size*.065):0;
+  ctx.beginPath();ctx.arc(ledXs[i],ledY,Math.max(1.6,size*.022),0,Math.PI*2);ctx.fill();
+ }
+ ctx.shadowBlur=0;
+
+ // Brief red interference flickers across the Wi-Fi arcs, without hiding them.
+ if(Math.floor(now/170)%5===0){
+  ctx.globalAlpha=.72;ctx.strokeStyle='#ff4a69';ctx.lineWidth=Math.max(1,size*.012);
+  ctx.beginPath();ctx.moveTo(x+size*.39,y+size*.285);ctx.lineTo(x+size*.47,y+size*.305);ctx.stroke();
+ }
  ctx.restore();
 }
 function drawCellNumber(t,l,cols){
