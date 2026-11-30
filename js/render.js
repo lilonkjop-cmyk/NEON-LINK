@@ -129,6 +129,18 @@ function overlaySprite(type,disabled,art,s,d){
  const half=Math.ceil(d*.58+s*halo*1.1);
  const cv=document.createElement('canvas');cv.width=cv.height=Math.ceil(half*2*dpr);
  const g=cv.getContext('2d');g.scale(dpr,dpr);g.translate(half,half);g.shadowColor=glow;
+ if(type==='hacker'){
+  // Opaque cached cyber-shield plate: hides the cable beneath the hacker without
+  // changing the actual tile wiring or requiring any per-frame drawing.
+  const r=d*.535;
+  g.shadowBlur=0;g.globalAlpha=1;
+  g.beginPath();
+  for(let i=0;i<6;i++){const a=-Math.PI/2+i*Math.PI/3,x=Math.cos(a)*r,y=Math.sin(a)*r;if(i===0)g.moveTo(x,y);else g.lineTo(x,y);}
+  g.closePath();g.fillStyle=disabled?'#071b35':'#100d20';g.fill();
+  g.lineWidth=Math.max(1.5,s*.018);g.strokeStyle=disabled?'#318bd0':'#ff365f';g.stroke();
+  g.beginPath();g.arc(0,0,r*.88,0,Math.PI*2);g.lineWidth=Math.max(1,s*.006);g.strokeStyle=disabled?'rgba(85,180,255,.38)':'rgba(255,82,112,.38)';g.stroke();
+  g.beginPath();g.moveTo(-r*.72,0);g.lineTo(r*.72,0);g.moveTo(0,-r*.72);g.lineTo(0,r*.72);g.strokeStyle=disabled?'rgba(85,180,255,.18)':'rgba(255,82,112,.18)';g.stroke();
+ }
  g.globalAlpha=.82;g.shadowBlur=s*halo;g.drawImage(art,-d*.58,-d*.58,d*1.16,d*1.16);
  g.globalAlpha=.72;g.shadowBlur=s*halo*.62;g.drawImage(art,-d*.55,-d*.55,d*1.10,d*1.10);
  if(type==='antivirus'){
@@ -683,10 +695,17 @@ function drawWinWave(state,l,now){
 }
 function drawRings(context,now){
  for(let i=rings.length-1;i>=0;i--){
-  const ring=rings[i],p=(now-ring.start)/500;
+  const ring=rings[i],p=(now-ring.start)/460;
   if(p>=1){rings.splice(i,1);continue;}
-  context.save();context.globalAlpha=1-p;context.strokeStyle='#45dfff';context.lineWidth=2;
-  context.beginPath();context.arc(ring.x,ring.y,8+p*34,0,Math.PI*2);context.stroke();context.restore();
+  context.save();
+  const fade=1-p;
+  // Two lightweight expanding holographic ripples and a brief central touch spark.
+  context.globalAlpha=fade*.9;context.strokeStyle='#63eaff';context.lineWidth=2.2*(1-p*.45);
+  context.beginPath();context.arc(ring.x,ring.y,5+p*37,0,Math.PI*2);context.stroke();
+  const p2=Math.max(0,p-.16)/.84;
+  if(p>.16){context.globalAlpha=(1-p2)*.48;context.strokeStyle='#b6f7ff';context.lineWidth=1.25;context.beginPath();context.arc(ring.x,ring.y,4+p2*27,0,Math.PI*2);context.stroke();}
+  context.globalAlpha=fade*.72;context.fillStyle='#d9fbff';context.beginPath();context.arc(ring.x,ring.y,1.5+fade*2.2,0,Math.PI*2);context.fill();
+  context.restore();
  }
 }
 function drawPulses(state,l,now){
