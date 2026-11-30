@@ -566,24 +566,33 @@ function drawEndpointCaption(t,x,y,size,inputSide){
  const source=t.t==='source',label=source?'WI-FI':'ROUTER';
  const color=source?'#48dfff':'#65ffc0';
  ctx.save();
- // Keep endpoint labels compact so they never cover the icon when the board is scaled down.
- const maxWidth=size*.72;
- let font=Math.min(8,size*.105);
+ // WI-FI is deliberately restored to its original bottom position and sizing.
+ if(source){
+  let font=Math.max(5,Math.min(11,size*.15));
+  ctx.font='bold '+font+'px Arial';const measured=ctx.measureText(label).width;
+  if(measured>size-8)font*=((size-8)/measured);
+  ctx.font='bold '+font+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+  const w=Math.min(size-4,ctx.measureText(label).width+8),h=Math.max(8,font+4);
+  const bx=x+(size-w)/2,by=y+size-h-2;
+  ctx.fillStyle='rgba(2,10,23,.94)';ctx.strokeStyle=color;ctx.lineWidth=1;
+  ctx.beginPath();ctx.roundRect(bx,by,w,h,4);ctx.fill();ctx.stroke();
+  ctx.fillStyle=color;ctx.fillText(label,x+size/2,by+h/2+.3);
+  ctx.restore();return;
+ }
+ // Router captions use only the top/bottom edges. Side arrows never move the label.
+ const maxWidth=size*.94;
+ let font=Math.min(12,Math.max(7,size*.18));
  ctx.font='bold '+font+'px Arial';
  const measured=ctx.measureText(label).width;
- if(measured>maxWidth-5)font=Math.max(3, font*((maxWidth-5)/measured));
+ if(measured>maxWidth-6)font=Math.max(6,font*((maxWidth-6)/measured));
  ctx.font='bold '+font+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
- const w=Math.min(maxWidth,ctx.measureText(label).width+5),h=Math.max(6,font+3);
- // Put the Router label on the side opposite its real accepted input direction.
- // For left/right inputs, use the opposite horizontal edge; the pill stays narrow.
- const side=Number.isInteger(inputSide)?inputSide:2;
- let bx=x+(size-w)/2,by=y+(size-h)/2;
- if(side===2)by=y+2;
- else if(side===0)by=y+size-h-2;
- else if(side===1)bx=x+2;
- else if(side===3)bx=x+size-w-2;
- ctx.fillStyle='rgba(2,10,23,.94)';ctx.strokeStyle=color;ctx.lineWidth=Math.max(.65,size*.006);
- ctx.beginPath();ctx.roundRect(bx,by,w,h,Math.max(2,h*.28));ctx.fill();ctx.stroke();
+ const w=Math.min(maxWidth,ctx.measureText(label).width+6),h=Math.max(8,font+4);
+ const bx=x+(size-w)/2;
+ // Arrow entering from above => label below; entering from below => label above.
+ // Left/right arrows leave the label at its normal bottom position.
+ const by=y+(inputSide===0?size-h-2:inputSide===2?2:size-h-2);
+ ctx.fillStyle='rgba(2,10,23,.94)';ctx.strokeStyle=color;ctx.lineWidth=Math.max(.8,size*.008);
+ ctx.beginPath();ctx.roundRect(bx,by,w,h,4);ctx.fill();ctx.stroke();
  ctx.fillStyle=color;ctx.fillText(label,bx+w/2,by+h/2+.2);
  ctx.restore();
 }
@@ -760,23 +769,32 @@ function sameOpenings(tile,rot){const a=NL_SIM.openings(tile).slice().sort((x,y)
 function drawTutorial(level,l,now){const t=level.tiles.find(v=>(v.t==='straight'||v.t==='corner')&&!sameOpenings(v,v.sol));if(!t)return;const c=center(t,l),pulse=.5+.5*Math.sin(now/190);ctx.save();ctx.globalAlpha=.35+.55*pulse;ctx.strokeStyle='#19d3ff';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(c.x,c.y,l.tile*.38+pulse*4,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=.95;ctx.fillStyle='#d9ffff';ctx.strokeStyle='#19d3ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(c.x+8,c.y+2);ctx.lineTo(c.x+8,c.y+20);ctx.lineTo(c.x+13,c.y+15);ctx.lineTo(c.x+18,c.y+25);ctx.lineTo(c.x+22,c.y+23);ctx.lineTo(c.x+17,c.y+13);ctx.lineTo(c.x+24,c.y+13);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
 function drawTutorialHint(level,l){
  const message=level.id===8?'T-junction: 3 directions':'Tap a wire to rotate it  •  Blue = signal';
+ // Use genuinely readable screen-space typography; wrap on narrow phones instead of shrinking it.
  const compact=l.w>l.h&&l.h<700;
- const font=Math.max(8,Math.min(compact?10:13,l.tile*.085));
- ctx.save();ctx.font='600 '+font+'px Arial';const padX=compact?7:11,h=font+(compact?8:12);
- const maxW=Math.min(l.w-20,compact?l.w*.78:460),w=Math.min(maxW,ctx.measureText(message).width+padX*2);
- let cx=l.w/2,cy;
- const boardTop=l.y,boardBottom=l.y+l.tile*level.rows,bottomSpace=l.h-boardBottom,topSpace=boardTop;
- if(level.id===8){
-  const tee=level.tiles.find(t=>t.t==='tee');
-  if(tee){const c=center(tee,l);cx=Math.max(w/2+6,Math.min(l.w-w/2-6,c.x));cy=c.y-l.tile*.43;}
-  else cy=Math.max(48,boardTop-14);
- }else if(bottomSpace>=h+7)cy=boardBottom+h*.5+3;
- else if(topSpace>=h+30)cy=boardTop-h*.5-3;
- else cy=Math.min(l.h-h*.5-4,Math.max(h*.5+42,boardTop+4));
- const x=Math.max(5,Math.min(l.w-w-5,cx-w/2)),y=Math.max(34,Math.min(l.h-h-4,cy-h/2));
- ctx.fillStyle='rgba(2,12,25,.88)';ctx.strokeStyle='rgba(73,217,255,.72)';ctx.lineWidth=1;
- ctx.beginPath();ctx.roundRect(x,y,w,h,Math.max(4,h*.35));ctx.fill();ctx.stroke();
- ctx.fillStyle='#d9f8ff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(message,x+w/2,y+h/2+.3,maxW-padX*2);
+ const font=Math.max(compact?15:16,Math.min(compact?18:22,l.tile*.16));
+ const padX=14,padY=10,lineH=font*1.28,maxW=Math.max(120,Math.min(l.w-20,560));
+ ctx.save();ctx.font='bold '+font+'px Arial';
+ const words=message.split(/\s+/),lines=[];let line='';
+ for(const word of words){
+  const test=line?line+' '+word:word;
+  if(line&&ctx.measureText(test).width>maxW-padX*2){lines.push(line);line=word;}else line=test;
+ }
+ if(line)lines.push(line);
+ const h=lines.length*lineH+padY*2;
+ const w=Math.min(maxW,Math.max(...lines.map(v=>ctx.measureText(v).width))+padX*2);
+ const boardTop=l.y,boardBottom=l.y+l.tile*level.rows;
+ const topGap=boardTop,bottomGap=l.h-boardBottom;
+ let y;
+ if(bottomGap>=h+12)y=boardBottom+8;
+ else if(topGap>=h+44)y=boardTop-h-8;
+ else y=Math.max(38,Math.min(l.h-h-6,boardBottom+6));
+ // Level 8's T-junction hint stays outside the board whenever there is room.
+ if(level.id===8&&bottomGap>=h+12)y=boardBottom+8;
+ const x=(l.w-w)/2;
+ ctx.fillStyle='rgba(2,12,25,.96)';ctx.strokeStyle='rgba(73,217,255,.95)';ctx.lineWidth=1.6;
+ ctx.beginPath();ctx.roundRect(x,y,w,h,9);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#e8fbff';ctx.textAlign='center';ctx.textBaseline='middle';
+ lines.forEach((v,i)=>ctx.fillText(v,l.w/2,y+padY+lineH*(i+.5)));
  ctx.restore();
 }
 function drawButton(x,y,s,r=17){ctx.save();ctx.fillStyle='rgba(7,25,43,.9)';ctx.strokeStyle='#28628d';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#c8f5ff';ctx.font=(r*1.18)+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s,x,y);ctx.restore();}
