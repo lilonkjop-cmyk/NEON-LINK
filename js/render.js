@@ -658,9 +658,10 @@ function drawCampaignGuide(guide,level,l,now){
    ctx.fillStyle=cell===5?'#ffd36a':'#ff9aae';ctx.font='bold '+Math.max(12,font*.82)+'px Arial';ctx.fillText(cell===5?'KEY':'HACKER',px,py-l.tile*.40);
   }
  }else if(guide.kind==='steps'){
-  const cell=guide.steps[guide.index],idx=cell-1,gx=idx%level.cols,gy=Math.floor(idx/level.cols),px=l.x+(gx+.5)*l.tile,py=l.y+(gy+.5)*l.tile,pulse=.5+.5*Math.sin(now/190);
-  ctx.globalAlpha=.55+.4*pulse;ctx.strokeStyle='#fff36b';ctx.lineWidth=3;ctx.beginPath();ctx.arc(px,py,l.tile*(.34+pulse*.05),0,Math.PI*2);ctx.stroke();
-  ctx.fillStyle='#fff36b';ctx.font='bold '+Math.max(13,font*.9)+'px Arial';ctx.fillText('TAP',px,py-l.tile*.42);
+  const cell=guide.steps[guide.index],idx=cell-1,gx=idx%level.cols,gy=Math.floor(idx/level.cols),px=l.x+(gx+.5)*l.tile,py=l.y+(gy+.5)*l.tile;
+  // Reuse the exact animated cyan ring and hand cursor from campaign tutorials on levels 1–3.
+  drawTutorialPointer({x:px,y:py},l,now);
+  ctx.fillStyle='#d9ffff';ctx.font='bold '+Math.max(13,font*.9)+'px Arial';ctx.fillText('TAP',px,py-l.tile*.42);
  }
  ctx.restore();
 }
@@ -790,7 +791,19 @@ function tracePoint(tile,a,b,p,s){
 function dirPoint(d,s){return {x:d===1?s:d===3?-s:0,y:d===2?s:d===0?-s:0};}
 function sameOpenings(tile,rot){const a=NL_SIM.openings(tile).slice().sort((x,y)=>x-y).join(',');const b=NL_SIM.openings({...tile,rot}).slice().sort((x,y)=>x-y).join(',');return a===b;}
 
-function drawTutorial(level,l,now){const t=level.tiles.find(v=>(v.t==='straight'||v.t==='corner')&&!sameOpenings(v,v.sol));if(!t)return;const c=center(t,l),pulse=.5+.5*Math.sin(now/190);ctx.save();ctx.globalAlpha=.35+.55*pulse;ctx.strokeStyle='#19d3ff';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(c.x,c.y,l.tile*.38+pulse*4,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=.95;ctx.fillStyle='#d9ffff';ctx.strokeStyle='#19d3ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(c.x+8,c.y+2);ctx.lineTo(c.x+8,c.y+20);ctx.lineTo(c.x+13,c.y+15);ctx.lineTo(c.x+18,c.y+25);ctx.lineTo(c.x+22,c.y+23);ctx.lineTo(c.x+17,c.y+13);ctx.lineTo(c.x+24,c.y+13);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
+function drawTutorialPointer(c,l,now){
+ const pulse=.5+.5*Math.sin(now/190);
+ ctx.save();
+ ctx.globalAlpha=.35+.55*pulse;ctx.strokeStyle='#19d3ff';ctx.lineWidth=2.5;
+ ctx.beginPath();ctx.arc(c.x,c.y,l.tile*.38+pulse*4,0,Math.PI*2);ctx.stroke();
+ ctx.globalAlpha=.95;ctx.fillStyle='#d9ffff';ctx.strokeStyle='#19d3ff';ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(c.x+8,c.y+2);ctx.lineTo(c.x+8,c.y+20);ctx.lineTo(c.x+13,c.y+15);ctx.lineTo(c.x+18,c.y+25);ctx.lineTo(c.x+22,c.y+23);ctx.lineTo(c.x+17,c.y+13);ctx.lineTo(c.x+24,c.y+13);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.restore();
+}
+function drawTutorial(level,l,now){
+ const t=level.tiles.find(v=>(v.t==='straight'||v.t==='corner')&&!sameOpenings(v,v.sol));
+ if(t)drawTutorialPointer(center(t,l),l,now);
+}
 function drawTutorialHint(level,l){
  const message=level.id===8?'T-junction: 3 directions':'Tap a wire to rotate it  •  Blue = signal';
  // Use genuinely readable screen-space typography; wrap on narrow phones instead of shrinking it.
