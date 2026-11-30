@@ -213,7 +213,7 @@ function drawEndpointPorts(t,x,y,size){
 }
 function drawWifiSignal(x,y,size,now){
  // Five classic nested Wi-Fi arcs, centred above the signal dot.
- const scale=size/140,cx=x+size*.5,cy=y+size*.70;
+ const scale=size/140*1.25,cx=x+size*.5,cy=y+size*.70;
  const radii=[13,22,31,40,49],cycle=(now%1700)/1000;
  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
  for(let i=0;i<radii.length;i++){
