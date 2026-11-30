@@ -212,24 +212,24 @@ function drawEndpointPorts(t,x,y,size){
  ctx.globalAlpha=.22;ctx.strokeStyle=C.active;ctx.lineWidth=Math.max(7,size*.12);ctx.stroke();ctx.restore();
 }
 function drawWifiSignal(x,y,size,now){
- // Five green signal arcs light from the centre outward, then gently fade and repeat.
- const scale=size/140,cx=x+size*.5,cy=y+size*.5;
- const radii=[14,28,42,56,70],cycle=(now%1700)/1000;
+ // Five classic nested Wi-Fi arcs, centred above the signal dot.
+ const scale=size/140,cx=x+size*.5,cy=y+size*.70;
+ const radii=[13,22,31,40,49],cycle=(now%1700)/1000;
  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
  for(let i=0;i<radii.length;i++){
   const phase=(cycle-i*.145+1.7)%1.7;
   const wave=phase<.72?Math.sin(Math.PI*phase/.72):0;
-  const alpha=.12+.88*wave;
-  const r=radii[i]*scale,ex=r*.707,ey=r*.58;
-  ctx.globalAlpha=alpha*.20;ctx.strokeStyle='#2dff9a';ctx.lineWidth=10*scale;
-  ctx.shadowColor='#2dff9a';ctx.shadowBlur=13*scale;
-  ctx.beginPath();ctx.moveTo(cx-ex,cy+ey);ctx.quadraticCurveTo(cx,cy-r,cx+ex,cy+ey);ctx.stroke();
-  ctx.globalAlpha=alpha*.55;ctx.lineWidth=5.5*scale;ctx.shadowBlur=8*scale;
-  ctx.beginPath();ctx.moveTo(cx-ex,cy+ey);ctx.quadraticCurveTo(cx,cy-r,cx+ex,cy+ey);ctx.stroke();
-  ctx.globalAlpha=alpha;ctx.lineWidth=2.8*scale;ctx.shadowBlur=4*scale;
-  ctx.strokeStyle='#2dff9a';ctx.beginPath();ctx.moveTo(cx-ex,cy+ey);ctx.quadraticCurveTo(cx,cy-r,cx+ex,cy+ey);ctx.stroke();
-  ctx.globalAlpha=alpha*.9;ctx.strokeStyle='#d9fff0';ctx.lineWidth=1*scale;ctx.shadowBlur=0;
-  ctx.beginPath();ctx.moveTo(cx-ex,cy+ey);ctx.quadraticCurveTo(cx,cy-r,cx+ex,cy+ey);ctx.stroke();
+  const alpha=.10+.90*wave,r=radii[i]*scale;
+  // A true Wi-Fi arc: a clean upper semicircle, open at the bottom.
+  const drawArc=(width,color,opacity,blur)=>{
+   ctx.globalAlpha=alpha*opacity;ctx.strokeStyle=color;ctx.lineWidth=width*scale;
+   ctx.shadowColor='#2dff9a';ctx.shadowBlur=blur*scale;
+   ctx.beginPath();ctx.arc(cx,cy,r,Math.PI*1.25,Math.PI*1.75,false);ctx.stroke();
+  };
+  drawArc(9,'#2dff9a',.18,12);
+  drawArc(4.5,'#2dff9a',.52,7);
+  drawArc(2.5,'#2dff9a',1,3);
+  drawArc(1,'#d9fff0',.85,0);
  }
  ctx.restore();
 }
