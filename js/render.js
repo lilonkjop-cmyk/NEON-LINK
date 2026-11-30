@@ -90,16 +90,13 @@ function drawAntivirusOverlay(size){
  ctx.lineTo(-s*.155,-s*.135);ctx.closePath();
  ctx.fillStyle='#073d70';ctx.strokeStyle='#55dfff';ctx.lineWidth=Math.max(2,s*.025);
  ctx.shadowColor='#19cfff';ctx.shadowBlur=s*.16;ctx.fill();ctx.stroke();ctx.shadowBlur=0;
- const arm=s*.245,thick=s*.105;
- ctx.fillStyle='#35ff83';ctx.shadowColor='#35ff83';ctx.shadowBlur=s*.22;
- ctx.beginPath();
- ctx.moveTo(-thick/2,-arm/2);ctx.lineTo(thick/2,-arm/2);
- ctx.lineTo(thick/2,-thick/2);ctx.lineTo(arm/2,-thick/2);
- ctx.lineTo(arm/2,thick/2);ctx.lineTo(thick/2,thick/2);
- ctx.lineTo(thick/2,arm/2);ctx.lineTo(-thick/2,arm/2);
- ctx.lineTo(-thick/2,thick/2);ctx.lineTo(-arm/2,thick/2);
- ctx.lineTo(-arm/2,-thick/2);ctx.lineTo(-thick/2,-thick/2);
- ctx.closePath();ctx.fill();
+ const arm=s*.255,thick=s*.112;
+ ctx.fillStyle='#35ff83';ctx.shadowColor='#35ff83';ctx.shadowBlur=s*.18;
+ // Two overlapping solid rectangles make the whole cross interior opaque.
+ ctx.fillRect(-arm/2,-thick/2,arm,thick);
+ ctx.fillRect(-thick/2,-arm/2,thick,arm);
+ ctx.shadowBlur=0;ctx.globalAlpha=.42;ctx.fillStyle='#d9fff0';
+ ctx.fillRect(-arm*.34,-thick*.12,arm*.68,Math.max(1,thick*.18));
  ctx.restore();
 }
 function drawVirusOverlay(size){
@@ -135,13 +132,14 @@ function overlaySprite(type,disabled,art,s,d){
  g.globalAlpha=.82;g.shadowBlur=s*halo;g.drawImage(art,-d*.58,-d*.58,d*1.16,d*1.16);
  g.globalAlpha=.72;g.shadowBlur=s*halo*.62;g.drawImage(art,-d*.55,-d*.55,d*1.10,d*1.10);
  if(type==='antivirus'){
-  g.globalAlpha=1;g.shadowBlur=d*.24;g.fillStyle='#35ff83';
-  const arm=d*.245,th=d*.105;
-  g.beginPath();
-  g.moveTo(-th/2,-arm/2);g.lineTo(th/2,-arm/2);g.lineTo(th/2,-th/2);g.lineTo(arm/2,-th/2);
-  g.lineTo(arm/2,th/2);g.lineTo(th/2,th/2);g.lineTo(th/2,arm/2);g.lineTo(-th/2,arm/2);
-  g.lineTo(-th/2,th/2);g.lineTo(-arm/2,th/2);g.lineTo(-arm/2,-th/2);g.lineTo(-th/2,-th/2);
-  g.closePath();g.fill();
+  // Solid medical cross: two overlapping filled bars guarantee there is no hollow centre.
+  g.globalAlpha=1;g.shadowBlur=d*.20;g.fillStyle='#35ff83';
+  const arm=d*.255,th=d*.112;
+  g.fillRect(-arm/2,-th/2,arm,th);
+  g.fillRect(-th/2,-arm/2,th,arm);
+  // A subtle mint highlight keeps the symbol crisp without changing its silhouette.
+  g.shadowBlur=0;g.globalAlpha=.42;g.fillStyle='#d9fff0';
+  g.fillRect(-arm*.34,-th*.12,arm*.68,Math.max(1,th*.18));
  }
  e={cv,half};overlaySprites.set(key,e);return e;
 }
@@ -176,6 +174,26 @@ if(art&&art.width>0){
   ctx.save();
   ctx.shadowBlur=0;ctx.shadowColor='transparent';
   ctx.drawImage(sp.cv,c.x-sp.half,c.y-sp.half,sp.half*2,sp.half*2);
+  if(overlayType==='antivirus'){
+   // Calm protective pulse: a breathing shield ring and three orbiting signal nodes.
+   // Only basic Canvas strokes/fills are used per frame; no blur, filters or extra canvases.
+   const phase=(now||0)/1450,pulse=.5+.5*Math.sin(phase*Math.PI*2);
+   ctx.save();
+   ctx.globalAlpha=.16+.12*pulse;ctx.strokeStyle='#55ffb0';
+   ctx.lineWidth=Math.max(1,d*.012);
+   ctx.beginPath();ctx.arc(c.x,c.y,d*(.455+.012*pulse),0,Math.PI*2);ctx.stroke();
+   ctx.setLineDash([d*.055,d*.045]);ctx.lineDashOffset=-(now||0)/95;
+   ctx.globalAlpha=.32+.12*pulse;ctx.lineWidth=Math.max(1,d*.009);
+   ctx.beginPath();ctx.arc(c.x,c.y,d*.49,0,Math.PI*2);ctx.stroke();
+   ctx.setLineDash([]);
+   for(let k=0;k<3;k++){
+    const a=phase*.72+k*Math.PI*2/3,rr=d*.49;
+    ctx.globalAlpha=.62+.22*Math.sin(phase*2+k);
+    ctx.fillStyle=k===1?'#d9fff0':'#55ffb0';
+    ctx.beginPath();ctx.arc(c.x+Math.cos(a)*rr,c.y+Math.sin(a)*rr,Math.max(1.5,d*.018),0,Math.PI*2);ctx.fill();
+   }
+   ctx.restore();
+  }
   if(overlayType==='hacker'){
    // Lightweight digital accents: simple strokes only, no blur or compositing.
    ctx.save();
