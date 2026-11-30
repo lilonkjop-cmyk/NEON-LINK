@@ -370,8 +370,8 @@ function routerInputConnected(t,side,tilesByCoord){
  return NL_SIM.openings(physical).includes((side+2)%4);
 }
 function drawRouterInputArrow(t,l,now,tilesByCoord){
- // A Router may accept signal from several sides. Draw and evaluate every port independently.
- const sides=NL_SIM.openings(t);
+ // Only the user-confirmed solved-route input side(s) are shown.
+ const sides=Array.isArray(t.hintInputs)?t.hintInputs:[];
  if(!sides.length)return;
  const c=center(t,l),s=l.tile;
  const pulse=.78+.22*Math.sin(now/190);
