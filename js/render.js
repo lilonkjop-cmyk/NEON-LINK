@@ -2,7 +2,7 @@
 'use strict';
 const C=NL_CONFIG.colors,renderScriptUrl=document.currentScript.src;
 let canvas,ctx,bg=null,bgWorld=-1,layout=null,layoutKey='';const rings=[];const iconSheet=new Image();iconSheet.src=new URL('../neon_icons.svg',document.currentScript.src).href;const tileSheet=new Image();tileSheet.src=new URL('../neon_tiles.svg',document.currentScript.src).href;const overlayArt={antivirus:null,hacker:null,hackerOff:null,virus:null,virusOff:null};let overlayLoadQueue=Promise.resolve();function loadOverlaySprite(key,path){overlayLoadQueue=overlayLoadQueue.then(()=>new Promise(resolve=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=512;c.height=512;const g=c.getContext('2d');g.drawImage(img,0,0,512,512);overlayArt[key]=c;img.onload=img.onerror=null;img.src='data:,';resolve();};img.onerror=()=>{img.onload=img.onerror=null;resolve();};img.src=new URL(path,renderScriptUrl).href;}));}loadOverlaySprite('antivirus','../generators/antivirus_transparent.png');loadOverlaySprite('hacker','../generators/hacker_final_transparent.png');loadOverlaySprite('hackerOff','../generators/hacker_off_transparent.png');loadOverlaySprite('virusOff','../generators/virus_dead_transparent.png');loadOverlaySprite('virus','../generators/virus_alive_transparent.png');
-function resize(){const d=Math.min(window.devicePixelRatio||1,NL_CONFIG.DPR_MAX),w=innerWidth,h=innerHeight;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);layout=null;layoutKey='';bg=null;bgWorld=-1;}
+function resize(){const d=Math.min(window.devicePixelRatio||1,NL_CONFIG.DPR_MAX),w=innerWidth,h=innerHeight;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);layout=null;layoutKey='';bg=null;bgWorld=-1;staticBoard=null;staticBoardKey='';}
 function makeLayout(level){const w=innerWidth,h=innerHeight,compact=w>h&&h<700,margin=compact?4:36,top=compact?4:74,bottom=compact?4:36,maxTile=compact?180:118;const tile=Math.max(22,Math.min((w-margin*2)/level.cols,(h-top-bottom)/level.rows,maxTile));const gw=tile*level.cols,gh=tile*level.rows;return {w,h,tile,x:(w-gw)/2,y:top+(h-top-bottom-gh)/2,compact};}
 function background(level,l){const world=level.world||0;if(bg&&bg.width===l.w&&bg.height===l.h&&bgWorld===world)return bg;const b=document.createElement('canvas');b.width=Math.ceil(l.w);b.height=Math.ceil(l.h);const g=b.getContext('2d'),p=NL_CONFIG.palette[world%NL_CONFIG.palette.length];g.fillStyle=p.bg;g.fillRect(0,0,b.width,b.height);g.strokeStyle=p.line;g.lineWidth=1;
  for(let i=0;i<18;i++){const x=(i*97)%b.width,y=(i*67)%b.height;g.beginPath();g.moveTo(x,y);g.lineTo(x+36,y);g.lineTo(x+36,y+24);g.lineTo(x+92,y+24);g.stroke();g.fillStyle=p.line;g.beginPath();g.arc(x,y,2,0,Math.PI*2);g.fill();}
@@ -554,6 +554,36 @@ function drawRouterGlitch(x,y,size,now){
  }
  ctx.restore();
 }
+
+// Static board layer: background, cell plates and cell indices are rasterised once per
+// level/layout/board structure. Wires, portals, overlays and all animated effects stay live.
+let staticBoard=null,staticBoardKey='';
+function boardStaticKey(level,l){
+ const dpr=(ctx.getTransform&&ctx.getTransform().a)||1;
+ const shape=level.tiles.map(t=>[t.x,t.y,t.t,t.slot?1:0].join(',')).join(';');
+ return [level.id,level.world||0,l.w,l.h,l.x,l.y,l.tile,l.compact,dpr,shape].join('|');
+}
+function buildStaticBoard(level,l){
+ const dpr=(ctx.getTransform&&ctx.getTransform().a)||1,key=boardStaticKey(level,l);
+ if(staticBoard&&staticBoardKey===key)return staticBoard;
+ const cv=document.createElement('canvas');
+ cv.width=Math.max(1,Math.ceil(l.w*dpr));cv.height=Math.max(1,Math.ceil(l.h*dpr));
+ const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+ g.drawImage(background(level,l),0,0,l.w,l.h);
+ for(const t of level.tiles){
+  const x=l.x+t.x*l.tile,y=l.y+t.y*l.tile;
+  if(t.t==='empty'){if(t.slot){g.fillStyle='rgba(5,19,35,.78)';g.strokeStyle=C.border;g.lineWidth=1.4;g.beginPath();g.roundRect(x+2,y+2,l.tile-4,l.tile-4,8);g.fill();g.stroke();}continue;}
+  if(t.t!=='source'&&t.t!=='target'){
+   g.fillStyle='rgba(5,19,35,.78)';g.strokeStyle=C.border;g.lineWidth=1.4;
+   g.beginPath();g.roundRect(x+2,y+2,l.tile-4,l.tile-4,8);g.fill();g.stroke();
+  }
+  const n=t.y*level.cols+t.x+1,font=Math.max(5,Math.min(9,l.tile*.105)),w=Math.max(11,l.tile*.23),h=Math.max(8,l.tile*.18);
+  g.save();g.fillStyle='rgba(1,8,19,.72)';g.beginPath();g.roundRect(x+3,y+3,w,h,3);g.fill();
+  g.fillStyle='rgba(190,220,240,.78)';g.font='bold '+font+'px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(String(n),x+3+w/2,y+3+h/2+.2);g.restore();
+ }
+ staticBoard=cv;staticBoardKey=key;return staticBoard;
+}
+
 function drawCellNumber(t,l,cols){
  const n=t.y*cols+t.x+1,x=l.x+t.x*l.tile,y=l.y+t.y*l.tile;
  const font=Math.max(5,Math.min(9,l.tile*.105)),w=Math.max(11,l.tile*.23),h=Math.max(8,l.tile*.18);
@@ -598,19 +628,12 @@ function drawEndpointCaption(t,x,y,size,inputSide){
  ctx.restore();
 }
 function drawNode(t,l,won){const c=center(t,l),r=l.tile*.29;ctx.save();ctx.fillStyle='#071b2b';ctx.strokeStyle=t.t==='source'?C.source:(won?C.targetOn:C.target);ctx.lineWidth=3;ctx.beginPath();ctx.arc(c.x,c.y,r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle=ctx.strokeStyle;ctx.font='bold '+Math.round(l.tile*.27)+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t.t==='source'?'⌁':(won?'✓':'◎'),c.x,c.y+1);ctx.restore();}
-function render(state,now){if(!canvas)return;const level=state.level,l=ensureLayout(level);ctx.clearRect(0,0,l.w,l.h);ctx.drawImage(background(level,l),0,0);
+function render(state,now){if(!canvas)return;const level=state.level,l=ensureLayout(level);ctx.clearRect(0,0,l.w,l.h);ctx.drawImage(buildStaticBoard(level,l),0,0,l.w,l.h);
  const tilesByCoord=(state.renderCache&&state.renderCache.tilesByCoord)||new Map(level.tiles.map(t=>[t.x+','+t.y,t]));
  const compact=l.compact;ctx.fillStyle='#b9eaff';ctx.font=(compact?'600 11px':'600 13px')+' Arial';ctx.textAlign='left';ctx.fillText('LEVEL '+level.id,compact?12:20,compact?20:28);if(state.debug)drawDebugHud(state,l);
  drawButton(compact?82:26,compact?18:52,'↻',compact?14:17);drawButton(l.w-(compact?20:26),compact?18:52,state.sound?'◖':'◗',compact?14:17);
  if(l.w<l.h&&!window.NL_PREVIEW_ALLOW_PORTRAIT){drawRotate(l);return;}
- for(const t of level.tiles){const x=l.x+t.x*l.tile,y=l.y+t.y*l.tile;if(t.t==='empty'){
-   // Only explicitly requested empty slots get a tile body; all other empties show the bare background.
-   if(t.slot){
-    ctx.fillStyle='rgba(5,19,35,.78)';ctx.strokeStyle=C.border;ctx.lineWidth=1.4;
-    roundRect(x+2,y+2,l.tile-4,l.tile-4,8);ctx.fill();ctx.stroke();
-   }
-   continue;
-  }
+ for(const t of level.tiles){const x=l.x+t.x*l.tile,y=l.y+t.y*l.tile;if(t.t==='empty')continue;
   if(t.t==='source'||t.t==='target'){
    drawEndpointPorts(t,x,y,l.tile);
    const glitch=t.t==='target'&&targetGlitching(state,t);
@@ -620,11 +643,9 @@ function render(state,now){if(!canvas)return;const level=state.level,l=ensureLay
     if(t.t==='target')drawRouterInputArrow(t,l,now,tilesByCoord);
    const routerInputs=Array.isArray(t.hintInputs)?t.hintInputs:NL_SIM.openings(t);
    drawEndpointCaption(t,x,y,l.tile,t.t==='target'?routerInputs[0]:undefined);
-   drawCellNumber(t,l,level.cols);
    continue;
   }
-  // Every tile, including switch, keeps the same cell background and border.
-  ctx.fillStyle='rgba(5,19,35,.78)';ctx.strokeStyle=C.border;ctx.lineWidth=1.4;roundRect(x+2,y+2,l.tile-4,l.tile-4,8);ctx.fill();ctx.stroke();
+  // Static cell plate and index are already present in the cached board layer.
   if(t.t==='straight'||t.t==='corner'||t.t==='tee'||t.t==='cross'||t.t==='stub'||(t.t==='switch'&&t.wire!==undefined)||t.t==='gate'){const cache=state.renderCache,active=cache&&cache.activeCoords?cache.activeCoords.has(t.x+','+t.y):!!(state.sim&&state.sim.visited&&Array.from(state.sim.visited).some(v=>v.startsWith(t.x+','+t.y+',')));drawWire(t,l,active);}
   // Cable first, lever artwork on top; only the lever is emphasized, not the cell.
   if(t.t==='switch')drawSwitchSprite(t,x,y,l.tile,state);
@@ -633,7 +654,6 @@ function render(state,now){if(!canvas)return;const level=state.level,l=ensureLay
   if(t.t==='gate')drawSwitchGate(t,l,now,state);
   if(overlayType==='key'||overlayType==='hacker'||overlayType==='virus'||overlayType==='antivirus')drawOverlay(t,l,state,now);
   if(state.debug&&(t.t==='straight'||t.t==='corner'||t.t==='tee'||t.t==='stub'))drawDebugSol(t,l);
-  drawCellNumber(t,l,level.cols);
  }
  if(state.phase==='win')drawWinWave(state,l,now);else drawPulses(state,l,now);
  if(state.phase==='complete'){ctx.fillStyle='#b7faff';ctx.font='bold 42px Arial';ctx.textAlign='center';ctx.fillText('✓',l.w/2,l.h/2);}
