@@ -1136,8 +1136,15 @@ function assetsReady(state){
  }
  return true;
 }
+let prewarmTile=0;
 function prewarm(state){
  const level=state.level,l=ensureLayout(level),accent=THEMES[themeOf(level)].accent;
+ if(l.tile!==prewarmTile){
+  wireSprites.clear();overlaySprites.clear();overlayGlows.clear();
+  if(typeof routerFx!=='undefined')routerFx.clear();
+  if(typeof pulseGlows!=='undefined')pulseGlows.clear();
+  prewarmTile=l.tile;
+ }
  background(level,l);
  buildStaticBoard(level,l,state.renderCache&&state.renderCache.boardShape);
  for(const t of level.tiles){
