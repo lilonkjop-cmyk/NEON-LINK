@@ -111,7 +111,7 @@ function frame(now){
   const t0=performance.now();state.introPending=false;state.phaseAt=t0;state.levelPulseStartedAt=t0+state.introMs;
   if(state.guide&&state.guide.kind==='timed')state.guide.started=t0+state.introMs;
  }
- update(now);NL_RENDER.render(state,now);raf=requestAnimationFrame(frame);
+ try{update(now);NL_RENDER.render(state,now);}catch(err){console.error('NEON LINK frame error:',err);}finally{raf=requestAnimationFrame(frame);}
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;}else if(!raf){fpsStamp=performance.now();fpsFrames=0;raf=requestAnimationFrame(frame);}});
 NL_RENDER.init(canvas);NL_INPUT.bind(canvas,()=>state,{restart,sound,language:setLanguage,rotate,toggleSwitch});
