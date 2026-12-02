@@ -17,31 +17,74 @@ function loadLevel(id){
   :null;
  state.phase='play';state.phaseAt=performance.now();state.levelPulseStartedAt=performance.now();state.won=false;refresh();
 }
+function visitedCoordinates(sim){
+ const out=new Set();
+ if(!sim||!sim.visited)return out;
+ for(const entry of sim.visited){
+  const first=entry.indexOf(',');
+  if(first<0)continue;
+  const second=entry.indexOf(',',first+1);
+  if(second<0)continue;
+  out.add(entry.slice(0,second));
+ }
+ return out;
+}
+function buildRenderCache(level,sim){
+ const tilesByCoord=new Map(),activeCoords=visitedCoordinates(sim);
+ const switchActive=new Set(),passedHackers=new Set(),neutralizedViruses=new Set(),rejectedTargets=new Set(),portalIds=[];
+ for(const tile of level.tiles){
+  const key=tile.x+','+tile.y;
+  tilesByCoord.set(key,tile);
+  const overlay=tile.over||tile.overlay,overlayType=typeof overlay==='string'?overlay:overlay&&overlay.type;
+  if(tile.t==='portal'){
+   const id=String(tile.portalId||'portal-1');
+   if(!portalIds.includes(id))portalIds.push(id);
+  }
+ }
+ for(const trace of (sim&&sim.traces)||[]){
+  const key=trace.x+','+trace.y;
+  if(trace.to===-1)switchActive.add(key);
+  if(!trace.infected)neutralizedViruses.add(key);
+ }
+ for(const item of (sim&&sim.passedHackers)||[])passedHackers.add(item.x+','+item.y);
+ for(const item of (sim&&sim.rejectedTargets)||[])rejectedTargets.add(item.x+','+item.y);
+ const portalColors=new Map(),palette=['#69f0a8','#43cfff','#b56cff','#ff9b45','#ff5c83'];
+ portalIds.forEach((id,index)=>portalColors.set(id,palette[index%palette.length]));
+ return {tilesByCoord,activeCoords,switchActive,passedHackers,neutralizedViruses,rejectedTargets,portalColors};
+}
 function refresh(){
  // Reconcile linked gates against the current signal graph until the board is stable.
- // This also closes a moved gate immediately when its switch loses all incoming power.
+ // Keep the simulator's full visited state intact; derive lightweight render lookups separately.
  const signalSwitches=state.level.tiles.filter(t=>t.t==='switch'&&t.linkId!==undefined);
+ const switchesByLink=new Map();
+ for(const sw of signalSwitches){if(!switchesByLink.has(sw.linkId))switchesByLink.set(sw.linkId,sw);}
+ const gatesByLink=new Map();
+ for(const tile of state.level.tiles){if(tile.t==='gate'&&tile.linkId!==undefined)gatesByLink.set(tile.linkId,tile);}
  const maxPasses=Math.max(2,signalSwitches.length+2);
  for(let pass=0;pass<maxPasses;pass++){
   state.sim=NL_SIM.simulate(state.level);
+  const activeCoords=visitedCoordinates(state.sim);
   let changed=false;
   const links=new Map();
   for(const sw of signalSwitches){
-   const key=sw.x+','+sw.y+',';
-   const powered=!!(state.sim.visited&&Array.from(state.sim.visited).some(v=>v.startsWith(key)));
+   const key=sw.x+','+sw.y;
+   const powered=activeCoords.has(key);
    links.set(sw.linkId,(links.get(sw.linkId)||false)||powered);
   }
   for(const [linkId,powered] of links){
-   const gate=state.level.tiles.find(t=>t.t==='gate'&&t.linkId===linkId);
-   const sw=signalSwitches.find(t=>t.linkId===linkId);
+   const gate=gatesByLink.get(linkId),sw=switchesByLink.get(linkId);
    if(gate&&sw&&(gate.open===true)!==powered){
     state.level=NL_SIM.setSwitchSignal(state.level,sw.x,sw.y,powered);
     changed=true;
    }
   }
   if(!changed)break;
+  // Gate movement may replace tile objects and coordinates; rebuild the lookup for the next pass.
+  gatesByLink.clear();
+  for(const tile of state.level.tiles){if(tile.t==='gate'&&tile.linkId!==undefined)gatesByLink.set(tile.linkId,tile);}
  }
  state.sim=NL_SIM.simulate(state.level);
+ state.renderCache=buildRenderCache(state.level,state.sim);
  if(state.sim.won&&state.phase==='play'){state.won=true;state.phase='win';state.phaseAt=performance.now();}
 }
 function rotate(t){if(t.locked)return;t.rot=(t.rot+1)%4;const l=NL_RENDER.layout();NL_RENDER.ring((l?.x||0)+(t.x+.5)*(l?.tile||50),(l?.y||0)+(t.y+.5)*(l?.tile||50),performance.now());refresh();}
