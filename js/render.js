@@ -884,7 +884,7 @@ function render(state,now){if(!canvas)return;const level=state.level,l=ensureLay
  const tilesByCoord=(state.renderCache&&state.renderCache.tilesByCoord)||new Map(level.tiles.map(t=>[t.x+','+t.y,t]));
  const compact=l.compact;ctx.fillStyle='#b9eaff';ctx.font=(compact?'600 11px':'600 13px')+' Arial';ctx.textAlign='left';ctx.fillText('LEVEL '+level.id,compact?12:20,compact?20:28);if(state.debug)drawDebugHud(state,l);
  drawButton(compact?82:26,compact?18:52,'↻',compact?14:17);drawButton(l.w-(compact?20:26),compact?18:52,state.sound?'◖':'◗',compact?14:17);
- if(l.w<l.h&&!window.NL_PREVIEW_ALLOW_PORTRAIT){drawRotate(l);return;}
+ if(l.w<l.h&&!window.NL_PREVIEW_ALLOW_PORTRAIT){drawRotate(l,state.lang);return;}
  for(const t of level.tiles){const x=l.x+t.x*l.tile,y=l.y+t.y*l.tile;if(t.t==='empty')continue;const ix=introBegin(state,level,t,l,now);if(ix===false)continue;try{
   if(t.t==='source'||t.t==='target'){
    drawEndpointPorts(t,x,y,l.tile,themeOf(level));
@@ -1124,7 +1124,7 @@ function drawTutorialHint(level,l,state){
 }
 function drawLanguageButton(l,compact,lang){const x=compact?146:132,y=compact?18:28,w=48,h=25;ctx.save();ctx.fillStyle='rgba(7,25,43,.94)';ctx.strokeStyle='#49d9ff';ctx.lineWidth=1.4;ctx.beginPath();ctx.roundRect(x-w/2,y-h/2,w,h,7);ctx.fill();ctx.stroke();ctx.fillStyle='#d8faff';ctx.font='bold 12px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(lang==='ru'?'RU':'EN',x,y+.5);ctx.restore();}
 function drawButton(x,y,s,r=17){ctx.save();ctx.fillStyle='rgba(7,25,43,.9)';ctx.strokeStyle='#28628d';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#c8f5ff';ctx.font=(r*1.18)+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s,x,y);ctx.restore();}
-function drawRotate(l){ctx.save();ctx.fillStyle='#b9eaff';ctx.textAlign='center';ctx.font='16px Arial';ctx.fillText('ROTATE DEVICE',l.w/2,l.h/2+65);ctx.strokeStyle='#49d9ff';ctx.lineWidth=5;ctx.strokeRect(l.w/2-42,l.h/2-75,84,48);ctx.restore();}
+function drawRotate(l,lang){ctx.save();ctx.fillStyle='#b9eaff';ctx.textAlign='center';ctx.font='16px Arial';ctx.fillText(lang==='ru'?'ПОВЕРНИТЕ УСТРОЙСТВО':'ROTATE DEVICE',l.w/2,l.h/2+65);ctx.strokeStyle='#49d9ff';ctx.lineWidth=5;ctx.strokeRect(l.w/2-42,l.h/2-75,84,48);ctx.restore();}
 function roundRect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
 function overlayTypeOf(t){const o=t.over||t.overlay;return typeof o==='string'?o:o&&o.type;}
 function assetsReady(state){
