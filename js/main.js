@@ -31,6 +31,8 @@ function visitedCoordinates(sim){
 }
 function buildRenderCache(level,sim){
  const tilesByCoord=new Map(),activeCoords=visitedCoordinates(sim);
+ // Board geometry is stable between refreshes; do not rebuild its signature every animation frame.
+ const boardShape=level.tiles.map(tile=>[tile.x,tile.y,tile.t,tile.slot?1:0].join(',')).join(';');
  const switchActive=new Set(),passedHackers=new Set(),neutralizedViruses=new Set(),rejectedTargets=new Set(),portalIds=[];
  for(const tile of level.tiles){
   const key=tile.x+','+tile.y;
@@ -50,7 +52,7 @@ function buildRenderCache(level,sim){
  for(const item of (sim&&sim.rejectedTargets)||[])rejectedTargets.add(item.x+','+item.y);
  const portalColors=new Map(),palette=['#69f0a8','#43cfff','#b56cff','#ff9b45','#ff5c83'];
  portalIds.forEach((id,index)=>portalColors.set(id,palette[index%palette.length]));
- return {tilesByCoord,activeCoords,switchActive,passedHackers,neutralizedViruses,rejectedTargets,portalColors};
+ return {tilesByCoord,activeCoords,switchActive,passedHackers,neutralizedViruses,rejectedTargets,portalColors,boardShape};
 }
 function refresh(){
  // Reconcile linked gates against the current signal graph until the board is stable.
