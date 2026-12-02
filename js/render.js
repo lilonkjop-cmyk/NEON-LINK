@@ -913,10 +913,10 @@ function render(state,now){if(!canvas)return;const level=state.level,l=ensureLay
  if(state.phase==='complete'){ctx.fillStyle='#b7faff';ctx.font='bold 42px Arial';ctx.textAlign='center';ctx.fillText('✓',l.w/2,l.h/2);}
  if(level.id<=3&&state.phase==='play')drawTutorial(level,l,now);
  if(state.phase==='play'&&(level.id===1||level.id===3||level.id===8))drawTutorialHint(level,l,state);
- if(state.phase==='play'&&state.guide)drawCampaignGuide(state.guide,level,l,now);
+ if(state.phase==='play'&&state.guide)drawCampaignGuide(state.guide,level,l,now,state.lang);
  drawRings(ctx,now);
 }
-function drawCampaignGuide(guide,level,l,now){
+function drawCampaignGuide(guide,level,l,now,lang){
  if(guide.kind==='timed'&&now-guide.started>=guide.duration)return;
  const font=Math.max(14,Math.min(19,l.tile*.15)),maxW=Math.min(l.w-24,620),pad=12,lineH=font*1.28;
  ctx.save();ctx.font='bold '+font+'px Arial';
@@ -937,7 +937,7 @@ function drawCampaignGuide(guide,level,l,now){
   const cell=guide.steps[guide.index],idx=cell-1,gx=idx%level.cols,gy=Math.floor(idx/level.cols),px=l.x+(gx+.5)*l.tile,py=l.y+(gy+.5)*l.tile;
   // Reuse the exact animated cyan ring and hand cursor from campaign tutorials on levels 1–3.
   drawTutorialPointer({x:px,y:py},l,now);
-  ctx.fillStyle='#d9ffff';ctx.font='bold '+Math.max(13,font*.9)+'px Arial';ctx.fillText(state.lang==='ru'?'НАЖМИ':'TAP',px,py-l.tile*.42);
+  ctx.fillStyle='#d9ffff';ctx.font='bold '+Math.max(13,font*.9)+'px Arial';ctx.fillText(lang==='ru'?'НАЖМИ':'TAP',px,py-l.tile*.42);
  }
  ctx.restore();
 }
