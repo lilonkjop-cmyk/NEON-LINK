@@ -16,7 +16,7 @@ function loadLevel(id,quick){
   :id===32?{kind:'timed',started:performance.now()+state.introMs,duration:10000,text:'ANTIVIRUS protects the network. Route the signal through it to keep the connection going.'}
   :id===36?{kind:'timed',started:performance.now()+state.introMs,duration:10000,text:'Connect the signal to the LEVER to open the GATE.'}
   :null;
- const t0=performance.now();state.phase='intro';state.phaseAt=t0;state.levelPulseStartedAt=t0+state.introMs;state.won=false;refresh();
+ state.phase='intro';state.phaseAt=Infinity;state.levelPulseStartedAt=Infinity;state.introPending=true;state.loadStart=performance.now();state.won=false;refresh();
 }
 function visitedCoordinates(sim){
  const out=new Set();
@@ -99,6 +99,11 @@ function frame(now){
  if(document.hidden){raf=0;return;}
  if(!fpsStamp)fpsStamp=now;fpsFrames++;
  if(now-fpsStamp>=500){state.fps=Math.round(fpsFrames*1000/(now-fpsStamp));fpsFrames=0;fpsStamp=now;}
+ if(state.introPending&&(NL_RENDER.ready(state)||now-state.loadStart>2500)){
+  NL_RENDER.prewarm(state);
+  const t0=performance.now();state.introPending=false;state.phaseAt=t0;state.levelPulseStartedAt=t0+state.introMs;
+  if(state.guide&&state.guide.kind==='timed')state.guide.started=t0+state.introMs;
+ }
  update(now);NL_RENDER.render(state,now);raf=requestAnimationFrame(frame);
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;}else if(!raf){fpsStamp=performance.now();fpsFrames=0;raf=requestAnimationFrame(frame);}});
