@@ -253,7 +253,7 @@ const overlaySprites=new Map(),overlayGlows=new Map();
 // PERF: shadowBlur is very expensive when applied to drawImage every frame. The neon halo of
 // virus/hacker/antivirus is baked ONCE per (type,state,size,dpr) into a cached canvas and then blitted.
 function overlaySprite(type,disabled,art,s,d){
- const dpr=(ctx.getTransform&&ctx.getTransform().a)||1,key=type+(disabled?'-off|':'|')+Math.round(s)+'|'+dpr;
+ const dpr=curDpr,key=type+(disabled?'-off|':'|')+Math.round(s)+'|'+dpr;
  let e=overlaySprites.get(key);if(e)return e;
  if(overlaySprites.size>24)overlaySprites.clear();
  const glow=type==='antivirus'?'#35ff83':type==='hacker'?(disabled?'#278dff':'#ff315b'):(disabled?'#43aaff':'#ff315b');
@@ -282,7 +282,7 @@ function overlaySprite(type,disabled,art,s,d){
 }
 // Soft red glow disc for the living virus pulse (replaces per-frame shadowBlur + 'screen' compositing).
 function overlayGlow(d,color){
- const dpr=(ctx.getTransform&&ctx.getTransform().a)||1,key=color+'|'+Math.round(d)+'|'+dpr;
+ const dpr=curDpr,key=color+'|'+Math.round(d)+'|'+dpr;
  let e=overlayGlows.get(key);if(e)return e;
  if(overlayGlows.size>24)overlayGlows.clear();
  const r=d*.37*1.35,half=Math.ceil(r);
@@ -816,7 +816,7 @@ function roundedRectPath(g,x,y,w,h,r){
 }
 function buildStaticBoard(level,l,shape){
  const rim=THEMES[themeOf(level)].rim;
- const dpr=(ctx.getTransform&&ctx.getTransform().a)||1,key=boardStaticKey(level,l,shape,dpr);
+ const dpr=curDpr,key=boardStaticKey(level,l,shape,dpr);
  if(staticBoard&&staticBoardKey===key)return staticBoard;
  const cv=document.createElement('canvas');
  cv.width=Math.max(1,Math.ceil(l.w*dpr));cv.height=Math.max(1,Math.ceil(l.h*dpr));
@@ -1125,5 +1125,37 @@ function drawTutorialHint(level,l){
 function drawButton(x,y,s,r=17){ctx.save();ctx.fillStyle='rgba(7,25,43,.9)';ctx.strokeStyle='#28628d';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#c8f5ff';ctx.font=(r*1.18)+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s,x,y);ctx.restore();}
 function drawRotate(l){ctx.save();ctx.fillStyle='#b9eaff';ctx.textAlign='center';ctx.font='16px Arial';ctx.fillText('ROTATE DEVICE',l.w/2,l.h/2+65);ctx.strokeStyle='#49d9ff';ctx.lineWidth=5;ctx.strokeRect(l.w/2-42,l.h/2-75,84,48);ctx.restore();}
 function roundRect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
-window.NL_RENDER={ring(x,y,now){if(rings.length>8)rings.shift();rings.push({x,y,start:now});},init(c){canvas=c;ctx=c.getContext('2d');resize();addEventListener('resize',resize);},render,layout:()=>layout||null,hit(x,y,state){const l=ensureLayout(state.level);if(l.compact){if(x>58&&x<106&&y<40)return {button:'restart'};if(x>l.w-44&&y<40)return {button:'sound'};}else{if(x<48&&y<78)return {button:'restart'};if(x>l.w-52&&y<78)return {button:'sound'};}const gx=Math.floor((x-l.x)/l.tile),gy=Math.floor((y-l.y)/l.tile);const inGrid=gx>=0&&gy>=0&&gx<state.level.cols&&gy<state.level.rows;const extraTile=!inGrid&&(state.level.tiles||[]).some(t=>t.x===gx&&t.y===gy);if(!inGrid&&!extraTile)return null;return {x:gx,y:gy};}};
+function overlayTypeOf(t){const o=t.over||t.overlay;return typeof o==='string'?o:o&&o.type;}
+function assetsReady(state){
+ if(!(iconSheet.complete&&tileSheet.complete))return false;
+ for(const t of state.level.tiles){
+  const ot=overlayTypeOf(t);
+  if(ot==='antivirus'&&!overlayArt.antivirus)return false;
+  if(ot==='hacker'&&!(overlayArt.hacker&&overlayArt.hackerOff))return false;
+  if(ot==='virus'&&!(overlayArt.virus&&overlayArt.virusOff))return false;
+ }
+ return true;
+}
+function prewarm(state){
+ const level=state.level,l=ensureLayout(level),accent=THEMES[themeOf(level)].accent;
+ background(level,l);
+ buildStaticBoard(level,l,state.renderCache&&state.renderCache.boardShape);
+ for(const t of level.tiles){
+  if(['straight','corner','tee','cross','stub','switch','gate'].includes(t.t)&&!(t.t==='switch'&&t.wire===undefined)){
+   const base=t.t==='gate'?{...t,open:true}:t.t==='switch'?{...t,t:t.wire||'straight'}:t;
+   const shape=(t.t==='gate'||t.t==='switch')?(t.wire||'straight'):t.t;
+   for(let rot=0;rot<4;rot++){
+    const ops=NL_SIM.openings({...base,rot});if(!ops.length)continue;
+    wireSprite(shape,ops,l.tile,false,accent);wireSprite(shape,ops,l.tile,true,accent);
+   }
+  }
+  const ot=overlayTypeOf(t),s=l.tile,d=s*((ot==='hacker'||ot==='antivirus')?.9:.86);
+  if(ot==='antivirus'&&overlayArt.antivirus)overlaySprite('antivirus',false,overlayArt.antivirus,s,d);
+  if(ot==='hacker'){if(overlayArt.hacker)overlaySprite('hacker',false,overlayArt.hacker,s,d);if(overlayArt.hackerOff)overlaySprite('hacker',true,overlayArt.hackerOff,s,d);}
+  if(ot==='virus'){if(overlayArt.virus)overlaySprite('virus',false,overlayArt.virus,s,d);if(overlayArt.virusOff)overlaySprite('virus',true,overlayArt.virusOff,s,d);overlayGlow(d,'rgba(255,35,79,1)');}
+ }
+ if(typeof routerFxSprite==='function'){routerFxSprite(false,l.tile);routerFxSprite(true,l.tile);}
+ if(typeof pulseGlow==='function'){const R=Math.max(10,l.tile*.16);pulseGlow(R,'255,222,130');pulseGlow(R,'255,64,95');}
+}
+window.NL_RENDER={ready:assetsReady,prewarm,ring(x,y,now){if(rings.length>8)rings.shift();rings.push({x,y,start:now});},init(c){canvas=c;ctx=c.getContext('2d');resize();addEventListener('resize',resize);},render,layout:()=>layout||null,hit(x,y,state){const l=ensureLayout(state.level);if(l.compact){if(x>58&&x<106&&y<40)return {button:'restart'};if(x>l.w-44&&y<40)return {button:'sound'};}else{if(x<48&&y<78)return {button:'restart'};if(x>l.w-52&&y<78)return {button:'sound'};}const gx=Math.floor((x-l.x)/l.tile),gy=Math.floor((y-l.y)/l.tile);const inGrid=gx>=0&&gy>=0&&gx<state.level.cols&&gy<state.level.rows;const extraTile=!inGrid&&(state.level.tiles||[]).some(t=>t.x===gx&&t.y===gy);if(!inGrid&&!extraTile)return null;return {x:gx,y:gy};}};
 })();
