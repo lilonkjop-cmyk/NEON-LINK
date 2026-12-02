@@ -26,7 +26,7 @@ function wirePath(t,ops,s){
 function NLX(d,s){return d===1?s:d===3?-s:0;}function NLY(d,s){return d===2?s:d===0?-s:0;}
 function drawPortal(t,l,now,state,level){
  const c=center(t,l),s=l.tile,ops=NL_SIM.openings(t),d=ops[0]??0;
- const id=String(t.portalId||'portal-1'),ids=[...new Set((level.tiles||[]).filter(q=>q.t==='portal').map(q=>String(q.portalId||'portal-1')))],pairIndex=Math.max(0,ids.indexOf(id)),palette=['#69f0a8','#43cfff','#b56cff','#ff9b45','#ff5c83'],color=palette[pairIndex%palette.length];
+ const id=String(t.portalId||'portal-1'),cache=state.renderCache,color=cache&&cache.portalColors?cache.portalColors.get(id)||'#69f0a8':'#69f0a8';
  const start=d*Math.PI/2-Math.PI/4,end=start+Math.PI*1.5;
  const active=!!(state.sim&&state.sim.portalActivated&&state.sim.portalActivated.has(t.x+','+t.y));
  const pulse=.5+.5*Math.sin(now/210);
@@ -40,7 +40,8 @@ function drawPortal(t,l,now,state,level){
  ctx.restore();
 }
 function switchIsActive(t,state){
- return !!(state.sim&&state.sim.traces&&state.sim.traces.some(tr=>tr.x===t.x&&tr.y===t.y&&tr.to===-1));
+ const cache=state.renderCache;
+ return cache&&cache.switchActive?cache.switchActive.has(t.x+','+t.y):!!(state.sim&&state.sim.traces&&state.sim.traces.some(tr=>tr.x===t.x&&tr.y===t.y&&tr.to===-1));
 }
 function drawSwitchSprite(t,x,y,size,state){
  // Draw only the lever artwork. The cell background is rendered separately,
@@ -166,10 +167,10 @@ function drawOverlay(t,l,state,now){
  let art=null;
  if(overlayType==='antivirus')art=overlayArt.antivirus;
  else if(overlayType==='hacker'){
-  const disabled=!!(state&&state.sim&&state.sim.passedHackers&&state.sim.passedHackers.some(q=>q.x===t.x&&q.y===t.y));
+  const cache=state&&state.renderCache,disabled=cache&&cache.passedHackers?cache.passedHackers.has(t.x+','+t.y):!!(state&&state.sim&&state.sim.passedHackers&&state.sim.passedHackers.some(q=>q.x===t.x&&q.y===t.y));
   art=disabled?overlayArt.hackerOff:overlayArt.hacker;
  }else if(overlayType==='virus'){
-  const neutralized=!!(state&&state.sim&&state.sim.traces&&state.sim.traces.some(q=>q.x===t.x&&q.y===t.y&&!q.infected));
+  const cache=state&&state.renderCache,neutralized=cache&&cache.neutralizedViruses?cache.neutralizedViruses.has(t.x+','+t.y):!!(state&&state.sim&&state.sim.traces&&state.sim.traces.some(q=>q.x===t.x&&q.y===t.y&&!q.infected));
   art=neutralized?overlayArt.virusOff:overlayArt.virus;
  }
 if(art&&art.width>0){
@@ -402,7 +403,7 @@ function targetGlitching(state,t){
  const key=t.x+','+t.y;
  // A clean signal reaching this Router takes priority over infected branches.
  if(state.sim.reached&&state.sim.reached.has(key))return false;
- return Array.isArray(state.sim.rejectedTargets)&&state.sim.rejectedTargets.some(r=>r.x===t.x&&r.y===t.y);
+ const cache=state.renderCache;return cache&&cache.rejectedTargets?cache.rejectedTargets.has(key):Array.isArray(state.sim.rejectedTargets)&&state.sim.rejectedTargets.some(r=>r.x===t.x&&r.y===t.y);
 }
 function drawRouterGlitch(x,y,size,now){
  // Router infection: exact casing outline plus unmistakable antenna beacons.
@@ -598,7 +599,7 @@ function drawEndpointCaption(t,x,y,size,inputSide){
 }
 function drawNode(t,l,won){const c=center(t,l),r=l.tile*.29;ctx.save();ctx.fillStyle='#071b2b';ctx.strokeStyle=t.t==='source'?C.source:(won?C.targetOn:C.target);ctx.lineWidth=3;ctx.beginPath();ctx.arc(c.x,c.y,r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle=ctx.strokeStyle;ctx.font='bold '+Math.round(l.tile*.27)+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t.t==='source'?'⌁':(won?'✓':'◎'),c.x,c.y+1);ctx.restore();}
 function render(state,now){if(!canvas)return;const level=state.level,l=ensureLayout(level);ctx.clearRect(0,0,l.w,l.h);ctx.drawImage(background(level,l),0,0);
- const tilesByCoord=new Map(level.tiles.map(t=>[t.x+','+t.y,t]));
+ const tilesByCoord=(state.renderCache&&state.renderCache.tilesByCoord)||new Map(level.tiles.map(t=>[t.x+','+t.y,t]));
  const compact=l.compact;ctx.fillStyle='#b9eaff';ctx.font=(compact?'600 11px':'600 13px')+' Arial';ctx.textAlign='left';ctx.fillText('LEVEL '+level.id,compact?12:20,compact?20:28);if(state.debug)drawDebugHud(state,l);
  drawButton(compact?82:26,compact?18:52,'↻',compact?14:17);drawButton(l.w-(compact?20:26),compact?18:52,state.sound?'◖':'◗',compact?14:17);
  if(l.w<l.h&&!window.NL_PREVIEW_ALLOW_PORTRAIT){drawRotate(l);return;}
@@ -624,7 +625,7 @@ function render(state,now){if(!canvas)return;const level=state.level,l=ensureLay
   }
   // Every tile, including switch, keeps the same cell background and border.
   ctx.fillStyle='rgba(5,19,35,.78)';ctx.strokeStyle=C.border;ctx.lineWidth=1.4;roundRect(x+2,y+2,l.tile-4,l.tile-4,8);ctx.fill();ctx.stroke();
-  if(t.t==='straight'||t.t==='corner'||t.t==='tee'||t.t==='cross'||t.t==='stub'||(t.t==='switch'&&t.wire!==undefined)||t.t==='gate')drawWire(t,l,!!(state.sim&&state.sim.visited&&Array.from(state.sim.visited).some(v=>v.startsWith(t.x+','+t.y+','))));
+  if(t.t==='straight'||t.t==='corner'||t.t==='tee'||t.t==='cross'||t.t==='stub'||(t.t==='switch'&&t.wire!==undefined)||t.t==='gate'){const cache=state.renderCache,active=cache&&cache.activeCoords?cache.activeCoords.has(t.x+','+t.y):!!(state.sim&&state.sim.visited&&Array.from(state.sim.visited).some(v=>v.startsWith(t.x+','+t.y+',')));drawWire(t,l,active);}
   // Cable first, lever artwork on top; only the lever is emphasized, not the cell.
   if(t.t==='switch')drawSwitchSprite(t,x,y,l.tile,state);
   if(t.t==='portal')drawPortal(t,l,now,state,level);
@@ -692,7 +693,7 @@ function drawWinWave(state,l,now){
  for(const tr of sim.traces){
   const local=progress-tr.distance;if(local<=0)continue;
   const p=Math.min(1,local/Math.max(.001,tr.length));
-  const tile=state.level.tiles.find(t=>t.x===tr.x&&t.y===tr.y);if(!tile||tile.t==='target')continue;
+  const tile=(state.renderCache&&state.renderCache.tilesByCoord?state.renderCache.tilesByCoord.get(tr.x+','+tr.y):state.level.tiles.find(t=>t.x===tr.x&&t.y===tr.y));if(!tile||tile.t==='target')continue;
   const a=tr.from<0?{x:0,y:0}:dirPoint(tr.from,half);
   const b=tr.to<0?{x:0,y:0}:dirPoint(tr.to,half);
   const c=center(tile,l);
@@ -743,7 +744,7 @@ function drawRings(context,now){
 function drawPulses(state,l,now){
  const sim=state.sim;
  if(!sim||!sim.traces||!sim.traces.length||state.phase==='next'||state.phase==='complete')return;
- const tiles=new Map(state.level.tiles.map(t=>[t.x+','+t.y,t]));
+ const tiles=(state.renderCache&&state.renderCache.tilesByCoord)||new Map(state.level.tiles.map(t=>[t.x+','+t.y,t]));
  const elapsed=Math.max(0,(now-(state.levelPulseStartedAt||now))/1000);
  const speed=state.phase==='win'?Math.max(1, (sim.maxDistance||1)/.85):1.15;
  const spacing=2.25,travel=elapsed*speed,keyColors=['#ffc45b','#55dfff','#c58cff','#ff789d','#8dff8a'];
