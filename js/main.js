@@ -1,8 +1,14 @@
 (() => {
 'use strict';
 const canvas=document.getElementById('screen'),saved=NL_STORAGE.load(),query=new URLSearchParams(location.search);
-const state={level:null,sim:null,phase:'play',phaseAt:0,sound:saved.sound,won:false,debug:query.get('debug')==='1',fps:0,seed:null};
+const state={level:null,sim:null,phase:'play',phaseAt:0,sound:saved.sound,lang:saved.lang==='ru'?'ru':'en',won:false,debug:query.get('debug')==='1',fps:0,seed:null};
 let raf=0,fpsFrames=0,fpsStamp=0;
+function guideText(id,lang){
+ const ru={16:'ПОРТАЛЫ передают сигнал через поле. Следуй стрелкам: один принимает, другой отправляет. Порталы могут быть повёрнуты неправильно — вращай их.',21:'КЛЮЧ открывает соответствующий замок. ХАКЕР блокирует сигнал — сначала найди ключ. Провод под хакером можно вращать. Соедини ОБА роутера.',31:'ВИРУС пропускает сигнал, но заражает роутеры. Следи за распространением заражения и найди путь в обход вируса.',32:'АНТИВИРУС защищает сеть. Проведи сигнал через него, чтобы соединение продолжалось.',36:'Подключи сигнал к РЫЧАГУ, чтобы открыть ВОРОТА.'};
+ const en={16:'PORTALS send signals across the board. Follow the arrows: one receives, the other sends. Portals can be facing the wrong way — rotate them.',21:'KEY unlocks the matching lock. HACKER blocks the signal — get the key first. You can still rotate the wire under the hacker. Connect BOTH routers.',31:'VIRUS lets the signal through, but infects routers. Watch the infection spread, then find a path around the virus.',32:'ANTIVIRUS protects the network. Route the signal through it to keep the connection going.',36:'Connect the signal to the LEVER to open the GATE.'};
+ return (lang==='ru'?ru:en)[id]||'';
+}
+function setLanguage(){state.lang=state.lang==='en'?'ru':'en';if(state.guide)state.guide.text=guideText(state.level.id,state.lang);NL_STORAGE.save({level:state.level.id,sound:state.sound,lang:state.lang});}
 function loadLevel(id,quick){
  state.introMs=quick?450:(NL_CONFIG.INTRO_MS||1500);
  state.level=NL_LEVELS.get(id);
@@ -16,6 +22,7 @@ function loadLevel(id,quick){
   :id===32?{kind:'timed',started:performance.now()+state.introMs,duration:10000,text:'ANTIVIRUS protects the network. Route the signal through it to keep the connection going.'}
   :id===36?{kind:'timed',started:performance.now()+state.introMs,duration:10000,text:'Connect the signal to the LEVER to open the GATE.'}
   :null;
+ if(state.guide)state.guide.text=guideText(id,state.lang);
  state.phase='intro';state.phaseAt=Infinity;state.levelPulseStartedAt=Infinity;state.introPending=true;state.loadStart=performance.now();state.won=false;refresh();
 }
 function visitedCoordinates(sim){
@@ -94,7 +101,7 @@ function rotate(t){if(t.locked)return;t.rot=(t.rot+1)%4;const l=NL_RENDER.layout
 function restart(){loadLevel(state.level.id,true);}
 function toggleSwitch(t){state.level=NL_SIM.toggleSwitch(state.level,t.x,t.y);const l=NL_RENDER.layout();NL_RENDER.ring((l?.x||0)+(t.x+.5)*(l?.tile||50),(l?.y||0)+(t.y+.5)*(l?.tile||50),performance.now());refresh();}
 function sound(){state.sound=!state.sound;NL_AUDIO.setMuted(!state.sound);NL_STORAGE.save({level:state.level.id,sound:state.sound});}
-function update(now){if(state.phase==='intro'&&now-state.phaseAt>=state.introMs){state.phase='play';state.phaseAt=now;state.levelPulseStartedAt=now;}if(state.guide&&state.guide.kind==='timed'&&now-state.guide.started>=state.guide.duration)state.guide=null;if(state.phase==='win'&&now-state.phaseAt>=NL_CONFIG.WIN_TRAVEL_MS){state.phase='next';state.phaseAt=now;}else if(state.phase==='next'&&now-state.phaseAt>=NL_CONFIG.NEXT_LEVEL_MS){const next=state.level.id+1;if(next>NL_CONFIG.CONTENT_MAX_LEVEL){state.phase='complete';state.phaseAt=now;}else{NL_STORAGE.save({level:next,sound:state.sound});loadLevel(next);}}}
+function update(now){if(state.phase==='intro'&&now-state.phaseAt>=state.introMs){state.phase='play';state.phaseAt=now;state.levelPulseStartedAt=now;}if(state.guide&&state.guide.kind==='timed'&&now-state.guide.started>=state.guide.duration)state.guide=null;if(state.phase==='win'&&now-state.phaseAt>=NL_CONFIG.WIN_TRAVEL_MS){state.phase='next';state.phaseAt=now;}else if(state.phase==='next'&&now-state.phaseAt>=NL_CONFIG.NEXT_LEVEL_MS){const next=state.level.id+1;if(next>NL_CONFIG.CONTENT_MAX_LEVEL){state.phase='complete';state.phaseAt=now;}else{NL_STORAGE.save({level:next,sound:state.sound,lang:state.lang});loadLevel(next);}}}
 function frame(now){
  if(document.hidden){raf=0;return;}
  if(!fpsStamp)fpsStamp=now;fpsFrames++;
@@ -107,7 +114,7 @@ function frame(now){
  update(now);NL_RENDER.render(state,now);raf=requestAnimationFrame(frame);
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;}else if(!raf){fpsStamp=performance.now();fpsFrames=0;raf=requestAnimationFrame(frame);}});
-NL_RENDER.init(canvas);NL_INPUT.bind(canvas,()=>state,{restart,sound,rotate,toggleSwitch});
+NL_RENDER.init(canvas);NL_INPUT.bind(canvas,()=>state,{restart,sound,language:setLanguage,rotate,toggleSwitch});
 const requested=Number(query.get('level')),startLevel=Number.isInteger(requested)&&requested>=1&&requested<=NL_CONFIG.CONTENT_MAX_LEVEL?requested:Math.min(saved.level,NL_CONFIG.CONTENT_MAX_LEVEL);
 loadLevel(startLevel);NL_AUDIO.setMuted(!state.sound);fpsStamp=performance.now();raf=requestAnimationFrame(frame);
 })();
