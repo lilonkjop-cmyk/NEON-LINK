@@ -912,7 +912,7 @@ function render(state,now){if(!canvas)return;const level=state.level,l=ensureLay
  if(state.phase==='win')drawWinWave(state,l,now);else drawPulses(state,l,now);
  if(state.phase==='complete'){ctx.fillStyle='#b7faff';ctx.font='bold 42px Arial';ctx.textAlign='center';ctx.fillText('✓',l.w/2,l.h/2);}
  if(level.id<=3&&state.phase==='play')drawTutorial(level,l,now);
- if(state.phase==='play'&&(level.id===1||level.id===3||level.id===8))drawTutorialHint(level,l);
+ if(state.phase==='play'&&(level.id===1||level.id===3||level.id===8))drawTutorialHint(level,l,state);
  if(state.phase==='play'&&state.guide)drawCampaignGuide(state.guide,level,l,now);
  drawRings(ctx,now);
 }
@@ -928,7 +928,7 @@ function drawCampaignGuide(guide,level,l,now){
  ctx.fillStyle='rgba(2,12,25,.96)';ctx.strokeStyle='#49d9ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(x,y,w,h,9);ctx.fill();ctx.stroke();
  ctx.fillStyle='#e8fbff';ctx.textAlign='center';ctx.textBaseline='middle';lines.forEach((v,i)=>ctx.fillText(v,l.w/2,y+pad+lineH*(i+.5)));
  if(guide.kind==='timed'&&(level.id===21||level.id===32||level.id===36)){
-  const marks=level.id===21?[[5,'KEY','#ffd36a'],[15,'HACKER','#ff6388']]:level.id===32?[[12,'ANTIVIRUS','#35ffad']]:[[11,'LEVER','#b6ff3b'],[13,'GATE','#ff6388']];
+  const ru=guide.text&&/[А-Яа-яЁё]/.test(guide.text);const marks=level.id===21?[[5,ru?'КЛЮЧ':'KEY','#ffd36a'],[15,ru?'ХАКЕР':'HACKER','#ff6388']]:level.id===32?[[12,ru?'АНТИВИРУС':'ANTIVIRUS','#35ffad']]:[[11,ru?'РЫЧАГ':'LEVER','#b6ff3b'],[13,ru?'ВОРОТА':'GATE','#ff6388']];
   for(const [cell,label,color] of marks){const idx=cell-1,gx=idx%level.cols,gy=Math.floor(idx/level.cols),px=l.x+(gx+.5)*l.tile,py=l.y+(gy+.5)*l.tile;
    ctx.globalAlpha=.9;ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(px,py,l.tile*.34,0,Math.PI*2);ctx.stroke();
    ctx.fillStyle=color;ctx.font='bold '+Math.max(12,font*.82)+'px Arial';ctx.fillText(label,px,py-l.tile*.40);
@@ -937,7 +937,7 @@ function drawCampaignGuide(guide,level,l,now){
   const cell=guide.steps[guide.index],idx=cell-1,gx=idx%level.cols,gy=Math.floor(idx/level.cols),px=l.x+(gx+.5)*l.tile,py=l.y+(gy+.5)*l.tile;
   // Reuse the exact animated cyan ring and hand cursor from campaign tutorials on levels 1–3.
   drawTutorialPointer({x:px,y:py},l,now);
-  ctx.fillStyle='#d9ffff';ctx.font='bold '+Math.max(13,font*.9)+'px Arial';ctx.fillText('TAP',px,py-l.tile*.42);
+  ctx.fillStyle='#d9ffff';ctx.font='bold '+Math.max(13,font*.9)+'px Arial';ctx.fillText(state.lang==='ru'?'НАЖМИ':'TAP',px,py-l.tile*.42);
  }
  ctx.restore();
 }
@@ -1092,8 +1092,8 @@ function drawTutorial(level,l,now){
  const t=level.tiles.find(v=>(v.t==='straight'||v.t==='corner')&&!sameOpenings(v,v.sol));
  if(t)drawTutorialPointer(center(t,l),l,now);
 }
-function drawTutorialHint(level,l){
- const message=level.id===8?'T-junction: 3 directions':'Tap a wire to rotate it  •  Blue = signal';
+function drawTutorialHint(level,l,state){
+ const message=state.lang==='ru'?(level.id===8?'Т-образный провод: 3 направления':'Нажми на провод, чтобы повернуть  •  Синий = сигнал'):(level.id===8?'T-junction: 3 directions':'Tap a wire to rotate it  •  Blue = signal');
  // Use genuinely readable screen-space typography; wrap on narrow phones instead of shrinking it.
  const compact=l.w>l.h&&l.h<700;
  const font=Math.max(compact?15:16,Math.min(compact?18:22,l.tile*.16));
@@ -1122,6 +1122,7 @@ function drawTutorialHint(level,l){
  lines.forEach((v,i)=>ctx.fillText(v,l.w/2,y+padY+lineH*(i+.5)));
  ctx.restore();
 }
+function drawLanguageButton(l,compact,lang){const x=compact?146:132,y=compact?18:28,w=48,h=25;ctx.save();ctx.fillStyle='rgba(7,25,43,.94)';ctx.strokeStyle='#49d9ff';ctx.lineWidth=1.4;ctx.beginPath();ctx.roundRect(x-w/2,y-h/2,w,h,7);ctx.fill();ctx.stroke();ctx.fillStyle='#d8faff';ctx.font='bold 12px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(lang==='ru'?'RU':'EN',x,y+.5);ctx.restore();}
 function drawButton(x,y,s,r=17){ctx.save();ctx.fillStyle='rgba(7,25,43,.9)';ctx.strokeStyle='#28628d';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#c8f5ff';ctx.font=(r*1.18)+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s,x,y);ctx.restore();}
 function drawRotate(l){ctx.save();ctx.fillStyle='#b9eaff';ctx.textAlign='center';ctx.font='16px Arial';ctx.fillText('ROTATE DEVICE',l.w/2,l.h/2+65);ctx.strokeStyle='#49d9ff';ctx.lineWidth=5;ctx.strokeRect(l.w/2-42,l.h/2-75,84,48);ctx.restore();}
 function roundRect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
@@ -1164,5 +1165,5 @@ function prewarm(state){
  if(typeof routerFxSprite==='function'){routerFxSprite(false,l.tile);routerFxSprite(true,l.tile);}
  if(typeof pulseGlow==='function'){const R=Math.max(10,l.tile*.16);pulseGlow(R,'255,222,130');pulseGlow(R,'255,64,95');}
 }
-window.NL_RENDER={ready:assetsReady,prewarm,ring(x,y,now){if(rings.length>8)rings.shift();rings.push({x,y,start:now});},init(c){canvas=c;ctx=c.getContext('2d');resize();addEventListener('resize',resize);},render,layout:()=>layout||null,hit(x,y,state){const l=ensureLayout(state.level);if(l.compact){if(x>58&&x<106&&y<40)return {button:'restart'};if(x>l.w-44&&y<40)return {button:'sound'};}else{if(x<48&&y<78)return {button:'restart'};if(x>l.w-52&&y<78)return {button:'sound'};}const gx=Math.floor((x-l.x)/l.tile),gy=Math.floor((y-l.y)/l.tile);const inGrid=gx>=0&&gy>=0&&gx<state.level.cols&&gy<state.level.rows;const extraTile=!inGrid&&(state.level.tiles||[]).some(t=>t.x===gx&&t.y===gy);if(!inGrid&&!extraTile)return null;return {x:gx,y:gy};}};
+window.NL_RENDER={ready:assetsReady,prewarm,ring(x,y,now){if(rings.length>8)rings.shift();rings.push({x,y,start:now});},init(c){canvas=c;ctx=c.getContext('2d');resize();addEventListener('resize',resize);},render,layout:()=>layout||null,hit(x,y,state){const l=ensureLayout(state.level);if(l.compact){if(x>120&&x<172&&y<34)return {button:'language'};if(x>58&&x<106&&y<40)return {button:'restart'};if(x>l.w-44&&y<40)return {button:'sound'};}else{if(x>106&&x<160&&y<48)return {button:'language'};if(x<48&&y<78)return {button:'restart'};if(x>l.w-52&&y<78)return {button:'sound'};}const gx=Math.floor((x-l.x)/l.tile),gy=Math.floor((y-l.y)/l.tile);const inGrid=gx>=0&&gy>=0&&gx<state.level.cols&&gy<state.level.rows;const extraTile=!inGrid&&(state.level.tiles||[]).some(t=>t.x===gx&&t.y===gy);if(!inGrid&&!extraTile)return null;return {x:gx,y:gy};}};
 })();
