@@ -911,9 +911,7 @@ function render(state,now){if(!canvas)return;const level=state.level,l=ensureLay
  }
  if(state.phase==='win')drawWinWave(state,l,now);else drawPulses(state,l,now);
  if(state.phase==='complete'){ctx.fillStyle='#b7faff';ctx.font='bold 42px Arial';ctx.textAlign='center';ctx.fillText('✓',l.w/2,l.h/2);}
- if(level.id<=3&&state.phase==='play')drawTutorial(level,l,now);
- if(state.phase==='play'&&(level.id===1||level.id===3||level.id===8))drawTutorialHint(level,l,state);
- if(state.phase==='play'&&state.guide)drawCampaignGuide(state.guide,level,l,now,state.lang);
+ if(state.phase==='play'&&window.NL_TUTORIAL)NL_TUTORIAL.draw({ctx,state,level,l,now,hud:H});
  drawRings(ctx,now);
 }
 function drawCampaignGuide(guide,level,l,now,lang){
