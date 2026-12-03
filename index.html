@@ -8,6 +8,16 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<div id="boot-screen" role="status" aria-live="polite" aria-label="Loading NEON LINK">
+  <div class="boot-brand">NEON <span>LINK</span></div>
+  <div class="boot-network" aria-hidden="true">
+    <div class="boot-wifi"><i></i><i></i><b></b></div>
+    <div class="boot-route"><div class="boot-track"></div><div class="boot-signal"></div></div>
+    <div class="boot-router"><i></i><i></i><i></i><b></b></div>
+  </div>
+  <div class="boot-caption">ESTABLISHING CONNECTION</div>
+  <div class="boot-subcaption">INITIALIZING NETWORK</div>
+</div>
 <main id="game"><canvas id="screen" aria-label="NEON LINK puzzle game"></canvas></main>
 <script src="js/config.js"></script>
 <script src="js/sim.js"></script>
