@@ -212,7 +212,7 @@ function drawSwitchGate(t,l,now,state){
  ctx.restore();
 }
 function drawAntivirusOverlay(size){
- // Blue protective shield with a fully filled neon-green medical cross.
+ // Fallback artwork: keep the medical cross hollow, with only a neon outline.
  ctx.save();
  const s=size;
  ctx.beginPath();
@@ -223,12 +223,15 @@ function drawAntivirusOverlay(size){
  ctx.fillStyle='#073d70';ctx.strokeStyle='#55dfff';ctx.lineWidth=Math.max(2,s*.025);
  ctx.shadowColor='#19cfff';ctx.shadowBlur=s*.16;ctx.fill();ctx.stroke();ctx.shadowBlur=0;
  const arm=s*.255,thick=s*.112;
- ctx.fillStyle='#35ff83';ctx.shadowColor='#35ff83';ctx.shadowBlur=s*.18;
- // Two overlapping solid rectangles make the whole cross interior opaque.
- ctx.fillRect(-arm/2,-thick/2,arm,thick);
- ctx.fillRect(-thick/2,-arm/2,thick,arm);
- ctx.shadowBlur=0;ctx.globalAlpha=0;ctx.fillStyle='#d9fff0';
- ctx.fillRect(-arm*.34,-thick*.12,arm*.68,Math.max(1,thick*.18));
+ ctx.beginPath();
+ ctx.moveTo(-arm/2,-thick/2);ctx.lineTo(-thick/2,-thick/2);
+ ctx.lineTo(-thick/2,-arm/2);ctx.lineTo(thick/2,-arm/2);
+ ctx.lineTo(thick/2,-thick/2);ctx.lineTo(arm/2,-thick/2);
+ ctx.lineTo(arm/2,thick/2);ctx.lineTo(thick/2,thick/2);
+ ctx.lineTo(thick/2,arm/2);ctx.lineTo(-thick/2,arm/2);
+ ctx.lineTo(-thick/2,thick/2);ctx.lineTo(-arm/2,thick/2);ctx.closePath();
+ ctx.strokeStyle='#35ff83';ctx.lineJoin='round';ctx.lineWidth=Math.max(2,s*.018);
+ ctx.shadowColor='#35ff83';ctx.shadowBlur=s*.12;ctx.stroke();
  ctx.restore();
 }
 function drawVirusOverlay(size){
@@ -263,21 +266,6 @@ function overlaySprite(type,disabled,art,s,d){
  const g=cv.getContext('2d');g.scale(dpr,dpr);g.translate(half,half);g.shadowColor=glow;
  g.globalAlpha=.82;g.shadowBlur=s*halo;g.drawImage(art,-d*.58,-d*.58,d*1.16,d*1.16);
  g.globalAlpha=.72;g.shadowBlur=s*halo*.62;g.drawImage(art,-d*.55,-d*.55,d*1.10,d*1.10);
- if(type==='antivirus'){
-  // Solid medical cross: two overlapping filled bars guarantee there is no hollow centre.
-  g.globalAlpha=1;g.shadowBlur=d*.20;g.fillStyle='#35ff83';
-  const arm=d*.255,th=d*.112;
-  g.fillRect(-arm/2,-th/2,arm,th);
-  g.fillRect(-th/2,-arm/2,th,arm);
-  // The source PNG has a dark diamond-shaped gap at the exact centre.
-  // Seal that gap with a small matching neon diamond so the cross reads as one solid symbol.
-  g.beginPath();
-  g.moveTo(0,-d*.052);g.lineTo(d*.052,0);g.lineTo(0,d*.052);g.lineTo(-d*.052,0);
-  g.closePath();g.fill();
-  // A subtle mint highlight keeps the symbol crisp without changing its silhouette.
-  g.shadowBlur=0;g.globalAlpha=0;g.fillStyle='#d9fff0';
-  g.fillRect(-arm*.34,-th*.12,arm*.68,Math.max(1,th*.18));
- }
  e={cv,half};overlaySprites.set(key,e);return e;
 }
 // Soft red glow disc for the living virus pulse (replaces per-frame shadowBlur + 'screen' compositing).
