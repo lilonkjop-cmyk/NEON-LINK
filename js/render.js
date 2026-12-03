@@ -878,8 +878,8 @@ function drawCellNumber(t,l,cols){
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(n),x+3+w/2,y+3+h/2+.2);
  ctx.restore();
 }
-function drawEndpointCaption(t,x,y,size,inputSide){
- const source=t.t==='source',label=source?'WI-FI':'ROUTER';
+function drawEndpointCaption(t,x,y,size,inputSide,lang){
+ const source=t.t==='source',label=source?'WI-FI':(lang==='ru'?'РОУТЕР':'ROUTER');
  const color=source?'#48dfff':'#65ffc0';
  ctx.save();
  // WI-FI is deliberately restored to its original bottom position and sizing.
@@ -928,7 +928,7 @@ function render(state,now){if(!canvas)return;const level=state.level,l=ensureLay
     if(t.t==='target'&&!glitch)drawRouterAlive(x,y,l.tile,targetActivated(state,t,now),now);
     if(t.t==='target')drawRouterInputArrow(t,l,now,tilesByCoord);
    const routerInputs=Array.isArray(t.hintInputs)?t.hintInputs:NL_SIM.openings(t);
-   drawEndpointCaption(t,x,y,l.tile,t.t==='target'?routerInputs[0]:undefined);
+   drawEndpointCaption(t,x,y,l.tile,t.t==='target'?routerInputs[0]:undefined,state.lang);
    continue;
   }
   // Static cell plate and index are already present in the cached board layer.
@@ -944,6 +944,7 @@ function render(state,now){if(!canvas)return;const level=state.level,l=ensureLay
  }
  if(state.phase==='win')drawWinWave(state,l,now);else drawPulses(state,l,now);
  if(state.phase==='complete'){ctx.fillStyle='#b7faff';ctx.font='bold 42px Arial';ctx.textAlign='center';ctx.fillText('✓',l.w/2,l.h/2);}
+ drawSettings(state,l);
  if(state.phase==='play'&&window.NL_TUTORIAL)NL_TUTORIAL.draw({ctx,state,level,l,now,hud:H});
  drawRings(ctx,now);
 }
@@ -1153,46 +1154,34 @@ function drawTutorialHint(level,l,state){
  lines.forEach((v,i)=>ctx.fillText(v,l.w/2,y+padY+lineH*(i+.5)));
  ctx.restore();
 }
-function drawLanguageButton(r,lang){const x=r.x,y=r.y,w=r.w,h=r.h;ctx.save();ctx.fillStyle='rgba(7,25,43,.94)';ctx.strokeStyle='#49d9ff';ctx.lineWidth=1.4;ctx.beginPath();ctx.roundRect(x-w/2,y-h/2,w,h,7);ctx.fill();ctx.stroke();ctx.fillStyle='#d8faff';ctx.font='bold 12px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(lang==='ru'?'RU':'EN',x,y+.5);ctx.restore();}
-// HUD: positions are computed from the real label width; the same rectangles are used for drawing and for hit-testing.
+function drawGearButton(r){
+ const {x,y}=r;ctx.save();ctx.fillStyle='rgba(7,25,43,.94)';ctx.strokeStyle='#49d9ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,r.r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.translate(x,y);ctx.strokeStyle='#d8faff';ctx.lineWidth=2.4;ctx.lineCap='round';
+ for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.beginPath();ctx.moveTo(Math.cos(a)*5,Math.sin(a)*5);ctx.lineTo(Math.cos(a)*9,Math.sin(a)*9);ctx.stroke();}
+ ctx.beginPath();ctx.arc(0,0,5.2,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(0,0,2,0,Math.PI*2);ctx.fillStyle='#49d9ff';ctx.fill();ctx.restore();
+}
 let hudKey='',hudCache=null;
 function hudLayout(l,lang,levelId){
- const label=(lang==='ru'?'УРОВЕНЬ ':'LEVEL ')+levelId,compact=l.compact;
- const key=[l.w,l.h,Math.round(l.x),label,compact?1:0].join('|');
- if(hudCache&&hudKey===key)return hudCache;
- const font=(compact?'600 12px':'600 14px')+' Arial';
- ctx.save();ctx.font=font;const lw=Math.ceil(ctx.measureText(label).width);ctx.restore();
- const r=compact?14:17,lh=compact?26:28,lwid=compact?46:50,gap=8,pad=compact?10:20;
- const H={label,font,compact,lw,mode:'strip'};
- if(!compact){
-  H.labelPos={x:pad,y:26};
-  H.lang={x:pad+lw+gap+lwid/2,y:26,w:lwid,h:lh};
-  H.restart={x:pad+r-6,y:56,r};
-  H.sound={x:l.w-pad-r+6,y:56,r};
- }else{
-  const stackW=Math.max(lw,lwid,2*r)+pad+6;
-  if(l.x>=stackW){
-   H.mode='side';
-   H.labelPos={x:pad,y:18};
-   H.lang={x:pad+lwid/2,y:44,w:lwid,h:lh};
-   H.restart={x:pad+r,y:44+lh/2+gap+r,r};
-   H.sound={x:l.w-pad-r,y:pad+r,r};
-  }else{
-   H.mode='row';
-   H.labelPos={x:pad,y:18};
-   H.lang={x:pad+lw+gap+lwid/2,y:18,w:lwid,h:lh};
-   H.restart={x:pad+lw+gap+lwid+gap+r,y:18,r};
-   H.sound={x:l.w-pad-r,y:18,r};
-  }
- }
+ const label=(lang==='ru'?'УРОВЕНЬ ':'LEVEL ')+levelId,compact=l.compact,key=[l.w,l.h,Math.round(l.x),label,compact?1:0].join('|');if(hudCache&&hudKey===key)return hudCache;
+ const font=(compact?'600 12px':'600 14px')+' Arial';ctx.save();ctx.font=font;const lw=Math.ceil(ctx.measureText(label).width);ctx.restore();
+ const r=compact?14:17,gap=8,pad=compact?10:20,H={label,font,compact};
+ if(!compact){H.labelPos={x:pad,y:26};H.settings={x:pad+lw+gap+r,y:26,r};H.restart={x:pad+r-6,y:56,r};}
+ else{H.labelPos={x:pad,y:18};H.settings={x:pad+lw+gap+r,y:18,r};H.restart={x:pad+r,y:44+13+gap+r,r};}
  hudKey=key;hudCache=H;return H;
 }
-function drawHud(H,state){
- ctx.save();ctx.fillStyle='#b9eaff';ctx.font=H.font;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(H.label,H.labelPos.x,H.labelPos.y);ctx.restore();
- drawLanguageButton(H.lang,state.lang);
- drawButton(H.restart.x,H.restart.y,'↻',H.restart.r);
- drawButton(H.sound.x,H.sound.y,state.sound?'◖':'◗',H.sound.r);
+function drawHud(H,state){ctx.save();ctx.fillStyle='#b9eaff';ctx.font=H.font;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(H.label,H.labelPos.x,H.labelPos.y);ctx.restore();drawGearButton(H.settings);drawButton(H.restart.x,H.restart.y,'↻',H.restart.r);}
+function drawSettingsSwitch(x,y,on){const w=43,h=23;ctx.save();ctx.fillStyle=on?'rgba(35,224,169,.24)':'rgba(92,116,139,.22)';ctx.strokeStyle=on?'#43ffc0':'#66849b';ctx.lineWidth=1.2;ctx.beginPath();ctx.roundRect(x-w/2,y-h/2,w,h,h/2);ctx.fill();ctx.stroke();ctx.fillStyle=on?'#75ffd0':'#9bb0c0';ctx.beginPath();ctx.arc(x+(on?10:-10),y,7,0,Math.PI*2);ctx.fill();ctx.restore();}
+function drawSettings(state,l){
+ if(!state.settingsOpen)return;ctx.save();ctx.fillStyle='rgba(0,5,14,.70)';ctx.fillRect(0,0,l.w,l.h);
+ const w=Math.min(340,l.w-28),h=236,x=(l.w-w)/2,y=(l.h-h)/2,ru=state.lang==='ru';
+ ctx.fillStyle='rgba(4,17,32,.98)';ctx.strokeStyle='#49d9ff';ctx.lineWidth=1.7;ctx.shadowColor='#19cfff';ctx.shadowBlur=22;ctx.beginPath();ctx.roundRect(x,y,w,h,14);ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+ ctx.fillStyle='#e7fbff';ctx.font='bold 17px Arial';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(ru?'НАСТРОЙКИ':'SETTINGS',x+20,y+28);ctx.fillStyle='#49d9ff';ctx.font='bold 22px Arial';ctx.textAlign='center';ctx.fillText('×',x+w-22,y+27);
+ const rows=[{label:ru?'ЯЗЫК':'LANGUAGE',value:state.lang,type:'lang'},{label:ru?'ЗВУКИ':'SOUND EFFECTS',value:state.sound,type:'sound'},{label:ru?'МУЗЫКА':'MUSIC',value:state.music,type:'music'}];
+ rows.forEach((row,i)=>{const yy=y+78+i*51;ctx.strokeStyle='rgba(73,217,255,.16)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+18,yy-20);ctx.lineTo(x+w-18,yy-20);ctx.stroke();ctx.fillStyle='#c8eefa';ctx.font='bold 12px Arial';ctx.textAlign='left';ctx.fillText(row.label,x+20,yy);
+ if(row.type==='lang'){const bw=52,bh=27,bx=x+w-130;['EN','RU'].forEach((v,j)=>{const sx=bx+j*57,active=(v==='RU')===(state.lang==='ru');ctx.fillStyle=active?'rgba(49,205,255,.28)':'rgba(7,25,43,.9)';ctx.strokeStyle=active?'#49d9ff':'#31536a';ctx.beginPath();ctx.roundRect(sx,yy-13.5,bw,bh,7);ctx.fill();ctx.stroke();ctx.fillStyle=active?'#eaffff':'#86a9bc';ctx.font='bold 12px Arial';ctx.textAlign='center';ctx.fillText(v,sx+bw/2,yy+.5);});}
+ else{ctx.fillStyle=row.value?'#65ffc0':'#91a7b8';ctx.font='bold 10px Arial';ctx.textAlign='right';ctx.fillText(row.value?'ON':'OFF',x+w-76,yy+.5);drawSettingsSwitch(x+w-39,yy,row.value);}
+ });ctx.restore();
 }
+function settingsHit(x,y,l){const w=Math.min(340,l.w-28),h=236,px=(l.w-w)/2,py=(l.h-h)/2;if(x<px||x>px+w||y<py||y>py+h)return {button:'settingsClose'};if(x>px+w-48&&y<py+52)return {button:'settingsClose'};if(y>=py+64&&y<py+105)return {button:'settingsLanguage',lang:x>px+w-74?'ru':'en'};if(y>=py+105&&y<py+156)return {button:'settingsSound'};if(y>=py+156&&y<py+207)return {button:'settingsMusic'};return {button:'settingsClose'};}
 function drawButton(x,y,s,r=17){ctx.save();ctx.fillStyle='rgba(7,25,43,.9)';ctx.strokeStyle='#28628d';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#c8f5ff';ctx.font=(r*1.18)+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s,x,y);ctx.restore();}
 function drawRotate(l,lang){ctx.save();ctx.fillStyle='rgba(3,9,20,.98)';ctx.fillRect(0,0,l.w,l.h);ctx.fillStyle='#b9eaff';ctx.textAlign='center';ctx.font='16px Arial';ctx.fillText(lang==='ru'?'ПОВЕРНИТЕ УСТРОЙСТВО':'ROTATE DEVICE',l.w/2,l.h/2+65);ctx.strokeStyle='#49d9ff';ctx.lineWidth=5;ctx.strokeRect(l.w/2-42,l.h/2-75,84,48);ctx.restore();}
 function roundRect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
@@ -1235,5 +1224,5 @@ function prewarm(state){
  if(typeof routerFxSprite==='function'){routerFxSprite(false,l.tile);routerFxSprite(true,l.tile);}
  if(typeof pulseGlow==='function'){const R=Math.max(10,l.tile*.16);pulseGlow(R,'255,222,130');pulseGlow(R,'255,64,95');}
 }
-window.NL_RENDER={ready:assetsReady,prewarm,ring(x,y,now){if(rings.length>8)rings.shift();rings.push({x,y,start:now});},init(c){canvas=c;ctx=c.getContext('2d');resize();addEventListener('resize',resize);},render,layout:()=>layout||null,hit(x,y,state){const l=ensureLayout(state.level),H=hudLayout(l,state.lang,state.level.id);const inC=(c,p)=>Math.hypot(x-c.x,y-c.y)<=c.r+p;if(Math.abs(x-H.lang.x)<=H.lang.w/2+3&&Math.abs(y-H.lang.y)<=H.lang.h/2+6)return {button:'language'};if(inC(H.restart,6))return {button:'restart'};if(inC(H.sound,6))return {button:'sound'};const gx=Math.floor((x-l.x)/l.tile),gy=Math.floor((y-l.y)/l.tile);const inGrid=gx>=0&&gy>=0&&gx<state.level.cols&&gy<state.level.rows;const extraTile=!inGrid&&(state.level.tiles||[]).some(t=>t.x===gx&&t.y===gy);if(!inGrid&&!extraTile)return null;return {x:gx,y:gy};}};
+window.NL_RENDER={ready:assetsReady,prewarm,ring(x,y,now){if(rings.length>8)rings.shift();rings.push({x,y,start:now});},init(c){canvas=c;ctx=c.getContext('2d');resize();addEventListener('resize',resize);},render,layout:()=>layout||null,hit(x,y,state){const l=ensureLayout(state.level),H=hudLayout(l,state.lang,state.level.id);const inC=(c,p)=>Math.hypot(x-c.x,y-c.y)<=c.r+p;if(state.settingsOpen)return settingsHit(x,y,l);if(inC(H.settings,7))return {button:'settings'};if(inC(H.restart,6))return {button:'restart'};const gx=Math.floor((x-l.x)/l.tile),gy=Math.floor((y-l.y)/l.tile);const inGrid=gx>=0&&gy>=0&&gx<state.level.cols&&gy<state.level.rows;const extraTile=!inGrid&&(state.level.tiles||[]).some(t=>t.x===gx&&t.y===gy);if(!inGrid&&!extraTile)return null;return {x:gx,y:gy};}};
 })();
