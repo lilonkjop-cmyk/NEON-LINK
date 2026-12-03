@@ -161,10 +161,10 @@ function draw(o){
   if(dimA)dim(ctx,o,f,dimA*ease((now-cur.since)/300));
   reticle(ctx,f,l.tile,accent,now,flash);
   // tap hand: approach, press, release, ripple
-  const P=1600,ph=(now%P)/P,app=ease(ph/.4),press=ph>.4&&ph<.62?Math.sin((ph-.4)/.22*Math.PI):0,s=clamp(l.tile/60,.75,1.25);
+  const P=1600,ph=(now%P)/P,travel=ph<.4?ease(ph/.4):ph<.62?1:1-ease((ph-.62)/.38),press=ph>.4&&ph<.62?Math.sin((ph-.4)/.22*Math.PI):0,s=clamp(l.tile/60,.75,1.25);
   const rq=((now%P)-P*.46)/700;
   if(rq>0&&rq<1){ctx.save();ctx.strokeStyle='#effcff';ctx.globalAlpha=(1-rq)*.8;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(f.x,f.y,l.tile*(.12+.4*rq),0,Math.PI*2);ctx.stroke();ctx.restore();}
-  hand(ctx,f.x+l.tile*.04+(1-app)*22*s,f.y+l.tile*.06+(1-app)*30*s+press*3,s,press);
+  hand(ctx,f.x+l.tile*.04+(1-travel)*22*s,f.y+l.tile*.06+(1-travel)*30*s+press*3,s,press);
   if(chipText)label(ctx,o,f,chipText,'#effcff',compact?12:13);
  }
  if(mode==='timed'&&MARKS[id]){
