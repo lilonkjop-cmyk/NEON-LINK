@@ -986,12 +986,12 @@ function drawDebugSol(tile,l){
 function targetActivated(state,t,now){
  if(state.phase==='next'||state.phase==='complete')return true;
  if(state.phase!=='win'||!state.sim||!state.sim.traces)return false;
- const elapsed=Math.max(0,now-state.phaseAt),progress=Math.min(1,elapsed/Math.max(1,NL_CONFIG.WIN_TRAVEL_MS))*Math.max(1,state.sim.maxDistance||1);
+ const elapsed=Math.max(0,now-state.phaseAt),progress=Math.min(1,elapsed/Math.max(NL_CONFIG.WIN_MIN_TRAVEL_MS,Math.min(NL_CONFIG.WIN_MAX_TRAVEL_MS,(state.sim.maxDistance||1)/NL_CONFIG.WIN_TRAVEL_SPEED*1000)))*Math.max(1,state.sim.maxDistance||1);
  return state.sim.traces.some(tr=>tr.x===t.x&&tr.y===t.y&&tr.to===-1&&progress>=tr.distance+tr.length);
 }
 function drawWinWave(state,l,now){
  const sim=state.sim;if(!sim||!sim.traces||!sim.traces.length)return;
- const elapsed=Math.max(0,now-state.phaseAt),duration=Math.max(1,NL_CONFIG.WIN_TRAVEL_MS);
+ const elapsed=Math.max(0,now-state.phaseAt),duration=Math.max(NL_CONFIG.WIN_MIN_TRAVEL_MS,Math.min(NL_CONFIG.WIN_MAX_TRAVEL_MS,(state.sim.maxDistance||1)/NL_CONFIG.WIN_TRAVEL_SPEED*1000));
  const progress=Math.min(1,elapsed/duration)*Math.max(1,sim.maxDistance||1);
  const half=l.tile*.5;
  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
@@ -1060,7 +1060,7 @@ function drawPulses(state,l,now){
  if(!sim||!sim.traces||!sim.traces.length||state.phase==='intro'||state.phase==='next'||state.phase==='complete')return;
  const tiles=(state.renderCache&&state.renderCache.tilesByCoord)||new Map(state.level.tiles.map(t=>[t.x+','+t.y,t]));
  const elapsed=Math.max(0,(now-(state.levelPulseStartedAt||now))/1000);
- const speed=state.phase==='win'?Math.max(1, (sim.maxDistance||1)/.85):1.15;
+ const speed=state.phase==='win'?Math.max(1, (sim.maxDistance||1)/(Math.max(NL_CONFIG.WIN_MIN_TRAVEL_MS,Math.min(NL_CONFIG.WIN_MAX_TRAVEL_MS,(sim.maxDistance||1)/NL_CONFIG.WIN_TRAVEL_SPEED*1000))/1000)):1.15;
  const spacing=2.25,travel=elapsed*speed,keyColors=['#ffc45b','#55dfff','#c58cff','#ff789d','#8dff8a'];
  for(const tr of sim.traces){
   const tile=tiles.get(tr.x+','+tr.y);if(!tile||tile.t==='switch'||tile.t==='target')continue;
