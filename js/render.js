@@ -536,7 +536,7 @@ function targetGlitching(state,t){
  if(state.sim.reached&&state.sim.reached.has(key))return false;
  const cache=state.renderCache;return cache&&cache.rejectedTargets?cache.rejectedTargets.has(key):Array.isArray(state.sim.rejectedTargets)&&state.sim.rejectedTargets.some(r=>r.x===t.x&&r.y===t.y);
 }
-function drawRouterGlitch(x,y,size,now){
+function drawRouterGlitchFrame(x,y,size,now){
  // Router infection: exact casing outline plus unmistakable antenna beacons.
  const k=size/280,phase=now%1280,pulse=.72+.28*Math.sin(now/370);
  ctx.save();ctx.translate(x,y);ctx.scale(k,k);
@@ -684,6 +684,39 @@ function drawRouterGlitch(x,y,size,now){
   ctx.lineTo(139,181);ctx.stroke();
  }
  ctx.restore();
+}
+
+// Cache the animated infected-Router pass at 30 FPS.
+// The game can render at 60 FPS, so the same complete visual frame is reused in-between.
+// All matrix rain, terminal text, casing glow, moving dashes, LEDs, antenna pulses,
+// glitch slices and sparks remain present; only redundant raster work is skipped.
+const routerGlitchFrames=new Map();
+function drawRouterGlitch(x,y,size,now){
+ const dpr=curDpr,cacheKey=Math.round(size*10)+'|'+dpr,frameMs=1000/30;
+ const frame=Math.floor(now/frameMs);
+ let entry=routerGlitchFrames.get(cacheKey);
+ if(!entry){
+  const cv=document.createElement('canvas');
+  cv.width=cv.height=Math.max(1,Math.ceil(size*dpr));
+  entry={cv,frame:-1};
+  if(routerGlitchFrames.size>8)routerGlitchFrames.clear();
+  routerGlitchFrames.set(cacheKey,entry);
+ }
+ if(entry.frame!==frame){
+  const off=entry.cv.getContext('2d');
+  off.setTransform(1,0,0,1,0,0);
+  off.clearRect(0,0,entry.cv.width,entry.cv.height);
+  off.setTransform(dpr,0,0,dpr,0,0);
+  const liveCtx=ctx;
+  try{
+   ctx=off;
+   drawRouterGlitchFrame(0,0,size,frame*frameMs);
+  }finally{
+   ctx=liveCtx;
+  }
+  entry.frame=frame;
+ }
+ ctx.drawImage(entry.cv,x,y,size,size);
 }
 
 const routerFx=new Map();
