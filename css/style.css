@@ -1,1 +1,32 @@
 *{box-sizing:border-box}html,body,#game{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;background:#030914}body{touch-action: manipulation;user-select:none;-webkit-user-select:none}canvas{display:block;width:100%;height:100%;touch-action:manipulation}
+/* First-boot network connection screen. Static SVG-like CSS artwork; only the signal is animated. */
+#boot-screen{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 46%,#0a2940 0%,#061525 42%,#020812 100%);color:#dffaff;font-family:Arial,sans-serif;opacity:1;visibility:visible;transition:opacity .48s ease,visibility .48s ease}
+#boot-screen:before,#boot-screen:after{content:"";position:absolute;pointer-events:none;border:1px solid rgba(65,204,255,.08);border-radius:50%;width:min(110vw,900px);aspect-ratio:1;left:50%;top:48%;transform:translate(-50%,-50%)}
+#boot-screen:after{width:min(78vw,650px);border-color:rgba(65,204,255,.055)}
+#boot-screen.is-ready{opacity:0;visibility:hidden;pointer-events:none}
+.boot-brand{position:relative;margin-bottom:clamp(58px,12vh,112px);font-size:clamp(27px,5vw,42px);font-weight:900;letter-spacing:.22em;color:#eaffff;text-shadow:0 0 18px rgba(66,222,255,.38)}
+.boot-brand span{color:#55dfff}
+.boot-network{position:relative;display:flex;align-items:center;width:min( min(78vw,520px),calc(100vw - 64px));height:86px}
+.boot-wifi{position:relative;flex:0 0 64px;height:64px}
+.boot-wifi i{position:absolute;left:50%;top:50%;border:3px solid transparent;border-top-color:#56ddff;border-radius:50%;transform:translate(-50%,-28%) rotate(0deg);filter:drop-shadow(0 0 5px rgba(63,220,255,.75))}
+.boot-wifi i:nth-child(1){width:62px;height:62px}
+.boot-wifi i:nth-child(2){width:40px;height:40px;top:59%}
+.boot-wifi b{position:absolute;left:50%;bottom:5px;width:8px;height:8px;border-radius:50%;background:#a9f6ff;transform:translateX(-50%);box-shadow:0 0 10px #4de2ff}
+.boot-route{position:relative;flex:1;height:3px;margin:0 12px;background:rgba(65,190,230,.19);box-shadow:0 0 8px rgba(45,190,255,.12);overflow:visible}
+.boot-track{position:absolute;inset:0;background:linear-gradient(90deg,#31bfff,#8affee);transform:scaleX(0);transform-origin:left;box-shadow:0 0 10px #37dfff;transition:transform .38s ease}
+.boot-signal{position:absolute;left:0;top:50%;width:13px;height:13px;border-radius:50%;background:#eaffff;transform:translate(-50%,-50%);box-shadow:0 0 7px 3px #42dfff,0 0 20px 5px rgba(50,204,255,.55);animation:boot-transmit 1.55s cubic-bezier(.42,0,.58,1) infinite}
+.boot-router{position:relative;flex:0 0 64px;height:48px;border:2px solid #50dfff;border-radius:8px;background:linear-gradient(145deg,rgba(15,62,86,.95),rgba(4,20,35,.98));box-shadow:0 0 15px rgba(53,204,255,.22),inset 0 0 14px rgba(50,204,255,.10)}
+.boot-router:before,.boot-router:after{content:"";position:absolute;bottom:100%;width:2px;height:17px;background:#61e5ff;box-shadow:0 0 7px #42dfff}
+.boot-router:before{left:13px;transform:rotate(-18deg);transform-origin:bottom}
+.boot-router:after{right:13px;transform:rotate(18deg);transform-origin:bottom}
+.boot-router i{position:absolute;top:10px;width:5px;height:5px;border-radius:50%;background:#5fffc2;box-shadow:0 0 7px #5fffc2}
+.boot-router i:nth-child(1){left:12px}.boot-router i:nth-child(2){left:25px}.boot-router i:nth-child(3){left:38px}
+.boot-router b{position:absolute;left:11px;right:11px;bottom:8px;height:3px;border-radius:4px;background:rgba(74,211,255,.55)}
+.boot-caption{position:relative;margin-top:36px;font-size:12px;font-weight:700;letter-spacing:.25em;color:#b9efff;text-align:center}
+.boot-subcaption{position:relative;margin-top:10px;font-size:10px;letter-spacing:.18em;color:rgba(137,201,224,.62)}
+#boot-screen.is-ready .boot-track{transform:scaleX(1)}
+#boot-screen.is-ready .boot-signal{animation:boot-arrive .38s ease-out forwards}
+@keyframes boot-transmit{0%{left:0;opacity:.25}12%{opacity:1}88%{opacity:1}100%{left:100%;opacity:.35}}
+@keyframes boot-arrive{0%{left:72%}100%{left:100%;opacity:1}}
+@media(max-width:420px){.boot-network{width:calc(100vw - 76px)}.boot-brand{margin-bottom:72px}.boot-caption{font-size:10px;letter-spacing:.19em}}
+@media(prefers-reduced-motion:reduce){.boot-signal{animation-duration:3s}}
