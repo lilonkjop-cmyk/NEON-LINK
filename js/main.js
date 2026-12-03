@@ -1,8 +1,9 @@
 (() => {
 'use strict';
-const canvas=document.getElementById('screen'),saved=NL_STORAGE.load(),query=new URLSearchParams(location.search);
+const canvas=document.getElementById('screen'),bootScreen=document.getElementById('boot-screen'),bootStartedAt=performance.now(),saved=NL_STORAGE.load(),query=new URLSearchParams(location.search);
 const state={level:null,sim:null,phase:'play',phaseAt:0,sound:saved.sound,lang:saved.lang==='ru'?'ru':'en',won:false,debug:query.get('debug')==='1',fps:0,seed:null};
 let raf=0,fpsFrames=0,fpsStamp=0;
+function finishBoot(){if(!bootScreen||bootScreen.classList.contains('is-ready'))return;const caption=bootScreen.querySelector('.boot-caption');if(caption)caption.textContent='CONNECTION ESTABLISHED';bootScreen.classList.add('is-ready');setTimeout(()=>bootScreen.remove(),650);}
 function guideText(id,lang){
  const ru={16:'ПОРТАЛЫ передают сигнал через поле. Следуй стрелкам: один принимает, другой отправляет. Порталы могут быть повёрнуты неправильно — вращай их.',21:'КЛЮЧ открывает соответствующий замок. ХАКЕР блокирует сигнал — сначала найди ключ. Провод под хакером можно вращать. Соедини ОБА роутера.',31:'ВИРУС пропускает сигнал, но заражает роутеры. Следи за распространением заражения и найди путь в обход вируса.',32:'АНТИВИРУС защищает сеть. Проведи сигнал через него, чтобы соединение продолжалось.',36:'Подключи сигнал к РЫЧАГУ, чтобы открыть ВОРОТА.'};
  const en={16:'PORTALS send signals across the board. Follow the arrows: one receives, the other sends. Portals can be facing the wrong way — rotate them.',21:'KEY unlocks the matching lock. HACKER blocks the signal — get the key first. You can still rotate the wire under the hacker. Connect BOTH routers.',31:'VIRUS lets the signal through, but infects routers. Watch the infection spread, then find a path around the virus.',32:'ANTIVIRUS protects the network. Route the signal through it to keep the connection going.',36:'Connect the signal to the LEVER to open the GATE.'};
@@ -106,8 +107,9 @@ function frame(now){
  if(document.hidden){raf=0;return;}
  if(!fpsStamp)fpsStamp=now;fpsFrames++;
  if(now-fpsStamp>=500){state.fps=Math.round(fpsFrames*1000/(now-fpsStamp));fpsFrames=0;fpsStamp=now;}
- if(state.introPending&&(NL_RENDER.ready(state)||now-state.loadStart>2500)){
+ if(state.introPending&&(NL_RENDER.ready(state)||now-state.loadStart>2500)&&now-bootStartedAt>=650){
   NL_RENDER.prewarm(state);
+  finishBoot();
   const t0=performance.now();state.introPending=false;state.phaseAt=t0;state.levelPulseStartedAt=t0+state.introMs;
   if(state.guide&&state.guide.kind==='timed')state.guide.started=t0+state.introMs;
  }
