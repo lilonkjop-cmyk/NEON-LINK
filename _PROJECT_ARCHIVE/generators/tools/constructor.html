@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEON LINK — конструктор уровней</title>
+<style>
+:root{color-scheme:dark;--bg:#050d18;--panel:#0a1b2d;--panel2:#0d243a;--line:#214d70;--cyan:#39d8ff;--text:#e2f4ff;--muted:#92b1c9;--green:#56f2b0;--red:#ff7186;--gold:#ffd36b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#12304b 0%,var(--bg) 58%);color:var(--text);font:14px/1.45 system-ui,Segoe UI,Arial,sans-serif}
+header{padding:22px max(16px,calc((100% - 1500px)/2));border-bottom:1px solid #173a56;background:#061321e8}
+h1{margin:0;font-size:25px;letter-spacing:.04em;color:var(--cyan)}header p{margin:5px 0 0;color:var(--muted)}
+main{max-width:1500px;margin:0 auto;padding:18px;display:grid;grid-template-columns:minmax(280px,350px) minmax(0,1fr);gap:18px;align-items:start}
+.panel{background:linear-gradient(160deg,#0d2236,#081626);border:1px solid var(--line);border-radius:14px;padding:15px;box-shadow:0 12px 35px #0003}
+h2{font-size:16px;margin:0 0 13px;color:#bdeaff}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{min-width:0;display:flex;flex-direction:column;gap:4px}.field.full{grid-column:1/-1}
+label{font-size:12px;color:var(--muted)}input,select,button{font:inherit;color:var(--text);background:#071727;border:1px solid #2a5879;border-radius:8px;padding:9px;min-width:0}
+input:focus,select:focus,button:focus{outline:2px solid #39d8ff55;outline-offset:1px}
+input[type=checkbox]{accent-color:var(--cyan);width:16px;height:16px;padding:0}
+button{cursor:pointer;background:linear-gradient(180deg,#123a56,#0a263c);transition:.15s;border-color:#3279a5}
+button:hover{border-color:var(--cyan);filter:brightness(1.12)}button:disabled{opacity:.4;cursor:not-allowed}
+.primary{background:linear-gradient(180deg,#087eaa,#075078);font-weight:700}.gold{border-color:#9a7737;background:linear-gradient(180deg,#6b5120,#3e3017)}.subtle{background:#0a1b2b;border-color:#27435a}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.checkrow{display:flex;align-items:center;gap:8px;padding:7px 0;color:#c6deef}.checkrow label{font-size:13px;color:var(--text)}
+hr{border:0;border-top:1px solid #1c3b55;margin:14px 0}.hint{font-size:11px;color:#7899b3;margin:4px 0 0}.section-label{font-size:11px;color:var(--cyan);letter-spacing:.1em;text-transform:uppercase;margin:12px 0 6px}
+#status{padding:10px 12px;border:1px solid #245172;background:#071b2c;border-radius:9px;margin-bottom:13px;color:#bdeaff;white-space:pre-wrap}
+#status.error{color:var(--red);border-color:#8a4052}#status.good{color:var(--green);border-color:#28795d}
+#variants{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.card{min-width:0;background:linear-gradient(155deg,#0b2034,#071523);border:1px solid #1d4968;border-radius:12px;padding:11px}
+.card.selected{border-color:var(--cyan);box-shadow:0 0 0 1px #39d8ff55,0 0 25px #0a9bc522}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.card-head strong{font-size:14px}.badge{font-size:10px;color:var(--green);border:1px solid #267457;border-radius:20px;padding:3px 7px}
+canvas{display:block;width:100%;height:auto;background:#040b14;border:1px solid #183b57;border-radius:8px;touch-action:manipulation}
+.card-stats{display:flex;flex-wrap:wrap;gap:5px 12px;color:#91aec4;font-size:11px;margin:8px 0}.card-actions{display:flex;gap:7px}.card-actions button{font-size:12px;padding:7px 9px}
+#editor{display:none;margin-top:15px}.editor-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+#playCanvas{max-height:none;object-fit:fill;cursor:pointer;width:100%;height:auto}.play-help{font-size:12px;color:var(--muted);margin:7px 0}
+@media(max-width:900px){main{grid-template-columns:1fr}#variants{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){header{padding:17px}main{padding:10px;gap:10px}.panel{padding:12px}#variants{grid-template-columns:1fr}.form-grid{gap:8px}}
+</style>
+</head>
+<body>
+<header><h1>NEON LINK / LEVEL CONSTRUCTOR</h1><p>Инструментальная сборка уровней 11–15. Игра и существующие уровни не изменяются.</p></header>
+<main>
+<aside class="panel">
+<h2>Параметры генерации</h2>
+<div class="form-grid">
+ <div class="field"><label for="levelId">Номер уровня</label><select id="levelId"><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option></select></div>
+ <div class="field"><label for="batchCount">Вариантов сразу</label><select id="batchCount"><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></div>
+ <div class="field"><label for="cols">Ширина поля</label><input id="cols" type="number" min="4" max="10" value="6"></div>
+ <div class="field"><label for="rows">Высота поля</label><input id="rows" type="number" min="3" max="8" value="5"></div>
+</div>
+<div class="section-label">Wi-Fi / источник</div>
+<div class="form-grid">
+ <div class="field"><label for="sourceSide">Сторона</label><select id="sourceSide"><option value="random">Случайно</option><option value="left">Слева</option><option value="right">Справа</option><option value="top">Сверху</option><option value="bottom">Снизу</option></select></div>
+ <div class="field"><label for="sourcePosition">Позиция на стороне</label><input id="sourcePosition" type="number" min="1" placeholder="Авто"></div>
+ <div class="field"><label for="sourceShape">Форма соединений Wi-Fi</label><select id="sourceShape"><option value="auto">По уровню</option><option value="single">Одна сторона</option><option value="tee">Тройник (3)</option><option value="cross">Крестовина (4)</option></select></div>
+</div>
+<p class="hint">«По уровню» постепенно меняет форму Wi-Fi и получателей на уровнях 11–15. Дополнительные выходы тоже передают сигнал.</p>
+<p class="hint">«Случайно» выбирает любую из четырёх сторон и случайную клетку на ней. Если выбрать конкретную сторону, позиция задаётся числом от 1: слева направо для верхней/нижней стороны, сверху вниз для левой/правой.</p>
+<div class="section-label">Получатели</div>
+<div class="checkrow"><input id="secondTargetEnabled" type="checkbox"><label for="secondTargetEnabled">Добавить второго получателя</label></div>
+<p class="hint">Первый получатель присутствует всегда. Второй добавляется только по этой галочке.</p>
+<div class="form-grid">
+ <div class="field"><label for="targetSide1">Получатель 1 — сторона</label><select id="targetSide1"><option value="right">Справа</option><option value="left">Слева</option><option value="top">Сверху</option><option value="bottom">Снизу</option><option value="random">Случайно</option></select></div>
+ <div class="field"><label for="targetPos1">Позиция на стороне</label><input id="targetPos1" type="number" min="1" placeholder="Авто"></div>
+ <div class="field"><label for="targetShape1">Получатель 1 — форма</label><select id="targetShape1"><option value="auto">По уровню</option><option value="single">Одна сторона</option><option value="tee">Тройник (3)</option><option value="cross">Крестовина (4)</option></select></div>
+ <div class="field"><label for="targetSide2">Получатель 2 — сторона</label><select id="targetSide2"><option value="bottom">Снизу</option><option value="right">Справа</option><option value="left">Слева</option><option value="top">Сверху</option><option value="random">Случайно</option></select></div>
+ <div class="field"><label for="targetPos2">Позиция на стороне</label><input id="targetPos2" type="number" min="1" placeholder="Авто"></div>
+ <div class="field"><label for="targetShape2">Получатель 2 — форма</label><select id="targetShape2"><option value="auto">По уровню</option><option value="single">Одна сторона</option><option value="tee">Тройник (3)</option><option value="cross">Крестовина (4)</option></select></div>
+</div>
+<hr>
+<div class="section-label">Структура поля</div>
+<div class="form-grid">
+ <div class="field"><label for="emptyCount">Пустые клетки — точное число</label><input id="emptyCount" type="number" min="0" value="2"></div>
+ <div class="field"><label for="wallCount">Стены</label><input id="wallCount" type="number" min="0" value="0"></div>
+ <div class="field"><label for="teeCount">Тройники в сети</label><input id="teeCount" type="number" min="0" value="1"></div>
+ <div class="field"><label for="crossCount">Крестовины</label><input id="crossCount" type="number" min="0" value="0"></div>
+ <div class="field"><label for="falseBranchCount">Ложные ветки</label><input id="falseBranchCount" type="number" min="0" value="0"></div>
+ <div class="field"><label for="falseBranchLength">Длина ложной ветки (плиток)</label><input id="falseBranchLength" type="number" min="3" value="3"></div>
+ <div class="field full"><label for="scramblePercent">Разобранность старта: <output id="scrambleValue">55%</output></label><input id="scramblePercent" type="range" min="1" max="100" value="55"></div>
+</div>
+<p class="hint">Для одного получателя: тройников = ложных веток. Для двух получателей: тройников = ложных веток + 1. Это связано с устройством дерева соединений.</p>
+<hr>
+<div class="section-label">Seed / повторяемость</div>
+<div class="form-grid">
+ <div class="field full"><label for="seed">Seed</label><input id="seed" type="text" value="NEON-001"></div>
+</div>
+<div class="row" style="margin-top:10px"><button id="newSeed" class="subtle">Новый seed</button><button id="generate" class="primary">Сгенерировать</button></div>
+<p class="hint">Тот же seed и те же параметры дают тот же набор вариантов. «Новый seed» создаёт другую подборку.</p>
+</aside>
+<section>
+ <div id="status">Настрой параметры и нажми «Сгенерировать».</div>
+ <div id="variants"></div>
+ <section id="editor" class="panel">
+  <div class="editor-head"><h2 id="editorTitle">Игра — уровень</h2><div class="row" style="flex:0 1 auto"><button id="showSolution" class="subtle">Показать решение</button><button id="saveLevel" class="gold">Сохранить уровень</button></div></div>
+  <p class="play-help">Нажимай на обычные проводные плитки, чтобы поворачивать их на 90° по часовой стрелке. Собери путь от Wi-Fi ко всем получателям. Крестовины на этом этапе неподвижны.</p>
+  <div id="playStatus" class="hint">Выбери вариант и нажми «Играть».</div>
+  <canvas id="playCanvas" width="1000" height="720"></canvas>
+ </section>
+</section>
+</main>
+<script src="sim-core.js"></script>
+<script src="generator-core.js"></script>
+<script src="generator-smart.js"></script>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id),DX=NL_CORE_SIM.DX,DY=NL_CORE_SIM.DY;
+let batch=null,selected=null,playLevel=null,solutionShown=false,playWon=false;
+const COLORS={wire:'#d9efff',glow:'#54baff',source:'#38f4ad',target:'#ff4d70',grid:'#1c405b'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function num(id){return Number($(id).value);}
+function optionalNumber(id){const v=$(id).value.trim();return v===''?null:Number(v);}
+function readSettings(){
+ const levelId=num('levelId');
+ return {levelId,cols:num('cols'),rows:num('rows'),targetCount:$("secondTargetEnabled").checked?2:1,
+  sourceSide:$('sourceSide').value,sourcePosition:optionalNumber('sourcePosition')===null?null:optionalNumber('sourcePosition')-1,
+  targetSides:[$('targetSide1').value,$('targetSide2').value].slice(0,$('secondTargetEnabled').checked?2:1),
+  targetPositions:['targetPos1','targetPos2'].slice(0,$('secondTargetEnabled').checked?2:1).map(id=>optionalNumber(id)===null?null:optionalNumber(id)-1),
+  sourceShape:$('sourceShape').value,
+  targetShapes:['targetShape1','targetShape2'].slice(0,$('secondTargetEnabled').checked?2:1).map(id=>$(id).value),
+  emptyCount:num('emptyCount'),wallCount:num('wallCount'),teeCount:num('teeCount'),crossCount:num('crossCount'),
+  falseBranchCount:num('falseBranchCount'),falseBranchLength:num('falseBranchLength'),
+  scramblePercent:num('scramblePercent'),seed:$('seed').value};
+}
+function syncUnlocks(){
+ const level=num('levelId'),walls=$('wallCount'),cross=$('crossCount');
+ walls.disabled=level<12;cross.disabled=level<14;
+ if(level<12)walls.value=0;else if(Number(walls.value)===0)walls.value=2;
+ if(level<14)cross.value=0;
+ $('scrambleValue').textContent=num('scramblePercent')+'%';
+ [['sourceSide','sourcePosition'],['targetSide1','targetPos1'],['targetSide2','targetPos2']].forEach(([sideId,posId])=>{const side=$(sideId).value,pos=$(posId);pos.disabled=side==='random';pos.placeholder='Авто';});
+ $('targetSide2').disabled=!$('secondTargetEnabled').checked;$('targetPos2').disabled=!$('secondTargetEnabled').checked||$('targetSide2').value==='random';
+ $('targetShape2').disabled=!$('secondTargetEnabled').checked;
+}
+function setStatus(message,type=''){const s=$('status');s.textContent=message;s.className=type;}
+function tileMap(level){return new Map(level.tiles.map(t=>[t.x+','+t.y,t]));}
+function drawBoard(canvas,level,solution=false,interactive=false){
+ const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height,cols=level.cols,rows=level.rows;
+ ctx.clearRect(0,0,w,h);ctx.fillStyle='#040b14';ctx.fillRect(0,0,w,h);
+ const pad=30,cell=Math.min((w-pad*2)/cols,(h-pad*2)/rows),ox=(w-cell*cols)/2,oy=(h-cell*rows)/2;
+ const map=tileMap(level);
+ for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+  const t=map.get(x+','+y)||{t:'empty',x,y},px=ox+x*cell,py=oy+y*cell,cx=px+cell/2,cy=py+cell/2;
+  ctx.fillStyle=t.t==='obstacle'?'#172b3d':t.t==='empty'?'#071421':'#0b1d30';
+  ctx.fillRect(px+2,py+2,cell-4,cell-4);ctx.strokeStyle=COLORS.grid;ctx.lineWidth=2;ctx.strokeRect(px+2,py+2,cell-4,cell-4);
+  if(t.t==='obstacle'){ctx.strokeStyle='#506b80';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(px+cell*.28,py+cell*.28);ctx.lineTo(px+cell*.72,py+cell*.72);ctx.moveTo(px+cell*.72,py+cell*.28);ctx.lineTo(px+cell*.28,py+cell*.72);ctx.stroke();continue;}
+  const view=solution?{...t,rot:Number.isInteger(t.sol)?t.sol:(t.rot||0)}:t,ops=NL_CORE_SIM.openings(view);
+  if(!ops.length)continue;
+  ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=COLORS.glow;ctx.lineWidth=cell*.13;ctx.beginPath();
+  for(const d of ops){ctx.moveTo(cx,cy);ctx.lineTo(cx+DX[d]*cell*.42,cy+DY[d]*cell*.42);}ctx.stroke();
+  ctx.strokeStyle=COLORS.wire;ctx.lineWidth=cell*.055;ctx.beginPath();
+  for(const d of ops){ctx.moveTo(cx,cy);ctx.lineTo(cx+DX[d]*cell*.42,cy+DY[d]*cell*.42);}ctx.stroke();
+  ctx.fillStyle='#e8f6ff';ctx.beginPath();ctx.arc(cx,cy,cell*.055,0,Math.PI*2);ctx.fill();
+  if(t.t==='source'||t.t==='target'){
+   ctx.fillStyle=t.t==='source'?COLORS.source:COLORS.target;ctx.beginPath();ctx.arc(cx,cy,cell*.23,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#04101b';ctx.font='bold '+cell*.22+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t.t==='source'?'W':'R',cx,cy);
+  }
+  if(t.t==='cross'){ctx.fillStyle=COLORS.gold;ctx.font='bold '+cell*.13+'px Arial';ctx.textAlign='center';ctx.fillText('×',cx,py+cell*.17);}
+ }
+ if(interactive){ctx.fillStyle='#39d8ff';ctx.font='bold 16px Arial';ctx.textAlign='left';ctx.fillText('TAP A WIRE TILE TO ROTATE',12,10);}
+}
+function cardFor(level,index){
+ const card=document.createElement('article');card.className='card';if(selected===level)card.classList.add('selected');
+ const head=document.createElement('div');head.className='card-head';head.innerHTML='<strong>Вариант '+(index+1)+'</strong><span class="badge">SEED '+esc(String(level.seed).slice(0,8))+'</span>';card.appendChild(head);
+ const canvas=document.createElement('canvas');canvas.width=720;canvas.height=520;canvas.setAttribute('aria-label','Миниатюра варианта '+(index+1));drawBoard(canvas,level);card.appendChild(canvas);
+ const stats=document.createElement('div');stats.className='card-stats';const q=level.quality||{score:0,label:'Без оценки',metrics:{turns:level.design.turns||0,routeCells:0}};
+ stats.textContent='Оценка: '+q.score+'/100 · '+q.label+' · поворотов '+q.metrics.turns+' · маршрутных клеток '+q.metrics.routeCells+' · '+level.cols+'×'+level.rows+' · Wi-Fi: '+level.design.endpointShapes.source+' · получатели: '+level.design.endpointShapes.targets.join('/')+' · пустых '+level.report.empty+' · стен '+level.report.walls+' · тройников сети '+level.report.tees+' · ложных веток '+level.report.branchLengths.length;card.appendChild(stats);
+ const actions=document.createElement('div');actions.className='card-actions';
+ const choose=document.createElement('button');choose.textContent=selected===level?'Выбран':'Выбрать';choose.addEventListener('click',()=>{selected=level;renderCards();});
+ const play=document.createElement('button');play.textContent='Играть';play.addEventListener('click',()=>startPlay(level));
+ actions.append(choose,play);card.appendChild(actions);return card;
+}
+function renderCards(){
+ const root=$('variants');root.innerHTML='';if(!batch)return;
+ batch.variants.forEach((level,i)=>root.appendChild(cardFor(level,i)));
+ if(selected) $('editor').style.display='block';
+}
+function generate(){
+ try{
+  syncUnlocks();const settings=readSettings(),count=num('batchCount');
+  batch=NL_GENERATOR_SMART.generateBatch(settings,settings.seed,count);selected=batch.variants[0];playLevel=null;solutionShown=false;
+  $('editor').style.display='none';renderCards();
+  setStatus('Умный отбор готов: '+batch.variants.length+' вариантов из '+batch.selection.valid+' проверенных кандидатов. Отбор учитывает соответствие сложности уровню и различие маршрутов. Вариант 1 выбран автоматически.','good');
+ }catch(e){setStatus(e.message,'error');}
+}
+function startPlay(level){
+ selected=level;playLevel=JSON.parse(JSON.stringify(level));solutionShown=false;playWon=false;
+ $('editor').style.display='block';$('editorTitle').textContent='Игра — уровень '+level.id;
+ $('showSolution').textContent='Показать решение';drawPlay();renderCards();
+ $('editor').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function currentResult(){
+ const view=solutionShown?{...playLevel,tiles:playLevel.tiles.map(t=>({...t,rot:Number.isInteger(t.sol)?t.sol:t.rot}))}:playLevel;
+ return NL_CORE_SIM.simulate(view);
+}
+function drawPlay(){
+ if(!playLevel)return;
+ const canvas=$('playCanvas');drawBoard(canvas,playLevel,solutionShown,true);
+ const result=currentResult();playWon=result.won;
+ $('playStatus').textContent=solutionShown?'Показано решение. Вернись к перемешанному полю кнопкой ниже.':playWon?'ОТЛИЧНО! Все получатели подключены.':'Подключено получателей: '+result.reached.size+' / '+playLevel.tiles.filter(t=>t.t==='target').length+' · поворачивай плитки и ищи путь.';
+ $('playStatus').style.color=playWon?'#56f2b0':'#92b1c9';
+}
+function rotateAt(clientX,clientY){
+ if(!playLevel||solutionShown)return;
+ const canvas=$('playCanvas'),rect=canvas.getBoundingClientRect();
+ const contentLeft=rect.left+canvas.clientLeft,contentTop=rect.top+canvas.clientTop;
+ const contentWidth=canvas.clientWidth,contentHeight=canvas.clientHeight;
+ if(!contentWidth||!contentHeight)return;
+ const px=(clientX-contentLeft)*canvas.width/contentWidth,py=(clientY-contentTop)*canvas.height/contentHeight;
+ const pad=30,cell=Math.min((canvas.width-pad*2)/playLevel.cols,(canvas.height-pad*2)/playLevel.rows),ox=(canvas.width-cell*playLevel.cols)/2,oy=(canvas.height-cell*playLevel.rows)/2;
+ const x=Math.floor((px-ox)/cell),y=Math.floor((py-oy)/cell);if(x<0||y<0||x>=playLevel.cols||y>=playLevel.rows)return;
+ const tile=playLevel.tiles.find(t=>t.x===x&&t.y===y);
+ if(!tile||!['straight','corner','tee','stub'].includes(tile.t))return;
+ tile.rot=((tile.rot||0)+1)%4;drawPlay();
+}
+function saveSelected(){
+ if(!selected)return;
+ const level=JSON.parse(JSON.stringify(selected));delete level.report;delete level.quality;
+ const payload={format:'NEON_LINK_GENERATED_LEVEL',version:1,level};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='neon-link-level-'+level.id+'.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+ setStatus('Скачан файл neon-link-level-'+level.id+'.json. Он содержит только уровень '+level.id+' и не меняет проект автоматически.','good');
+}
+$('generate').addEventListener('click',generate);
+$('newSeed').addEventListener('click',()=>{$('seed').value='NL-'+Date.now().toString(36).toUpperCase()+'-'+Math.floor(Math.random()*9999);});
+$('levelId').addEventListener('change',syncUnlocks);
+ ['sourceSide','targetSide1','targetSide2','secondTargetEnabled'].forEach(id=>$(id).addEventListener('change',syncUnlocks));
+$('scramblePercent').addEventListener('input',()=>{$('scrambleValue').textContent=num('scramblePercent')+'%';});
+$('showSolution').addEventListener('click',()=>{if(!playLevel)return;solutionShown=!solutionShown;$('showSolution').textContent=solutionShown?'Вернуться к игре':'Показать решение';drawPlay();});
+$('saveLevel').addEventListener('click',saveSelected);
+$('playCanvas').addEventListener('pointerdown',e=>rotateAt(e.clientX,e.clientY));
+syncUnlocks();
+})();
+</script>
+</body>
+</html>

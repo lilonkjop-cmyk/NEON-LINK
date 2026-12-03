@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEON LINK — generator tests</title>
+<style>
+:root{color-scheme:dark}body{margin:0;padding:22px;background:#06101d;color:#d6ecff;font:14px/1.45 system-ui}h1{color:#42dfff;margin:0 0 8px}p{color:#9dbbd2;max-width:900px}#summary{padding:12px;border:1px solid #31516c;border-radius:8px;margin:14px 0}table{border-collapse:collapse;width:100%}td,th{border:1px solid #294761;padding:8px;text-align:left}th{color:#8edfff}.pass{color:#63ffc1}.fail{color:#ff8295}
+</style></head><body>
+<h1>NEON LINK · Generator tests</h1>
+<p>Проверки генератора уровней 11–15: повторяемость seed, один или два получателя, точные количества, решаемость, ложные ветки и ограничения механик.</p>
+<div id="summary">Выполняю проверки…</div>
+<table><thead><tr><th>Проверка</th><th>Ожидание</th><th>Факт</th><th>Результат</th></tr></thead><tbody id="rows"></tbody></table>
+<script src="sim-core.js"></script><script src="generator-core.js"></script>
+<script>
+(()=>{
+ const rows=document.querySelector('#rows'),summary=document.querySelector('#summary'),results=[];
+ function check(name,expected,actual){const ok=expected===actual;results.push(ok);const tr=document.createElement('tr');for(const v of [name,String(expected),String(actual),ok?'PASS':'FAIL']){const td=document.createElement('td');td.textContent=v;if(v==='PASS')td.className='pass';if(v==='FAIL')td.className='fail';tr.appendChild(td)}rows.appendChild(tr);}
+ function throws(fn){try{fn();return false;}catch(e){return true;}}
+ const count=(level,type)=>level.tiles.filter(t=>t.t===type).length;
+ const settings=(overrides={})=>({levelId:11,seed:12345,cols:6,rows:5,emptyCount:2,wallCount:0,teeCount:1,crossCount:0,falseBranchCount:0,falseBranchLength:3,scramblePercent:55,...overrides});
+ const base=settings(),a=NL_GENERATOR_CORE.generate(base),b=NL_GENERATOR_CORE.generate(base);
+ check('Same settings + seed reproduce the exact level',JSON.stringify(a)===JSON.stringify(b),true);
+ check('Default mode has two recipients',2,count(a,'target'));
+ check('Two-recipient tree uses one tee without false branches',1,count(a,'tee'));
+ check('Exact empty-cell count',base.emptyCount,count(a,'empty'));
+ check('Exact wall count',base.wallCount,count(a,'obstacle'));
+ check('Exact tee count',base.teeCount,count(a,'tee'));
+ check('Solution reaches every recipient',true,NL_CORE_SIM.simulate({...a,tiles:a.tiles.map(t=>({...t,rot:t.sol??t.rot}))}).won);
+ check('Scrambled start is not already solved',false,NL_CORE_SIM.simulate(a).won);
+ check('Main route is not straight',true,a.design.turns>0);
+ check('Every board coordinate has one tile',a.cols*a.rows,a.tiles.length);
+ check('No unplanned empty cells',base.emptyCount,count(a,'empty'));
+ check('Level 11 uses single-side endpoints',true,a.design.endpointShapes.source==='single'&&a.design.endpointShapes.targets.every(v=>v==='single'));
+ const profileChecks=[[12,'tee',['single','single']],[13,'single',['tee','single']],[14,'cross',['single','tee']],[15,'tee',['cross','tee']]];
+ for(const [levelId,sourceShape,targetShapes] of profileChecks){
+  const level=NL_GENERATOR_CORE.generate(settings({levelId,seed:1100+levelId,wallCount:levelId>=12?2:0,sourceSide:'left',targetSides:['right','bottom']}));
+  const solved={...level,tiles:level.tiles.map(t=>({...t,rot:Number.isInteger(t.sol)?t.sol:t.rot}))};
+  check('Level '+levelId+' endpoint profile',true,level.design.endpointShapes.source===sourceShape&&JSON.stringify(level.design.endpointShapes.targets)===JSON.stringify(targetShapes));
+  check('Level '+levelId+' shaped endpoints remain solvable',true,NL_CORE_SIM.simulate(solved).won);
+ }
+ check('Single-side endpoint has one opening',1,NL_CORE_SIM.openings({t:'source',endpointShape:'single',rot:1}).length);
+ check('Tee endpoint has three openings',3,NL_CORE_SIM.openings({t:'target',endpointShape:'tee',rot:0}).length);
+ check('Cross endpoint has four openings',4,NL_CORE_SIM.openings({t:'target',endpointShape:'cross',rot:0}).length);
+ const targetTeeLevel={cols:5,rows:3,tiles:[{x:0,y:1,t:'source',endpointShape:'single',rot:1},{x:1,y:1,t:'straight',rot:0},{x:2,y:1,t:'target',endpointShape:'tee',rot:3},{x:2,y:0,t:'stub',rot:2},{x:2,y:2,t:'stub',rot:0}]};
+ const targetTeeResult=NL_CORE_SIM.simulate(targetTeeLevel);
+ check('Tee recipient branches through its two other ports',true,targetTeeResult.won&&targetTeeResult.edges.some(e=>e.ax===2&&e.ay===1&&e.bx===2&&e.by===0)&&targetTeeResult.edges.some(e=>e.ax===2&&e.ay===1&&e.bx===2&&e.by===2));
+
+ const branchSettings=settings({levelId:12,wallCount:2,falseBranchCount:1,teeCount:2,seed:345});
+ const branch=NL_GENERATOR_CORE.generate(branchSettings);
+ check('One configured false branch is built',1,branch.design.falseBranches.length);
+ check('False branch meets minimum length',true,branch.design.falseBranches.every(v=>v.length>=3));
+ check('Level 12 wall count is exact',2,count(branch,'obstacle'));
+ check('Level 12 still has two recipients',2,count(branch,'target'));
+
+ const singleSettings=settings({targetCount:1,targetSides:['right'],targetPositions:[0],teeCount:0,falseBranchCount:0,seed:346});
+ const single=NL_GENERATOR_CORE.generate(singleSettings);
+ check('One-recipient mode creates exactly one recipient',1,count(single,'target'));
+ check('One-recipient route needs no tee without false branches',0,count(single,'tee'));
+ check('One-recipient solution is reachable',true,NL_CORE_SIM.simulate({...single,tiles:single.tiles.map(t=>({...t,rot:t.sol??t.rot}))}).won);
+ check('One-recipient target respects its selected side and position',true,single.design.targets[0].x===single.cols-1&&single.design.targets[0].y===0);
+ const singleBranchSettings=settings({targetCount:1,targetSides:['right'],targetPositions:[2],teeCount:1,falseBranchCount:1,falseBranchLength:3,seed:347});
+ const singleBranch=NL_GENERATOR_CORE.generate(singleBranchSettings);
+ check('One-recipient mode supports a false branch',1,singleBranch.design.falseBranches.length);
+ check('One-recipient branch count uses one tee',1,count(singleBranch,'tee'));
+ check('One-recipient false branch meets minimum length',true,singleBranch.design.falseBranches.every(v=>v.length>=3));
+ check('One-recipient mode rejects an incorrect tee count',true,throws(()=>NL_GENERATOR_CORE.generate(settings({targetCount:1,targetSides:['right'],targetPositions:[null],teeCount:1,falseBranchCount:0}))));
+
+ const crossSettings=settings({levelId:14,wallCount:2,crossCount:1,seed:456});
+ const cross=NL_GENERATOR_CORE.generate(crossSettings);
+ check('Level 14 can contain a cross',1,count(cross,'cross'));
+ check('Cross level remains solvable',true,NL_CORE_SIM.simulate({...cross,tiles:cross.tiles.map(t=>({...t,rot:t.sol??t.rot}))}).won);
+ check('Level 11 rejects walls before unlock',true,throws(()=>NL_GENERATOR_CORE.generate(settings({wallCount:1}))));
+ check('Level 13 rejects crosses before unlock',true,throws(()=>NL_GENERATOR_CORE.generate(settings({levelId:13,crossCount:1}))));
+ check('Level outside 11–15 is rejected',true,throws(()=>NL_GENERATOR_CORE.generate(settings({levelId:16}))));
+ check('Impossible tee/branch combination is explained',true,throws(()=>NL_GENERATOR_CORE.generate(settings({teeCount:3,falseBranchCount:0}))));
+
+ const batch=NL_GENERATOR_CORE.generateBatch(settings({seed:789}),789,4);
+ check('Batch returns four variants',4,batch.variants.length);
+ check('Batch variants have distinct seeds',4,new Set(batch.variants.map(v=>v.seed)).size);
+ const batchSix=NL_GENERATOR_CORE.generateBatch(settings({seed:790}),790,6);
+ check('Batch can return six variants',6,batchSix.variants.length);
+
+ // Explicit side and position placement.
+ const positioned=settings({sourceSide:'left',sourcePosition:2,targetSides:['right','bottom'],targetPositions:[0,2],seed:791});
+ const placed=NL_GENERATOR_CORE.generate(positioned);
+ check('Source respects chosen side',true,placed.design.sourceSide.includes('left'));
+ check('First target respects chosen side',true,placed.design.targetSides[0].includes('right'));
+ check('First target respects selected position',true,placed.design.targets[0].x===positioned.cols-1&&placed.design.targets[0].y===0);
+ check('Second target respects chosen side',true,placed.design.targetSides[1].includes('bottom'));
+ check('Second target respects selected position',true,placed.design.targets[1].x===2&&placed.design.targets[1].y===positioned.rows-1);
+
+ // A range of deterministic seeds catches rare layout failures.
+ let stressOk=true,stressCount=0,stressReason='';
+ for(let seed=1;seed<=40;seed++){
+  try{const level=NL_GENERATOR_CORE.generate(settings({seed,emptyCount:seed%4,wallCount:0}));const report=NL_GENERATOR_CORE.validate(level,settings({seed,emptyCount:seed%4,wallCount:0}),{scrambledCount:1,rotatableCount:1});if(!report.ok)throw new Error(report.errors.join('; '));stressCount++;}
+  catch(e){stressOk=false;stressReason=e.message;break;}
+ }
+ check('40 different seeds generate valid levels',true,stressOk);
+ check('Stress-test completed count',40,stressCount);
+
+ const failed=results.filter(v=>!v).length;summary.textContent=(failed?'FAILED: ':'PASSED: ')+(results.length-failed)+' / '+results.length+' checks';summary.className=failed?'fail':'pass';
+ if(failed)summary.textContent+=' — проверьте строки FAIL ниже.';
+})();
+</script></body></html>
