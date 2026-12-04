@@ -863,8 +863,8 @@ function drawIntroBase(state,level,l,now){
   introEnd(ix,t,l);
  }
 }
-// Static board layer: background, cell plates and cell indices are rasterised once per
-// level/layout/board structure. Wires, portals, overlays and all animated effects stay live.
+// Static board layer: background and cell plates are rasterised once per
+ // level/layout/board structure. Wires, portals, overlays and all animated effects stay live.
 let staticBoard=null,staticBoardKey='';
 function boardStaticKey(level,l,shape,dpr){
  return [level.id,themeOf(level),l.w,l.h,l.x,l.y,l.tile,l.compact,dpr,shape||''].join('|');
@@ -888,22 +888,10 @@ function buildStaticBoard(level,l,shape){
    g.fillStyle='rgba(5,19,35,.78)';g.strokeStyle=rim;g.lineWidth=1.4;
    roundedRectPath(g,x+2,y+2,l.tile-4,l.tile-4,8);g.fill();g.stroke();
   }
-  const n=t.y*level.cols+t.x+1,font=Math.max(5,Math.min(9,l.tile*.105)),w=Math.max(11,l.tile*.23),h=Math.max(8,l.tile*.18);
-  g.save();g.fillStyle='rgba(1,8,19,.72)';roundedRectPath(g,x+3,y+3,w,h,3);g.fill();
-  g.fillStyle='rgba(190,220,240,.78)';g.font='bold '+font+'px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(String(n),x+3+w/2,y+3+h/2+.2);g.restore();
  }
  staticBoard=cv;staticBoardKey=key;return staticBoard;
 }
 
-function drawCellNumber(t,l,cols){
- const n=t.y*cols+t.x+1,x=l.x+t.x*l.tile,y=l.y+t.y*l.tile;
- const font=Math.max(5,Math.min(9,l.tile*.105)),w=Math.max(11,l.tile*.23),h=Math.max(8,l.tile*.18);
- ctx.save();ctx.fillStyle='rgba(1,8,19,.72)';
- ctx.beginPath();ctx.roundRect(x+3,y+3,w,h,3);ctx.fill();
- ctx.fillStyle='rgba(190,220,240,.78)';ctx.font='bold '+font+'px Arial';
- ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(n),x+3+w/2,y+3+h/2+.2);
- ctx.restore();
-}
 function drawEndpointCaption(t,x,y,size,inputSide,lang){
  const source=t.t==='source',label=source?'WI-FI':(lang==='ru'?'РОУТЕР':'ROUTER');
  const color=source?'#48dfff':'#65ffc0';
@@ -959,7 +947,7 @@ function render(state,now){if(!canvas)return;const level=state.level,l=ensureLay
   }
   // Baked hacker code sits behind the cable, so the wire stays fully readable.
   drawHackerCode(t,l,state,now);
-  // Static cell plate and index are already present in the cached board layer.
+  // Static cell plate is already present in the cached board layer.
   if(t.t==='straight'||t.t==='corner'||t.t==='tee'||t.t==='cross'||t.t==='stub'||(t.t==='switch'&&t.wire!==undefined)||t.t==='gate'){const cache=state.renderCache,active=cache&&cache.activeCoords?cache.activeCoords.has(t.x+','+t.y):!!(state.sim&&state.sim.visited&&Array.from(state.sim.visited).some(v=>v.startsWith(t.x+','+t.y+',')));drawWire(t,l,active&&state.phase!=='intro',themeOf(level));}
   // Cable first, lever artwork on top; only the lever is emphasized, not the cell.
   if(t.t==='switch')drawSwitchSprite(t,x,y,l.tile,state);
