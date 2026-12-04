@@ -9581,14 +9581,14 @@ const levels=[
         "x": 1,
         "y": 4,
         "t": "tee",
-        "rot": 0,
+        "rot": 1,
         "sol": 1
       },
       {
         "x": 2,
         "y": 4,
         "t": "straight",
-        "rot": 1,
+        "rot": 0,
         "sol": 0
       },
       {
@@ -9631,7 +9631,7 @@ const levels=[
         "x": 1,
         "y": 5,
         "t": "corner",
-        "rot": 0,
+        "rot": 3,
         "sol": 3
       },
       {
