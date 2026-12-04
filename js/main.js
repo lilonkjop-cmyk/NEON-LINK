@@ -3,13 +3,15 @@
 const canvas=document.getElementById('screen'),bootScreen=document.getElementById('boot-screen'),bootStartedAt=performance.now(),saved=NL_STORAGE.load(),query=new URLSearchParams(location.search);
 const state={level:null,sim:null,phase:'play',phaseAt:0,sound:saved.sound,music:saved.music!==false,settingsOpen:false,lang:saved.lang==='ru'?'ru':'en',won:false,debug:query.get('debug')==='1',fps:0,seed:null};
 let raf=0,fpsFrames=0,fpsStamp=0;
-function finishBoot(){if(!bootScreen||bootScreen.classList.contains('is-ready'))return;const caption=bootScreen.querySelector('.boot-caption');if(caption)caption.textContent='CONNECTION ESTABLISHED';bootScreen.classList.add('is-ready');setTimeout(()=>bootScreen.remove(),650);}
+function updateBootLanguage(established=false){if(!bootScreen)return;const ru=state.lang==='ru',caption=bootScreen.querySelector('.boot-caption'),subcaption=bootScreen.querySelector('.boot-subcaption');if(caption)caption.textContent=ru?(established?'СОЕДИНЕНИЕ УСТАНОВЛЕНО':'УСТАНАВЛИВАЕМ СОЕДИНЕНИЕ'):(established?'CONNECTION ESTABLISHED':'ESTABLISHING CONNECTION');if(subcaption)subcaption.textContent=ru?'ИНИЦИАЛИЗАЦИЯ СЕТИ':'INITIALIZING NETWORK';}
+updateBootLanguage();
+function finishBoot(){if(!bootScreen||bootScreen.classList.contains('is-ready'))return;updateBootLanguage(true);bootScreen.classList.add('is-ready');setTimeout(()=>bootScreen.remove(),650);}
 function guideText(id,lang){
  const ru={16:'ПОРТАЛЫ передают сигнал через поле. Следуй стрелкам: один принимает, другой отправляет. Порталы могут быть повёрнуты неправильно — вращай их.',21:'КЛЮЧ открывает соответствующий замок. ХАКЕР блокирует сигнал — сначала найди ключ. Провод под хакером можно вращать. Соедини ОБА роутера.',31:'ВИРУС пропускает сигнал, но заражает роутеры. Следи за распространением заражения и найди путь в обход вируса.',32:'АНТИВИРУС защищает сеть. Проведи сигнал через него, чтобы соединение продолжалось.',36:'Подключи сигнал к РЫЧАГУ, чтобы открыть ВОРОТА.'};
  const en={16:'PORTALS send signals across the board. Follow the arrows: one receives, the other sends. Portals can be facing the wrong way — rotate them.',21:'KEY unlocks the matching lock. HACKER blocks the signal — get the key first. You can still rotate the wire under the hacker. Connect BOTH routers.',31:'VIRUS lets the signal through, but infects routers. Watch the infection spread, then find a path around the virus.',32:'ANTIVIRUS protects the network. Route the signal through it to keep the connection going.',36:'Connect the signal to the LEVER to open the GATE.'};
  return (lang==='ru'?ru:en)[id]||'';
 }
-function setLanguage(lang){state.lang=lang==='ru'?'ru':'en';if(state.guide)state.guide.text=guideText(state.level.id,state.lang);NL_STORAGE.save({level:state.level.id,sound:state.sound,music:state.music,lang:state.lang});}
+function setLanguage(lang){state.lang=lang==='ru'?'ru':'en';updateBootLanguage();if(state.guide)state.guide.text=guideText(state.level.id,state.lang);NL_STORAGE.save({level:state.level.id,sound:state.sound,music:state.music,lang:state.lang});}
 function loadLevel(id,quick){
  state.introMs=quick?450:(NL_CONFIG.INTRO_MS||1500);
  state.level=NL_LEVELS.get(id);
