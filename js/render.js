@@ -280,6 +280,44 @@ function overlayGlow(d,color){
  g.fillStyle=gr;g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.fill();
  e={cv,half};overlayGlows.set(key,e);return e;
 }
+// Hacker code is pre-rendered into a tiny set of frames per tile size/state.
+// Runtime only blits one cached frame; glyphs and layout are never rebuilt per frame.
+const hackerCodeCache=new Map(),HACKER_CODE_FRAMES=8,HACKER_CODE_TEXT='01AF3C9E7B2D4F8A0101101010011010';
+function hackerCodeFrames(size,disabled){
+ const dpr=curDpr,key=Math.round(size*100)+'|'+dpr+'|'+(disabled?'green':'red');
+ let frames=hackerCodeCache.get(key);if(frames)return frames;
+ const color=disabled?'#65ff91':'#ff657d',w=Math.ceil(size*dpr),h=Math.ceil(size*dpr);
+ const lineH=Math.max(7,size*.105),font=Math.max(6,size*.095);frames=[];
+ for(let frame=0;frame<HACKER_CODE_FRAMES;frame++){
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  const g=cv.getContext('2d');g.scale(dpr,dpr);g.fillStyle='rgba(3,5,12,.18)';g.fillRect(0,0,size,size);
+  g.font='bold '+font+'px monospace';g.textAlign='center';g.textBaseline='middle';
+  const columns=Math.max(5,Math.ceil(size/(font*1.65))),shift=frame/HACKER_CODE_FRAMES*lineH;
+  for(let col=0;col<columns;col++){
+   const x=(col+.5)*size/columns,offset=(col*7)%HACKER_CODE_TEXT.length;
+   for(let row=-1;row<Math.ceil(size/lineH)+2;row++){
+    const ch=HACKER_CODE_TEXT[(offset+row+HACKER_CODE_TEXT.length*4)%HACKER_CODE_TEXT.length];
+    g.globalAlpha=col%3===0?.52:.34;g.fillStyle=color;g.fillText(ch,x,row*lineH+shift);
+   }
+  }
+  g.globalAlpha=.12;g.fillStyle=disabled?'#b8ffc9':'#ffb0bd';
+  for(let y=(frame*lineH/2)%Math.max(1,size*.32);y<size;y+=size*.32)g.fillRect(0,y,size,Math.max(1,size*.012));
+  frames.push(cv);
+ }
+ hackerCodeCache.set(key,frames);
+ if(hackerCodeCache.size>16)hackerCodeCache.delete(hackerCodeCache.keys().next().value);
+ return frames;
+}
+function drawHackerCode(t,l,state,now){
+ const overlay=t.over||t.overlay,type=typeof overlay==='string'?overlay:overlay&&overlay.type;
+ if(type!=='hacker')return;
+ const key=t.x+','+t.y,cache=state&&state.renderCache;
+ const disabled=cache&&cache.passedHackers?cache.passedHackers.has(key):!!(state&&state.sim&&state.sim.passedHackers&&state.sim.passedHackers.some(q=>q.x===t.x&&q.y===t.y));
+ const frames=hackerCodeFrames(l.tile,disabled),frame=Math.floor((now||0)/145)%frames.length;
+ const x=l.x+t.x*l.tile,y=l.y+t.y*l.tile;
+ ctx.save();ctx.beginPath();ctx.rect(x+2,y+2,l.tile-4,l.tile-4);ctx.clip();
+ ctx.globalAlpha=disabled?.78:.72;ctx.drawImage(frames[frame],x,y,l.tile,l.tile);ctx.restore();
+}
 function drawOverlay(t,l,state,now){
  const overlay=t.over||t.overlay,overlayType=typeof overlay==='string'?overlay:overlay&&overlay.type;
  const c=center(t,l),s=l.tile;
@@ -919,7 +957,7 @@ function render(state,now){if(!canvas)return;const level=state.level,l=ensureLay
    drawEndpointCaption(t,x,y,l.tile,t.t==='target'?routerInputs[0]:undefined,state.lang);
    continue;
   }
-  // Static cell plate and index are already present in the cached board layer.
+  // Baked hacker code sits behind the cable, so the wire stays fully readable.\n  drawHackerCode(t,l,state,now);\n  // Static cell plate and index are already present in the cached board layer.
   if(t.t==='straight'||t.t==='corner'||t.t==='tee'||t.t==='cross'||t.t==='stub'||(t.t==='switch'&&t.wire!==undefined)||t.t==='gate'){const cache=state.renderCache,active=cache&&cache.activeCoords?cache.activeCoords.has(t.x+','+t.y):!!(state.sim&&state.sim.visited&&Array.from(state.sim.visited).some(v=>v.startsWith(t.x+','+t.y+',')));drawWire(t,l,active&&state.phase!=='intro',themeOf(level));}
   // Cable first, lever artwork on top; only the lever is emphasized, not the cell.
   if(t.t==='switch')drawSwitchSprite(t,x,y,l.tile,state);
