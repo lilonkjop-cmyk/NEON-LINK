@@ -957,7 +957,9 @@ function render(state,now){if(!canvas)return;const level=state.level,l=ensureLay
    drawEndpointCaption(t,x,y,l.tile,t.t==='target'?routerInputs[0]:undefined,state.lang);
    continue;
   }
-  // Baked hacker code sits behind the cable, so the wire stays fully readable.\n  drawHackerCode(t,l,state,now);\n  // Static cell plate and index are already present in the cached board layer.
+  // Baked hacker code sits behind the cable, so the wire stays fully readable.
+  drawHackerCode(t,l,state,now);
+  // Static cell plate and index are already present in the cached board layer.
   if(t.t==='straight'||t.t==='corner'||t.t==='tee'||t.t==='cross'||t.t==='stub'||(t.t==='switch'&&t.wire!==undefined)||t.t==='gate'){const cache=state.renderCache,active=cache&&cache.activeCoords?cache.activeCoords.has(t.x+','+t.y):!!(state.sim&&state.sim.visited&&Array.from(state.sim.visited).some(v=>v.startsWith(t.x+','+t.y+',')));drawWire(t,l,active&&state.phase!=='intro',themeOf(level));}
   // Cable first, lever artwork on top; only the lever is emphasized, not the cell.
   if(t.t==='switch')drawSwitchSprite(t,x,y,l.tile,state);
