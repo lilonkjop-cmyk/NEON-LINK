@@ -4,6 +4,18 @@ await NL_STORAGE.init();
 const canvas=document.getElementById('screen'),bootScreen=document.getElementById('boot-screen'),bootStartedAt=performance.now(),saved=NL_STORAGE.load(),query=new URLSearchParams(location.search);
 const state={level:null,sim:null,phase:'play',phaseAt:0,sound:saved.sound,music:saved.music!==false,settingsOpen:false,lang:saved.lang==='ru'?'ru':'en',won:false,debug:query.get('debug')==='1',fps:0,seed:null};
 let raf=0,fpsFrames=0,fpsStamp=0;
+let cgGameplayActive=false;
+function syncCrazyGameplay(){
+ const game=window.CrazyGames&&window.CrazyGames.SDK&&window.CrazyGames.SDK.game;
+ if(!game)return;
+ const shouldBeActive=state.phase==='play'&&!state.settingsOpen;
+ if(shouldBeActive===cgGameplayActive)return;
+ try{
+  if(shouldBeActive&&typeof game.gameplayStart==='function')game.gameplayStart();
+  else if(!shouldBeActive&&typeof game.gameplayStop==='function')game.gameplayStop();
+  cgGameplayActive=shouldBeActive;
+ }catch(e){console.warn('NEON LINK: CrazyGames gameplay event failed.',e);}
+}
 function updateBootLanguage(established=false){if(!bootScreen)return;const ru=state.lang==='ru',caption=bootScreen.querySelector('.boot-caption'),subcaption=bootScreen.querySelector('.boot-subcaption');if(caption)caption.textContent=ru?(established?'СОЕДИНЕНИЕ УСТАНОВЛЕНО':'УСТАНАВЛИВАЕМ СОЕДИНЕНИЕ'):(established?'CONNECTION ESTABLISHED':'ESTABLISHING CONNECTION');if(subcaption)subcaption.textContent=ru?'ИНИЦИАЛИЗАЦИЯ СЕТИ':'INITIALIZING NETWORK';}
 updateBootLanguage();
 function finishBoot(){if(!bootScreen||bootScreen.classList.contains('is-ready'))return;updateBootLanguage(true);bootScreen.classList.add('is-ready');setTimeout(()=>bootScreen.remove(),650);}
@@ -118,7 +130,7 @@ function frame(now){
   const t0=performance.now();state.introPending=false;state.phaseAt=t0;state.levelPulseStartedAt=t0+state.introMs;
   if(state.guide&&state.guide.kind==='timed')state.guide.started=t0+state.introMs;
  }
- try{update(now);NL_RENDER.render(state,now);}catch(err){console.error('NEON LINK frame error:',err);}finally{raf=requestAnimationFrame(frame);}
+ try{update(now);syncCrazyGameplay();NL_RENDER.render(state,now);}catch(err){console.error('NEON LINK frame error:',err);}finally{raf=requestAnimationFrame(frame);}
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;}else if(!raf){fpsStamp=performance.now();fpsFrames=0;raf=requestAnimationFrame(frame);}});
 NL_RENDER.init(canvas);
