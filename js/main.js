@@ -2,7 +2,7 @@
 'use strict';
 await NL_STORAGE.init();
 const canvas=document.getElementById('screen'),bootScreen=document.getElementById('boot-screen'),bootStartedAt=performance.now(),saved=NL_STORAGE.load(),query=new URLSearchParams(location.search);
-const state={level:null,sim:null,phase:'play',phaseAt:0,sound:saved.sound,music:saved.music!==false,settingsOpen:false,lang:saved.lang==='ru'?'ru':'en',won:false,debug:query.get('debug')==='1',fps:0,seed:null};
+const state={level:null,sim:null,phase:'play',phaseAt:0,sound:saved.sound,music:saved.music!==false,settingsOpen:false,levelSelectOpen:false,campaignComplete:saved.campaignComplete===true,lang:saved.lang==='ru'?'ru':'en',won:false,debug:query.get('debug')==='1',fps:0,seed:null};
 let raf=0,fpsFrames=0,fpsStamp=0;
 let cgGameplayActive=false;
 function syncCrazyGameplay(){
@@ -118,7 +118,10 @@ function restart(){loadLevel(state.level.id,true);}
 function toggleSwitch(t){NL_AUDIO.play('switch');state.level=NL_SIM.toggleSwitch(state.level,t.x,t.y);const l=NL_RENDER.layout();NL_RENDER.ring((l?.x||0)+(t.x+.5)*(l?.tile||50),(l?.y||0)+(t.y+.5)*(l?.tile||50),performance.now());refresh();}
 function toggleSound(){state.sound=!state.sound;NL_AUDIO.setMuted(!state.sound);NL_STORAGE.save({level:state.level.id,sound:state.sound,music:state.music,lang:state.lang});}
 function toggleMusic(){state.music=!state.music;NL_AUDIO.setMusic(state.music);NL_STORAGE.save({level:state.level.id,sound:state.sound,music:state.music,lang:state.lang});}
-function update(now){if(state.phase==='intro'&&now-state.phaseAt>=state.introMs){state.phase='play';state.phaseAt=now;state.levelPulseStartedAt=now;}if(state.guide&&state.guide.kind==='timed'&&now-state.guide.started>=state.guide.duration)state.guide=null;if(state.phase==='win'&&now-state.phaseAt>=(state.winDuration||NL_CONFIG.WIN_MIN_TRAVEL_MS)){state.phase='next';state.phaseAt=now;}else if(state.phase==='next'&&now-state.phaseAt>=NL_CONFIG.NEXT_LEVEL_MS){const next=state.level.id+1;if(next>NL_CONFIG.CONTENT_MAX_LEVEL){state.phase='complete';NL_AUDIO.play('complete');state.phaseAt=now;}else{NL_AUDIO.play('next');NL_STORAGE.save({level:next,sound:state.sound,music:state.music,lang:state.lang});loadLevel(next);}}}
+function openLevelSelect(){if(!state.campaignComplete)return;state.levelSelectOpen=true;state.settingsOpen=false;}
+function closeLevelSelect(){state.levelSelectOpen=false;}
+function selectLevel(id){if(!state.campaignComplete||!Number.isInteger(id)||id<1||id>NL_CONFIG.CONTENT_MAX_LEVEL)return;state.levelSelectOpen=false;loadLevel(id);NL_STORAGE.save({level:id,sound:state.sound,music:state.music,lang:state.lang,campaignComplete:true});}
+function update(now){if(state.phase==='intro'&&now-state.phaseAt>=state.introMs){state.phase='play';state.phaseAt=now;state.levelPulseStartedAt=now;}if(state.guide&&state.guide.kind==='timed'&&now-state.guide.started>=state.guide.duration)state.guide=null;if(state.phase==='win'&&now-state.phaseAt>=(state.winDuration||NL_CONFIG.WIN_MIN_TRAVEL_MS)){state.phase='next';state.phaseAt=now;}else if(state.phase==='next'&&now-state.phaseAt>=NL_CONFIG.NEXT_LEVEL_MS){const next=state.level.id+1;if(next>NL_CONFIG.CONTENT_MAX_LEVEL){state.phase='complete';state.campaignComplete=true;NL_STORAGE.save({level:NL_CONFIG.CONTENT_MAX_LEVEL,sound:state.sound,music:state.music,lang:state.lang,campaignComplete:true});NL_AUDIO.play('complete');state.phaseAt=now;}else{NL_AUDIO.play('next');NL_STORAGE.save({level:next,sound:state.sound,music:state.music,lang:state.lang});loadLevel(next);}}}
 function frame(now){
  if(document.hidden){raf=0;return;}
  if(!fpsStamp)fpsStamp=now;fpsFrames++;
@@ -139,7 +142,7 @@ if(cgGame){
  const applyCGSettings=settings=>NL_AUDIO.setPlatformMuted(!!(settings&&settings.muteAudio));
  try{applyCGSettings(cgGame.settings||{});if(typeof cgGame.addSettingsChangeListener==='function')cgGame.addSettingsChangeListener(applyCGSettings);}catch(e){console.warn('NEON LINK: CrazyGames audio settings unavailable.',e);}
 }
-NL_INPUT.bind(canvas,()=>state,{restart,language:setLanguage,toggleSound,toggleMusic,settings(){state.settingsOpen=true;},settingsClose(){state.settingsOpen=false;},rotate,toggleSwitch});
+NL_INPUT.bind(canvas,()=>state,{restart,language:setLanguage,toggleSound,toggleMusic,settings(){state.settingsOpen=true;state.levelSelectOpen=false;},settingsClose(){state.settingsOpen=false;},levelSelect:openLevelSelect,levelSelectClose:closeLevelSelect,selectLevel,rotate,toggleSwitch});
 const requested=Number(query.get('level')),startLevel=Number.isInteger(requested)&&requested>=1&&requested<=NL_CONFIG.CONTENT_MAX_LEVEL?requested:Math.min(saved.level,NL_CONFIG.CONTENT_MAX_LEVEL);
 loadLevel(startLevel);NL_AUDIO.setMuted(!state.sound);NL_AUDIO.setMusic(state.music);fpsStamp=performance.now();raf=requestAnimationFrame(frame);
 })();
