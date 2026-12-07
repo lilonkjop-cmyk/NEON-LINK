@@ -941,7 +941,7 @@ function drawCompleteScreen(state,l){
  ctx.fillStyle='#eaffff';ctx.font='bold 16px Arial';ctx.fillText(ru?'ВЫБРАТЬ УРОВЕНЬ':'SELECT LEVEL',l.w/2,by+bh/2);
  ctx.restore();
 }
-function levelSelectLayout(l){const w=Math.min(660,l.w-24),h=Math.min(450,l.h-24),x=(l.w-w)/2,y=(l.h-h)/2,pad=18,titleH=58,cols:8;return {w,h,x,y,pad,titleH,cols:8,rows:5,gap:8,cell:Math.min((w-pad*2-7*8)/8,(h-titleH-pad-4*8)/5)};}
+function levelSelectLayout(l){const w=Math.min(660,l.w-24),h=Math.min(450,l.h-24),x=(l.w-w)/2,y=(l.h-h)/2,pad=18,titleH=58;return {w,h,x,y,pad,titleH,cols:8,rows:5,gap:8,cell:Math.min((w-pad*2-7*8)/8,(h-titleH-pad-4*8)/5)};}
 function drawLevelSelect(state,l){
  const ru=state.lang==='ru',p=levelSelectLayout(l),cell=Math.max(20,p.cell),gridW=8*cell+7*p.gap,gridH=5*cell+4*p.gap,startX=(l.w-gridW)/2,startY=p.y+68;
  ctx.save();ctx.fillStyle='rgba(0,4,14,.86)';ctx.fillRect(0,0,l.w,l.h);ctx.fillStyle='rgba(3,17,34,.99)';ctx.strokeStyle='#49d9ff';ctx.lineWidth=1.8;ctx.shadowColor='#19cfff';ctx.shadowBlur=20;ctx.beginPath();ctx.roundRect(p.x,p.y,p.w,p.h,16);ctx.fill();ctx.stroke();ctx.shadowBlur=0;
