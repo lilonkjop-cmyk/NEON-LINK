@@ -2,7 +2,7 @@
 'use strict';
 // NEON LINK audio: everything is synthesized with Web Audio, no files to load.
 let ctx=null,master=null,sfx=null,mus=null,arpBus=null,noiseBuf=null;
-let muted=true,musicOn=true,unlocked=false,timer=0,step=0,nextT=0;
+let muted=true,platformMuted=false,musicOn=true,unlocked=false,timer=0,step=0,nextT=0;
 const BPM=96,SP=60/BPM/4;                       // one 16th step
 const ROOT=[33,29,36,31];                        // A1 F1 C2 G1
 const CHORD=[[57,60,64],[53,57,60],[60,64,67],[55,59,62]]; // Am F C G
@@ -19,7 +19,7 @@ function ensure(){
  ctx=new AC();
  const comp=ctx.createDynamicsCompressor();
  master=ctx.createGain();sfx=ctx.createGain();mus=ctx.createGain();arpBus=ctx.createGain();
- master.gain.value=0.9;sfx.gain.value=muted?0:0.8;mus.gain.value=musicOn?MUSIC_VOL:0;arpBus.gain.value=1;
+ master.gain.value=0.9;sfx.gain.value=(muted||platformMuted)?0:0.8;mus.gain.value=musicOn?MUSIC_VOL:0;arpBus.gain.value=1;
  sfx.connect(master);mus.connect(master);master.connect(comp);comp.connect(ctx.destination);
  // neon echo for the arpeggio (dotted eighth)
  const dl=ctx.createDelay(1),fb=ctx.createGain(),wet=ctx.createGain();
@@ -114,7 +114,7 @@ function stopMusic(){if(timer){clearInterval(timer);timer=0;}}
 function sync(){
  if(!ctx)return;
  master.gain.value=0.9;
- sfx.gain.value=muted?0:0.8;
+ sfx.gain.value=(muted||platformMuted)?0:0.8;
  mus.gain.value=musicOn?MUSIC_VOL:0;
  if(musicOn&&unlocked&&ctx.state==='running')startMusic();else stopMusic();
 }
@@ -142,7 +142,8 @@ window.NL_AUDIO={
   fn(ctx.currentTime+0.005);
  },
  setMuted(v){muted=!!v;sync();},
- isMuted(){return muted;},
+ setPlatformMuted(v){platformMuted=!!v;sync();},
+ isMuted(){return muted||platformMuted;},
  setMusic(v){musicOn=!!v;sync();},
  isMusic(){return musicOn;}
 };
