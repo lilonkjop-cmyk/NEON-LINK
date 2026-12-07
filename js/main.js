@@ -1,5 +1,6 @@
-(() => {
+(async () => {
 'use strict';
+await NL_STORAGE.init();
 const canvas=document.getElementById('screen'),bootScreen=document.getElementById('boot-screen'),bootStartedAt=performance.now(),saved=NL_STORAGE.load(),query=new URLSearchParams(location.search);
 const state={level:null,sim:null,phase:'play',phaseAt:0,sound:saved.sound,music:saved.music!==false,settingsOpen:false,lang:saved.lang==='ru'?'ru':'en',won:false,debug:query.get('debug')==='1',fps:0,seed:null};
 let raf=0,fpsFrames=0,fpsStamp=0;
@@ -120,7 +121,13 @@ function frame(now){
  try{update(now);NL_RENDER.render(state,now);}catch(err){console.error('NEON LINK frame error:',err);}finally{raf=requestAnimationFrame(frame);}
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;}else if(!raf){fpsStamp=performance.now();fpsFrames=0;raf=requestAnimationFrame(frame);}});
-NL_RENDER.init(canvas);NL_INPUT.bind(canvas,()=>state,{restart,language:setLanguage,toggleSound,toggleMusic,settings(){state.settingsOpen=true;},settingsClose(){state.settingsOpen=false;},rotate,toggleSwitch});
+NL_RENDER.init(canvas);
+const cgGame=window.CrazyGames&&window.CrazyGames.SDK&&window.CrazyGames.SDK.game;
+if(cgGame){
+ const applyCGSettings=settings=>NL_AUDIO.setPlatformMuted(!!(settings&&settings.muteAudio));
+ try{applyCGSettings(cgGame.settings||{});if(typeof cgGame.addSettingsChangeListener==='function')cgGame.addSettingsChangeListener(applyCGSettings);}catch(e){console.warn('NEON LINK: CrazyGames audio settings unavailable.',e);}
+}
+NL_INPUT.bind(canvas,()=>state,{restart,language:setLanguage,toggleSound,toggleMusic,settings(){state.settingsOpen=true;},settingsClose(){state.settingsOpen=false;},rotate,toggleSwitch});
 const requested=Number(query.get('level')),startLevel=Number.isInteger(requested)&&requested>=1&&requested<=NL_CONFIG.CONTENT_MAX_LEVEL?requested:Math.min(saved.level,NL_CONFIG.CONTENT_MAX_LEVEL);
 loadLevel(startLevel);NL_AUDIO.setMuted(!state.sound);NL_AUDIO.setMusic(state.music);fpsStamp=performance.now();raf=requestAnimationFrame(frame);
 })();
